@@ -529,3 +529,104 @@ classDiagram
 - 옥수수 컵 1회 = 팝퍼기 1회 조리(라지 8회분) → 맞음, 확정
 - 2일차 어셔 교육에는 청불 영화를 편성 → 확정
 - 튜토리얼 3일 동안은 폐업 판정을 하지 않음 → 확정. 튜토리얼 매출은 잔고에 반영됨
+
+## 7. 디자인 패턴 적용 계획 (12/20 확정)
+
+패턴 9개 중 8개를 쓰고 커맨드 패턴은 쓰지 않습니다. 되돌리기를 넣지 않기로 해서 커맨드를 쓸 곳이 없고, 디버그 패널 버튼은 단순 메서드 호출로 충분합니다.
+
+| 패턴 | 적용 위치 | 구현 메모 |
+| :-- | :-- | :-- |
+| 상태 | 하루 진행(준비, 영업, 마감, 정산), 설비(대기, 조리 중, 완료, 탄 상태), 손님, 상영 세션, 튜토리얼 진행 | 공통 `IState`와 `StateMachine<T>` 하나를 재사용 |
+| 옵저버 | 시스템 간 통지(`OnOrderCompleted`, `OnScreeningEnded`, `OnDayEnded` 등) | 매니저별 C# `event` 기본, 여러 곳이 구독하는 일 시작·종료 등은 정적 `EventBus` 하나 |
+| 오브젝트 풀 | 손님, 좌석 쓰레기·팝콘, 영수증, 주문 모니터 목록 항목, 효과음 | `UnityEngine.Pool.ObjectPool<T>` 내장 풀 사용 |
+| 팩토리 | 주문(`OrderFactory`), 손님(`CustomerFactory`), 아이템 인스턴스(`ItemFactory`), 좌석 청소 이벤트 | 데이터(ScriptableObject)로부터 생성 |
+| 전략 | 수령 판정 규칙(`IJudgeRule`), 평판 증감 계산, 손님 유입 곡선, 돌발 이벤트 효과 | 규칙이 바뀔 수 있는 곳만 적용 |
+| MVP | 주문 모니터, 빌지 체크리스트, 정산, 시간표 편성, 재고 구매 | Model은 순수 C# 데이터, View는 uGUI 패시브 클래스. HUD 같은 단순 UI는 제외 |
+| 싱글턴 | `GameManager`, `TimeManager`, `EconomyManager`, `ReputationManager`, `SaveSystem` 5개만 | 나머지는 참조로 연결 |
+| 더티 플래그 | 빌지·주문 모니터 갱신, 평판에서 파생되는 유입 배율 | 변경이 있을 때만 다시 계산하는 `DirtyValue<T>` |
+| 커맨드 | 사용하지 않음 | 되돌리기가 없고 디버그 패널은 메서드 호출로 처리 |
+
+### 7.1 기술 결정
+
+- **UI:** uGUI를 사용합니다. 프로젝트에 `com.unity.ugui 2.7.0`이 있고, 3D 모니터 안에 주문 화면을 띄우는 World Space Canvas를 쓰기 쉽습니다. UI 에셋(Clean Minimalist GUI Pack, Low Poly Icon Pack)은 스프라이트 기반 팩이라 uGUI에 맞습니다. 스토어 페이지만으로는 포함 내용을 확인할 수 없어 임포트 후 확인합니다.
+- **에셋 주의:** Clean Minimalist GUI Pack은 URP 전용이며 현재 프로젝트(URP 17.7.0)와 맞습니다. 유료 에셋 파일은 공개 저장소에 올리지 않습니다.
+- **씬:** 타이틀 씬과 `Cinema_Main` 씬을 분리합니다. 세이브 로딩은 타이틀 씬에서 합니다.
+- **입력:** Input System 6.7.0(프로젝트 기본값)을 사용합니다.
+
+### 7.2 패턴 클래스 구조
+
+```mermaid
+classDiagram
+    direction LR
+    class IState {
+        <<interface>>
+        +Enter()
+        +Tick()
+        +Exit()
+    }
+    class StateMachine {
+        +IState Current
+        +ChangeState(state)
+        +Tick()
+    }
+    class DayState
+    class EquipmentState
+    class CustomerState
+    class SessionPhase
+    class EventBus {
+        <<static>>
+        +Subscribe~T~(handler)
+        +Publish~T~(evt)
+    }
+    class PoolService {
+        +ObjectPool~Customer~ Customers
+        +ObjectPool~Litter~ Litters
+        +ObjectPool~Receipt~ Receipts
+    }
+    class OrderFactory {
+        +Create(day, popularity) Order
+    }
+    class CustomerFactory {
+        +Create() Customer
+    }
+    class ItemFactory {
+        +Create(itemData) ItemInstance
+    }
+    class IJudgeRule {
+        <<interface>>
+        +Evaluate(order, tray) JudgeResult
+    }
+    class RequiredItemRule
+    class ExtraItemRule
+    class DirtyValue {
+        +bool IsDirty
+        +T Value
+        +Set(value)
+    }
+    class OrderMonitorModel
+    class OrderMonitorPresenter
+    class OrderMonitorView
+    class BillModel
+    class BillPresenter
+    class BillView
+    IState <|.. DayState
+    IState <|.. EquipmentState
+    IState <|.. CustomerState
+    IState <|.. SessionPhase
+    StateMachine o-- IState
+    IJudgeRule <|.. RequiredItemRule
+    IJudgeRule <|.. ExtraItemRule
+    OrderMonitorPresenter --> OrderMonitorModel
+    OrderMonitorPresenter --> OrderMonitorView
+    BillPresenter --> BillModel
+    BillPresenter --> BillView
+    BillModel --> DirtyValue
+    OrderFactory ..> EventBus
+    CustomerFactory ..> PoolService
+```
+
+### 7.3 마일스톤별 반영
+
+- **M1:** `StateMachine`, `EventBus`, `PoolService`, `OrderFactory`, `ItemFactory`, `IJudgeRule`, 빌지·주문 모니터 MVP + 더티 플래그, 싱글턴 매니저 5개 뼈대
+- **M2:** `CustomerFactory`와 손님 풀, 상영 세션 상태, 정산 MVP
+- **M3:** 시간표 편성 MVP, 재고 구매 MVP, 평판 전략(유입 곡선 포함)
