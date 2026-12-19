@@ -1,0 +1,32 @@
+namespace CinemaRush.Data
+{
+    // 아이템·메뉴 범주의 enum 모음. 분량이 길어지면 범주별로 DefineXxx.cs를 새로 만든다.
+
+    /// <summary>손에 들 수 있는 아이템의 종류. 필요할 때 값을 추가한다.</summary>
+    public enum ItemKind
+    {
+        Cup,
+        Lid,
+        Container,
+        Sauce,
+        Food,
+        Beverage,
+        Popcorn,
+    }
+
+    /// <summary>메뉴 카테고리 (game-design 4.1).</summary>
+    public enum MenuCategory
+    {
+        Popcorn,
+        Drink,
+        Snack,
+    }
+
+    /// <summary>메뉴 해금 단계 (game-design 4.1: 기본 / 1차 확장 / 2차 확장).</summary>
+    public enum UnlockTier
+    {
+        Basic,
+        Tier1,
+        Tier2,
+    }
+}

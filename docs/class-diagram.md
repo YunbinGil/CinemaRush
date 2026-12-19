@@ -46,12 +46,21 @@ classDiagram
 
     class MenuItemData {
         <<ScriptableObject>>
-        +string Id
+        +MenuCategory Category
         +int Price
         +float CookSeconds
         +UnlockTier Tier
-        +MenuItemData[] RequiredSides
+        +ItemData[] RequiredSides
     }
+    class ItemData {
+        <<ScriptableObject>>
+        +string Id
+        +string DisplayName
+        +ItemKind Kind
+        +bool CanInspect
+        +GameObject Prefab
+    }
+    ItemData <|-- MenuItemData
     class ComboData {
         <<ScriptableObject>>
         +ComboLine[] Lines

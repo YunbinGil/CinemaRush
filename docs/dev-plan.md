@@ -93,7 +93,7 @@ Unity 6000.7.1f1 · 1인 개발 · 마감 2027-01-13 · 작성일 2026-12-18
 
 | SO | 주요 필드 |
 | :-- | :-- |
-| `GameConfig` | 하루 시작·종료 시각, 현실 초당 게임 분, 캠페인 일수, 시작 자금, 하루 고정비, 목표 매출, 목표 평판 |
+| `GameConfig` | 하루 시작·종료 시각, 현실 초당 게임 분, 캠페인 일수, 시작 자금, 목표 매출, 목표 평판 |
 | `MenuItemData` | id, 이름, 카테고리, 가격, 조리 시간, 필수 부자재 목록, 해금 단계, 프리팹 |
 | `ComboData` | id, 구성 품목과 수량, 가격 |
 | `MovieData` | id, 가상 제목, 등급, 상영 시간, 구매 비용, 티켓 단가, 인기도 |
@@ -153,12 +153,21 @@ classDiagram
     }
     class MenuItemData {
         <<ScriptableObject>>
-        +string Id
+        +MenuCategory Category
         +int Price
         +float CookSeconds
         +UnlockTier Tier
-        +MenuItemData[] RequiredSides
+        +ItemData[] RequiredSides
     }
+    class ItemData {
+        <<ScriptableObject>>
+        +string Id
+        +string DisplayName
+        +ItemKind Kind
+        +bool CanInspect
+        +GameObject Prefab
+    }
+    ItemData <|-- MenuItemData
     class ComboData {
         <<ScriptableObject>>
         +ComboLine[] Lines
@@ -405,7 +414,7 @@ flowchart TD
 
 ## 5. 미결 사항과 위험
 
-1. **고정비:** 시작 자금이 0원이고 고정비가 없으면, 영업 준비 때 재료를 살 수 없고 잔고는 마이너스가 될 수도 없습니다. "재료비 선지출"이나 "하루 고정비(임대료, 알바 일급)"를 도입해야 폐업 규칙이 의미를 가집니다. 시작 자금과 고정비를 정해 주세요. (첫날은 영업 준비 없이 알바 튜토리얼로 진행하고 시나리오는 따로 전달받기로 했으며, 시작 자금과 고정비는 그 뒤에 결정)
+1. **고정비:** 시작 자금은 0원이고 하루 고정비는 두지 않기로 확정했습니다. 잔고가 마이너스가 될 수 있는 경로(재료비 선지출 등)와 폐업 규칙의 연결은 이슈 #32에서 정합니다.
 2. **목표 매출 X원:** M3에서 일일 수익 곡선을 보고 정합니다.
 3. **하루 길이:** M2 끝에 플레이해 보고 정합니다. 그때까지는 설정값으로만 존재합니다.
 4. **손님 군중 연출:** 줄은 입장 줄 하나뿐이고 픽업 대기는 군중으로 처리해 위험이 줄었습니다. 티켓 구매와 카운터 주문은 돌발 이벤트로만 나옵니다. 그래도 인원이 많으므로 모델 2\~3종 재사용과 단순 NavMesh 이동으로 시작합니다.
