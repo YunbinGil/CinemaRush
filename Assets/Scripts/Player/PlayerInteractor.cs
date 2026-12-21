@@ -20,9 +20,19 @@ namespace CinemaRush.Player
         [SerializeField] private HoverUI hoverUI;
         [Tooltip("비워두면 부모에서 찾는다")]
         [SerializeField] private PlayerHands hands;
+        [Tooltip("[C] 설치 미리보기. 비워두면 부모에서 찾는다")]
+        [SerializeField] private PlacementPreview placementPreview;
 
-        private InputAction interactAction;
+        private InputAction interactAction;   // E
+        private InputAction specialAction;    // F
+        private InputAction placeAction;      // C
+        private InputAction inspectAction;    // V
+        private InputAction discardAction;    // T
+        private InputAction cancelAction;     // Q
+        private InputAction swapAction;       // R
+        private InputAction[] allActions;
         private IInteractable target;
+        private bool placing;
         private float lastSeenTime;
         private Collider targetCollider;
         private Vector3 lastHitPoint;
@@ -36,6 +46,7 @@ namespace CinemaRush.Player
         {
             if (viewCamera == null) viewCamera = GetComponentInChildren<Camera>();
             if (hands == null) hands = GetComponentInParent<PlayerHands>();
+            if (placementPreview == null) placementPreview = GetComponentInParent<PlacementPreview>();
 
             if (settings == null || inputActions == null || viewCamera == null || hands == null)
             {
@@ -45,16 +56,26 @@ namespace CinemaRush.Player
             }
 
             interactAction = inputActions.FindAction("Player/Interact", true);
+            specialAction = inputActions.FindAction("Player/SpecialAction", true);
+            placeAction = inputActions.FindAction("Player/Place", true);
+            inspectAction = inputActions.FindAction("Player/Inspect", true);
+            discardAction = inputActions.FindAction("Player/Discard", true);
+            cancelAction = inputActions.FindAction("Player/Cancel", true);
+            swapAction = inputActions.FindAction("Player/SwapSlot", true);
+            allActions = new[] { interactAction, specialAction, placeAction, inspectAction, discardAction, cancelAction, swapAction };
         }
 
         private void OnEnable()
         {
-            if (interactAction != null) interactAction.Enable();
+            if (allActions == null) return;
+            foreach (var action in allActions) action.Enable();
         }
 
         private void OnDisable()
         {
-            if (interactAction != null) interactAction.Disable();
+            if (allActions != null)
+                foreach (var action in allActions) action.Disable();
+            StopPlacing();
             SetTarget(null);
         }
 
@@ -73,18 +94,111 @@ namespace CinemaRush.Player
                 SetTarget(null);
             }
 
-            if (target == null) return;
+            if (target != null)
+            {
+                // 설명 문구는 상태에 따라 바뀔 수 있으므로 매 프레임 비교한다.
+                RefreshHover();
+            }
 
-            // 설명 문구는 상태에 따라 바뀔 수 있으므로 매 프레임 비교한다.
-            RefreshHover();
+            // 손이 직접 처리하는 키: 대상이 없어도 동작한다.
+            if (swapAction.WasPressedThisFrame()) hands.Swap();
+            if (discardAction.WasPressedThisFrame()) hands.Discard();
+            if (cancelAction.WasPressedThisFrame()) hands.EndInspect();
 
-            if (interactAction.WasPressedThisFrame())
-                target.Interact(this);
+            if (placing) return;   // 설치 중에는 다른 키를 받지 않는다. 미리보기 갱신은 LateUpdate.
+
+            // 대상에게 전달하는 키: 한 프레임에 하나만 처리한다.
+            if (HandleKey(interactAction, InteractKey.E)) return;
+            if (HandleKey(specialAction, InteractKey.F)) return;
+            if (HandlePlaceKey()) return;
+            HandleKey(inspectAction, InteractKey.V);
+        }
+
+        // [C] 꾹 누르는 동안 미리보기(초록=가능, 빨강=불가), 떼면 가능할 때만 설치. [Q]로 취소.
+        private bool HandlePlaceKey()
+        {
+            if (!placeAction.WasPressedThisFrame()) return false;
+
+            // 대상이 [C]에 반응하면(설비 설치 위치 등) 그쪽이 우선한다.
+            if (target != null && target.Interact(this, InteractKey.C))
+            {
+                lastSeenTime = float.NegativeInfinity;
+                SetTarget(null);
+                return true;
+            }
+
+            if (!hands.HasMainItem) return false;
+            placing = true;
+            return true;
+        }
+
+        private void UpdatePlacing()
+        {
+            if (!placing) return;
+
+            // 손이 비었거나 시점이 끊기면 취소한다. 메인이 바뀌면 미리보기가 새 물건으로 다시 만들어진다.
+            if (!hands.HasMainItem || cancelAction.WasPressedThisFrame())
+            {
+                StopPlacing();
+                return;
+            }
+
+            bool canPlace = false;
+            RaycastHit hit = default;
+            bool aimed = TryAimSurface(out hit);
+            if (placementPreview != null)
+            {
+                if (aimed) canPlace = placementPreview.Show(hands, hands.Inventory.MainSlot, hit.point, hit.normal, settings.RaycastMask);
+                else placementPreview.Hide();
+            }
+
+            if (placeAction.WasReleasedThisFrame())
+            {
+                // 미리보기 컴포넌트가 없으면 판정할 수 없으므로 설치하지 않는다.
+                if (canPlace) hands.DropAt(hit.point, hit.normal);
+                StopPlacing();
+            }
+        }
+
+        private void StopPlacing()
+        {
+            placing = false;
+            if (placementPreview != null) placementPreview.Hide();
+        }
+
+        private bool TryAimSurface(out RaycastHit hit)
+        {
+            var ray = new Ray(viewCamera.transform.position, viewCamera.transform.forward);
+            return Physics.Raycast(ray, out hit, settings.MaxDistance,
+                settings.RaycastMask, QueryTriggerInteraction.Ignore);
+        }
+
+        private bool HandleKey(InputAction action, InteractKey key)
+        {
+            if (!action.WasPressedThisFrame()) return false;
+
+            bool handled = target != null && target.Interact(this, key);
+            if (!handled)
+            {
+                // 대상이 처리하지 않은 키의 기본 동작.
+                if (key == InteractKey.V) handled = hands.BeginInspect();
+            }
+
+            if (handled)
+            {
+                // 상호작용으로 대상의 상태가 바뀌었을 수 있다(예: 집어서 사라짐). 유예 시간 없이 다시 찾는다.
+                lastSeenTime = float.NegativeInfinity;
+                SetTarget(null);
+            }
+            return handled;
         }
 
         // 이동·시점 회전이 모두 끝난 뒤의 카메라 기준으로 위치를 잡아야 한 프레임 늦게 따라와 흔들리지 않는다.
         private void LateUpdate()
         {
+            // 이동·시점 회전이 끝난 뒤의 카메라 기준으로 조준해야 실행 순서에 따라 조준점이 튀지 않는다.
+            UpdatePlacing();
+
             if (target == null || hoverUI == null) return;
             hoverUI.Follow(viewCamera, GetHoverAnchor());
         }
