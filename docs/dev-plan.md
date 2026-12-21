@@ -80,7 +80,7 @@ Unity 6000.7.1f1 · 1인 개발 · 마감 2027-01-13 · 작성일 2026-12-18
 
 | 계층 | 클래스 | 역할 |
 | :-- | :-- | :-- |
-| 코어 | `GameManager` | 하루 상태 머신(Prep, Open, Closing, Settlement)과 캠페인 진행 |
+| 코어 | `GameManager` | 하루 상태 머신(Prep, Open, Settlement)과 캠페인 진행 |
 | 코어 | `TimeManager` | 게임 시간, 배속, 시간 이벤트(이벤트 버스로 통지) |
 | 코어 | `EconomyManager` | 잔고와 거래 내역(매점, 티켓, 인건비, 재료비), 연속 적자 일수 |
 | 코어 | `ReputationManager` | 별점 계산과 손님 유입 배율, 티켓 배율 |

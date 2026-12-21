@@ -28,6 +28,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 이슈마다 브랜치: `feature/<번호>-<slug>`, `fix/<번호>-<slug>`
 - PR 본문에 `Closes #<번호>`. `master`에 직접 커밋하지 않음
 - 가격·조리시간·확률 등 밸런스 수치는 코드에 하드코딩하지 않고 데이터(ScriptableObject)로 분리
+- UI는 uGUI(TMP)로 만든다. 오브젝트·레이아웃·스타일은 씬에 두고, 스크립트는 내용(텍스트·값·표시 여부)만 갱신한다. `OnGUI`/IMGUI나 코드로 UI 오브젝트를 생성하지 않는다(디버그용 임시 UI도 동일). 값이 바뀔 때만 갱신하고, 매 프레임 문자열을 새로 만들지 않는다
+- 씬 오브젝트는 플레이 모드가 아닌 상태에서 만든다(플레이 모드에서 만든 것은 종료 시 사라짐)
 
 ## 하지 말 것
 
