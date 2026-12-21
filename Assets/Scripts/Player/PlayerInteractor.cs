@@ -30,6 +30,7 @@ namespace CinemaRush.Player
         private InputAction discardAction;    // T
         private InputAction cancelAction;     // Q
         private InputAction swapAction;       // R
+        private InputAction clickAction;      // 좌클릭 (Player/Attack)
         private InputAction[] allActions;
         private IInteractable target;
         private bool placing;
@@ -41,6 +42,9 @@ namespace CinemaRush.Player
 
         public PlayerHands Hands => hands;
         public IInteractable Target => target;
+
+        /// <summary>화면 중앙 레이가 지금 맞힌 콜라이더. 상호작용 대상이 아니어도 채워진다(타이머 링 표시 등에 사용). 아무것도 안 맞으면 null.</summary>
+        public Collider AimedCollider { get; private set; }
 
         private void Awake()
         {
@@ -62,7 +66,8 @@ namespace CinemaRush.Player
             discardAction = inputActions.FindAction("Player/Discard", true);
             cancelAction = inputActions.FindAction("Player/Cancel", true);
             swapAction = inputActions.FindAction("Player/SwapSlot", true);
-            allActions = new[] { interactAction, specialAction, placeAction, inspectAction, discardAction, cancelAction, swapAction };
+            clickAction = inputActions.FindAction("Player/Attack", true);
+            allActions = new[] { interactAction, specialAction, placeAction, inspectAction, discardAction, cancelAction, swapAction, clickAction };
         }
 
         private void OnEnable()
@@ -77,6 +82,7 @@ namespace CinemaRush.Player
                 foreach (var action in allActions) action.Disable();
             StopPlacing();
             SetTarget(null);
+            AimedCollider = null;
         }
 
         private void Update()
@@ -111,7 +117,8 @@ namespace CinemaRush.Player
             if (HandleKey(interactAction, InteractKey.E)) return;
             if (HandleKey(specialAction, InteractKey.F)) return;
             if (HandlePlaceKey()) return;
-            HandleKey(inspectAction, InteractKey.V);
+            if (HandleKey(inspectAction, InteractKey.V)) return;
+            HandleKey(clickAction, InteractKey.Click);
         }
 
         // [C] 꾹 누르는 동안 미리보기(초록=가능, 빨강=불가), 떼면 가능할 때만 설치. [Q]로 취소.
@@ -218,9 +225,12 @@ namespace CinemaRush.Player
             var ray = new Ray(viewCamera.transform.position, viewCamera.transform.forward);
             collider = null;
             point = default;
+            AimedCollider = null;
             if (!Physics.Raycast(ray, out RaycastHit hit, settings.MaxDistance,
                     settings.RaycastMask, QueryTriggerInteraction.Ignore))
                 return null;
+
+            AimedCollider = hit.collider;
 
             var found = hit.collider.GetComponentInParent<IInteractable>();
             if (found == null || !found.CanInteract(hands)) return null;
