@@ -4,6 +4,7 @@ using CinemaRush.Data;
 using CinemaRush.Interaction;
 using CinemaRush.Player;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace CinemaRush.Kitchen
 {
@@ -23,21 +24,18 @@ namespace CinemaRush.Kitchen
         [Header("솥")]
         [Tooltip("조리 중 흔들릴 솥. 메시 중심을 축으로 좌우로 기운다")]
         [SerializeField] private Transform pot;
-        [Tooltip("솥 위에 팝콘이 수북이 얹히는 영역. Transform의 로컬 스케일이 영역 크기(가로·높이·세로)다. 알갱이는 이 영역 윗면 중앙에서 튀어 나온다")]
+        [Tooltip("솥 입구 영역. 알갱이는 이 영역 윗면 중앙 근처에서 튀어 나온다(Transform의 로컬 스케일이 영역 크기)")]
         [SerializeField] private Transform moundArea;
 
         [Tooltip("옥수수를 솥에 부을 때 컵을 왼쪽으로 기울이는 각도(도)")]
         [SerializeField, Range(0f, 150f)] private float pourTiltDegrees = 110f;
 
-        [Header("바닥 트레이")]
-        [Tooltip("솥 옆으로 흘러넘친 팝콘이 쌓이는 영역. 로컬 스케일이 영역 크기다")]
-        [SerializeField] private Transform trayArea;
-        [Tooltip("트레이 중앙에서 이 거리(영역 크기 대비 0~0.7) 안쪽이 솥 바로 아래다. 솥 반지름보다 약간 크게 잡는다")]
-        [SerializeField, Range(0f, 0.7f)] private float trayInnerRadius = 0.46f;
-        [Tooltip("솥 가장자리에서 알갱이가 튀어 나가는 출발점의 중심 거리(m)")]
-        [SerializeField, Min(0f)] private float rimRadius = 0.17f;
-        [Tooltip("흘러넘친 알갱이 중 솥 바로 아래(바깥으로 못 나가는 자리)에 제자리 등장시킬 비율")]
-        [SerializeField, Range(0f, 1f)] private float underPotRatio = 0.3f;
+        [Header("팝콘 보관 영역")]
+        [Tooltip("튀겨진 팝콘이 쌓이는 영역(유리 안쪽). Transform의 로컬 스케일이 영역 크기(가로·높이·세로)다. 알갱이는 서로 겹치지 않는 자리에 아래층부터 채워진다")]
+        [FormerlySerializedAs("trayArea")]
+        [SerializeField] private Transform containerArea;
+        [Tooltip("알갱이가 솥에서 튀어 나가는 출발점의 중심 거리(m). 솥 가장자리보다 약간 바깥으로 잡아 솥을 뚫고 떨어지지 않게 한다")]
+        [SerializeField, Min(0f)] private float rimRadius = 0.26f;
 
 
         private readonly List<PopcornPiece> pieces = new List<PopcornPiece>();
@@ -104,9 +102,9 @@ namespace CinemaRush.Kitchen
 
         private void Awake()
         {
-            if (settings == null || pool == null || moundArea == null || trayArea == null)
+            if (settings == null || pool == null || moundArea == null || containerArea == null)
             {
-                Debug.LogError("Popper: settings, pool, moundArea, trayArea 중 비어 있는 항목이 있습니다.", this);
+                Debug.LogError("Popper: settings, pool, moundArea, containerArea 중 비어 있는 항목이 있습니다.", this);
                 enabled = false;
                 return;
             }
@@ -327,6 +325,7 @@ namespace CinemaRush.Kitchen
             pendingSpawn = count;
             spawnBurnt = burnt;
             spawnCarry = 0f;
+            PreparePacking(count);
         }
 
         // 지정한 시간 동안 나눠서 솥에서 쏟아낸다. 프레임마다 밀린 개수만큼만 꺼낸다.
@@ -349,39 +348,22 @@ namespace CinemaRush.Kitchen
                 PopcornPiece piece = pool.Get();
                 pieces.Add(piece);
 
-                float flightTime = UnityEngine.Random.Range(flight.x, flight.y);
-                float pieceSize = UnityEngine.Random.Range(size.x, size.y);
-                if (UnityEngine.Random.value < settings.MoundRatio)
-                {
-                    piece.Launch(PotMouthPoint(), RandomMoundPoint(),
-                        UnityEngine.Random.Range(peak.x, peak.y), flightTime, pieceSize, settings.PopDuration, material);
-                }
-                else if (UnityEngine.Random.value < underPotRatio)
-                {
-                    // 솥 바로 아래: 솥을 뚫고 떨어질 수 없으므로 쌓인 자리에서 그대로 튀어 나타난다.
-                    Vector3 spot = RandomTrayPoint(underPot: true);
-                    piece.Launch(spot + Vector3.up * 0.05f, spot, 0f, 0.15f, pieceSize, settings.PopDuration, material);
-                }
-                else
-                {
-                    // 솥에 더 들어갈 자리가 없어 가장자리를 넘어 바깥으로 밀려 떨어진다(솥 바깥 쪽 바닥에 쌓임).
-                    Vector3 end = RandomTrayPoint(underPot: false);
-                    piece.Launch(RimPoint(end), end,
-                        UnityEngine.Random.Range(peak.x, peak.y), flightTime, pieceSize, settings.PopDuration, material);
-                }
+                // 칸 간격보다 크면 이웃과 겹치므로 크기를 간격에 맞춰 제한한다.
+                float pieceSize = Mathf.Min(UnityEngine.Random.Range(size.x, size.y), packSpacing * 1.15f);
+                Vector3 end = NextSlot();
+                piece.Launch(RimPoint(end), end, UnityEngine.Random.Range(peak.x, peak.y),
+                    UnityEngine.Random.Range(flight.x, flight.y), pieceSize, settings.PopDuration, material);
             }
         }
 
-        // 알갱이가 튀어 나오는 출발점: 솥 위 영역의 윗면 중앙 근처.
-        private Vector3 PotMouthPoint() => PotMouthPoint(0.25f);
-
+        // 솥 입구 윗면 중앙에서 spread(m) 안쪽의 한 점. 컵을 기울여 붓는 목표 지점으로 쓴다.
         private Vector3 PotMouthPoint(float spread)
         {
             Vector2 jitter = UnityEngine.Random.insideUnitCircle * spread;
             return moundArea.TransformPoint(new Vector3(jitter.x, 0.5f, jitter.y));
         }
 
-        // 바깥으로 밀려 나가는 출발점: 솥 윗면 가장자리 근처, 떨어질 자리와 같은 방향.
+        // 알갱이가 튀어 나오는 출발점: 솥 입구 윗면 가장자리 근처, 떨어질 자리와 같은 방향.
         private Vector3 RimPoint(Vector3 landing)
         {
             Vector3 center = moundArea.position;
@@ -391,38 +373,68 @@ namespace CinemaRush.Kitchen
             return new Vector3(center.x, moundArea.position.y + moundArea.lossyScale.y * 0.5f, center.z) + dir * rimRadius;
         }
 
-        // 솥 위에 수북이 얹히는 자리: 가운데가 더 높다.
-        private Vector3 RandomMoundPoint()
+        // ─── 보관 영역 채우기(물리 없이 겹치지 않는 격자 칸을 아래층부터 차례로 채운다) ───
+
+        private int packCellsX, packCellsZ, packPerLayer;
+        private float packSpacing;
+        private int packNext;               // 이번 스폰에서 지금까지 배정한 칸 수
+        private int[] packOrder;            // 현재 층의 칸 순서(무작위)
+        private int packOrderLayer = -1;
+
+        // 이번 스폰 개수가 영역에 다 들어가도록 칸 간격을 정한다. 알갱이 수가 많으면 간격을 줄인다.
+        private void PreparePacking(int total)
         {
-            float angle = UnityEngine.Random.value * Mathf.PI * 2f;
-            float radius = Mathf.Sqrt(UnityEngine.Random.value);
-            float height = (1f - radius * radius) * UnityEngine.Random.Range(0.4f, 1f);
-            return moundArea.TransformPoint(new Vector3(
-                Mathf.Cos(angle) * radius * 0.5f, height - 0.5f, Mathf.Sin(angle) * radius * 0.5f));
+            Vector3 box = containerArea.lossyScale;
+            packSpacing = Mathf.Max(0.01f, settings.PackSpacing);
+            while (true)
+            {
+                packCellsX = Mathf.Max(1, Mathf.FloorToInt(box.x / packSpacing));
+                packCellsZ = Mathf.Max(1, Mathf.FloorToInt(box.z / packSpacing));
+                packPerLayer = packCellsX * packCellsZ;
+                int layers = Mathf.Max(1, Mathf.FloorToInt(box.y / (packSpacing * LayerRatio)));
+                if (packPerLayer * layers >= total || packSpacing <= 0.011f) break;
+                packSpacing *= 0.95f;
+            }
+            packNext = 0;
+            packOrder = new int[packPerLayer];
+            packOrderLayer = -1;
         }
 
-        // 솥 옆으로 흘러넘쳐 바닥 트레이에 쌓이는 자리: 솥 아래(안쪽)는 피한다.
-        private Vector3 RandomTrayPoint(bool underPot)
+        private const float LayerRatio = 0.8f;   // 층 높이 = 칸 간격 × 이 값(알갱이가 윗층 틈에 살짝 파고든다)
+
+        private Vector3 NextSlot()
         {
-            float x = 0f, z = 0f;
-            float limit = trayInnerRadius * trayInnerRadius;
-            for (int i = 0; i < 16; i++)
+            int layer = packNext / packPerLayer;
+            if (layer != packOrderLayer)
             {
-                x = UnityEngine.Random.Range(-0.5f, 0.5f);
-                z = UnityEngine.Random.Range(-0.5f, 0.5f);
-                bool inside = x * x + z * z < limit;
-                if (inside == underPot) break;
+                // 새 층으로 올라갈 때 칸 순서를 섞는다.
+                for (int i = 0; i < packOrder.Length; i++) packOrder[i] = i;
+                for (int i = packOrder.Length - 1; i > 0; i--)
+                {
+                    int j = UnityEngine.Random.Range(0, i + 1);
+                    (packOrder[i], packOrder[j]) = (packOrder[j], packOrder[i]);
+                }
+                packOrderLayer = layer;
             }
-            if (underPot && x * x + z * z >= limit)
-            {
-                // 못 찾았으면 중심 쪽으로 당긴다.
-                x *= 0.5f;
-                z *= 0.5f;
-            }
-            // 아래부터 쌓이도록, 이미 떨어진 비율만큼의 높이 근처(표면 바로 아래)에 놓는다.
-            float surface = spawnTotal > 0 ? 1f - (float)pendingSpawn / spawnTotal : 1f;
-            float height = Mathf.Clamp01(surface - UnityEngine.Random.value * 0.25f);
-            return trayArea.TransformPoint(new Vector3(x, height - 0.5f, z));
+
+            int cell = packOrder[packNext % packPerLayer];
+            packNext++;
+
+            int cx = cell % packCellsX;
+            int cz = cell / packCellsX;
+            float half = packSpacing * 0.5f;
+            float jitter = packSpacing * 0.12f;
+            // 홀수 층은 반 칸 어긋나게 놓아 층이 맞물리게 한다.
+            float shift = (layer & 1) == 1 ? half * 0.5f : 0f;
+
+            Vector3 box = containerArea.lossyScale;
+            float x = -box.x * 0.5f + half + cx * packSpacing + shift + UnityEngine.Random.Range(-jitter, jitter);
+            float z = -box.z * 0.5f + half + cz * packSpacing + UnityEngine.Random.Range(-jitter, jitter);
+            float y = -box.y * 0.5f + half + layer * packSpacing * LayerRatio;
+
+            // 로컬 스케일은 이미 크기에 반영했으므로 TransformPoint 에는 스케일 없는 좌표를 넣는다.
+            Vector3 local = new Vector3(x / box.x, y / box.y, z / box.z);
+            return containerArea.TransformPoint(local);
         }
 
         private void ClearPieces()

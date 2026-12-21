@@ -38,8 +38,8 @@ namespace CinemaRush.Data
         [SerializeField] private Vector2 flightSeconds = new Vector2(0.45f, 0.8f);
         [Tooltip("튀어 오르는 높이(m) 범위. 솥에서 떨어질 자리까지의 직선 경로 위로 이만큼 솟는다")]
         [SerializeField] private Vector2 peakHeight = new Vector2(0.1f, 0.25f);
-        [Tooltip("알갱이가 솥 위에 수북이 얹히는 비율(0~1). 나머지는 솥 옆으로 흘러넘쳐 바닥 트레이에 쌓인다")]
-        [SerializeField, Range(0f, 1f)] private float moundRatio = 0.35f;
+        [Tooltip("팝콘이 쌓이는 격자 한 칸의 크기(m). 알갱이는 칸마다 하나씩이라 서로 겹치지 않는다. 알갱이 수가 많아 영역에 다 안 들어가면 자동으로 줄어든다")]
+        [SerializeField, Min(0.01f)] private float packSpacing = 0.06f;
         [Tooltip("알갱이가 나타나며 커지는 시간(초)")]
         [SerializeField, Min(0.01f)] private float popDuration = 0.15f;
 
@@ -55,7 +55,7 @@ namespace CinemaRush.Data
         public Vector2 PieceSize => pieceSize;
         public Vector2 FlightSeconds => flightSeconds;
         public Vector2 PeakHeight => peakHeight;
-        public float MoundRatio => moundRatio;
+        public float PackSpacing => packSpacing;
         public float PopDuration => popDuration;
     }
 }

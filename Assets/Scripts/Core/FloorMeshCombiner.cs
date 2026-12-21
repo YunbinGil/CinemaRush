@@ -63,6 +63,8 @@ namespace CinemaRush.Core
             };
             combined.CombineMeshes(combineList.ToArray(), true, true);
 
+            combined = SaveMeshAsset(combined);
+
             var result = new GameObject(ResultName);
             result.transform.SetParent(transform, false);
             result.layer = gameObject.layer;
@@ -99,6 +101,21 @@ namespace CinemaRush.Core
             resultObject = null;
 
             MarkDirty();
+        }
+
+        // 메시를 에셋으로 저장하지 않으면 씬을 다시 열 때 메시(와 콜라이더)가 사라진다.
+        private Mesh SaveMeshAsset(Mesh mesh)
+        {
+#if UNITY_EDITOR
+            if (Application.isPlaying) return mesh;
+            string folder = "Assets/Meshes";
+            if (!UnityEditor.AssetDatabase.IsValidFolder(folder)) UnityEditor.AssetDatabase.CreateFolder("Assets", "Meshes");
+            string path = $"{folder}/CombinedFloor_{gameObject.scene.name}.asset";
+            UnityEditor.AssetDatabase.DeleteAsset(path);
+            UnityEditor.AssetDatabase.CreateAsset(mesh, path);
+            UnityEditor.AssetDatabase.SaveAssets();
+#endif
+            return mesh;
         }
 
         private void MarkDirty()
