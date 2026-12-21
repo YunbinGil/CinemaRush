@@ -11,7 +11,17 @@ Mesh:
   m_SubMeshes:
   - serializedVersion: 2
     firstByte: 0
-    indexCount: 84
+    indexCount: 24
+    topology: 0
+    baseVertex: 0
+    firstVertex: 24
+    vertexCount: 16
+    localAABB:
+      m_Center: {x: 0, y: -0.15885451, z: 0}
+      m_Extent: {x: 0.677324, y: 0.72910047, z: 0.677324}
+  - serializedVersion: 2
+    firstByte: 48
+    indexCount: 60
     topology: 0
     baseVertex: 0
     firstVertex: 0
@@ -35,7 +45,7 @@ Mesh:
   m_KeepVertices: 0
   m_KeepIndices: 0
   m_IndexFormat: 0
-  m_IndexBuffer: 000001000200010000000300040005000600050004000700080009000a00090008000b000c000d000e000d000c000f00100011001200110010001300140015001600150014001700180019001a00190018001b001c001d001e001d001c001f00200021002200210020002300240025002600250024002700280029002a00290028002b002c002d002e002d002c002f00300031003200310030003300340035003600350034003700y
+  m_IndexBuffer: 180019001a00190018001b001c001d001e001d001c001f00200021002200210020002300240025002600250024002700000001000200010000000300040005000600050004000700080009000a00090008000b000c000d000e000d000c000f00100011001200110010001300140015001600150014001700280029002a00290028002b002c002d002e002d002c002f00300031003200310030003300340035003600350034003700y
   m_VertexData:
     serializedVersion: 3
     m_VertexCount: 56
@@ -174,6 +184,11 @@ Mesh:
       m_LodBias: 0
     m_NumLevels: 1
     m_SubMeshes:
+    - serializedVersion: 2
+      m_Levels:
+      - serializedVersion: 1
+        m_IndexStart: 0
+        m_IndexCount: 0
     - serializedVersion: 2
       m_Levels:
       - serializedVersion: 1

@@ -433,10 +433,8 @@ MonoBehaviour:
   pot: {fileID: 8202411662353537612}
   moundArea: {fileID: 2443763222680420873}
   pourTiltDegrees: 110
-  trayArea: {fileID: 4684075413389686886}
-  trayInnerRadius: 0.42
+  containerArea: {fileID: 4684075413389686886}
   rimRadius: 0.17
-  underPotRatio: 0.3
 --- !u!1 &7987123873981277093
 GameObject:
   m_ObjectHideFlags: 0
@@ -532,6 +530,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 2493415329912057200}
     m_Modifications:
+    - target: {fileID: 7617827627249600414, guid: f31f908c4199766489cf026c985edc10, type: 3}
+      propertyPath: m_Materials.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 7617827627249600414, guid: f31f908c4199766489cf026c985edc10, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 12330bf930fe22743ba8d7a67d79ac29, type: 2}
     - target: {fileID: 7746779901811280247, guid: f31f908c4199766489cf026c985edc10, type: 3}
       propertyPath: m_Name
       value: Machine
