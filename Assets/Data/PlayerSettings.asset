@@ -18,4 +18,4 @@ MonoBehaviour:
   gravity: 20
   groundedStickSpeed: 2
   lookSensitivity: 0.1
-  maxPitch: 85
+  maxPitch: 70
