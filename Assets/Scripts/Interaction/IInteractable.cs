@@ -11,8 +11,12 @@ namespace CinemaRush.Interaction
         /// <summary>지금 손 상태에서 상호작용이 가능한지. false면 강조와 힌트가 뜨지 않는다.</summary>
         bool CanInteract(PlayerHands hands);
 
-        /// <summary>상호작용 실행. 조작 키 입력 시 <see cref="PlayerInteractor"/>가 호출한다.</summary>
-        void Interact(PlayerInteractor player);
+        /// <summary>
+        /// 조작 키 입력 시 <see cref="PlayerInteractor"/>가 호출한다.
+        /// 이 대상이 해당 키를 처리했으면 true, 반응하지 않는 키면 false를 돌려준다.
+        /// false이면 키의 기본 동작(예: [C]를 눌렀을 때 바닥에 내려놓기)이 이어서 실행된다.
+        /// </summary>
+        bool Interact(PlayerInteractor player, InteractKey key);
 
         /// <summary>호버 UI에 표시할 조작 키 (예: "E").</summary>
         string KeyHint { get; }

@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a96a93880ca37514f93b7ceae53db7a1, type: 3}
+  m_Name: Item_test_sauce
+  m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Data.ItemData
+  id: test_sauce
+  displayName: "\uD14C\uC2A4\uD2B8 \uC18C\uC2A4"
+  kind: 3
+  canInspect: 0
+  prefab: {fileID: 0}
