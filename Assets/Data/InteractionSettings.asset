@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e45bdc5578993ba4eb01cce4a706a631, type: 3}
+  m_Name: InteractionSettings
+  m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Data.InteractionSettings
+  maxDistance: 2.5
+  raycastMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  outlineMaterial: {fileID: 2100000, guid: 266ab36af92b03f4fba59a0895c1b65c, type: 2}
+  hoverColor: {r: 1, g: 1, b: 1, a: 1}
+  tutorialColor: {r: 1, g: 0.85, b: 0.1, a: 1}
+  outlineWidth: 0.02
