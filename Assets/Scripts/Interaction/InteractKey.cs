@@ -14,5 +14,7 @@ namespace CinemaRush.Interaction
         C,
         /// <summary>자세히 보기.</summary>
         V,
+        /// <summary>마우스 좌클릭(스위치·버튼 누르기: 팝콘 튀기기, 전원 끄기 등).</summary>
+        Click,
     }
 }

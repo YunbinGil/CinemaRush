@@ -1,0 +1,87 @@
+using CinemaRush.Kitchen;
+using CinemaRush.Player;
+using TMPro;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+
+namespace CinemaRush.UI
+{
+    /// <summary>
+    /// 개발용 디버그 패널(이슈 #2). 백틱(`) 키로 열고 닫으며 개발 빌드·에디터에서만 동작한다.
+    /// 오브젝트·레이아웃은 씬에 두고 이 스크립트는 버튼 연결과 상태 문구만 갱신한다.
+    /// 지금은 팝퍼기 항목(조리 시작 / 완성 팝콘 스폰 / 탄 팝콘 스폰 / 청소)만 있고,
+    /// 튜토리얼·시간 건너뛰기, 돈·아이템 지급은 #2에서 이어서 붙인다.
+    /// </summary>
+    public class DebugPanel : MonoBehaviour
+    {
+        [Tooltip("열고 닫을 패널 루트. 이 컴포넌트가 붙은 오브젝트 자식이어야 닫혀도 단축키가 동작한다")]
+        [SerializeField] private GameObject panel;
+        [SerializeField] private TMP_Text statusLabel;
+
+        [Header("팝퍼기")]
+        [SerializeField] private Popper popper;
+        [SerializeField] private Button startCookingButton;
+        [SerializeField] private Button spawnPopcornButton;
+        [SerializeField] private Button spawnBurntButton;
+        [SerializeField] private Button cleanButton;
+
+        [Header("패널이 열린 동안 멈출 플레이어 조작")]
+        [SerializeField] private PlayerController playerController;
+        [SerializeField] private PlayerInteractor playerInteractor;
+
+        public bool IsOpen => panel != null && panel.activeSelf;
+
+        private void Awake()
+        {
+            if (!Debug.isDebugBuild)
+            {
+                gameObject.SetActive(false);
+                return;
+            }
+
+            Bind(startCookingButton, () => popper.DebugStartCooking());
+            Bind(spawnPopcornButton, () => popper.DebugSpawnPopcorn());
+            Bind(spawnBurntButton, () => popper.DebugSpawnBurnt());
+            Bind(cleanButton, () => popper.DebugClean());
+            if (panel != null) panel.SetActive(false);
+        }
+
+        private void OnEnable()
+        {
+            if (popper != null) popper.PhaseChanged += OnPhaseChanged;
+        }
+
+        private void OnDisable()
+        {
+            if (popper != null) popper.PhaseChanged -= OnPhaseChanged;
+        }
+
+        private void Update()
+        {
+            var keyboard = Keyboard.current;
+            if (keyboard != null && keyboard.backquoteKey.wasPressedThisFrame) SetOpen(!IsOpen);
+        }
+
+        private void SetOpen(bool open)
+        {
+            if (panel == null) return;
+            panel.SetActive(open);
+
+            // 플레이어 스크립트를 끄면 시점 회전이 멈추고 커서가 풀린다(켜면 다시 잠긴다).
+            if (playerController != null) playerController.enabled = !open;
+            if (playerInteractor != null) playerInteractor.enabled = !open;
+            if (open && popper != null) OnPhaseChanged(popper.Phase);
+        }
+
+        private void OnPhaseChanged(PopperPhase phase)
+        {
+            if (statusLabel != null && IsOpen) statusLabel.text = $"팝퍼기: {phase}";
+        }
+
+        private static void Bind(Button button, UnityEngine.Events.UnityAction action)
+        {
+            if (button != null) button.onClick.AddListener(action);
+        }
+    }
+}

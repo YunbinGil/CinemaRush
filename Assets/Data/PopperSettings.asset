@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a784fc67890663f458a9a2d86b55721e, type: 3}
+  m_Name: PopperSettings
+  m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Data.PopperSettings
+  cookSeconds: 18
+  burnGraceSeconds: 15
+  cleanSeconds: 3
+  potRockAngle: 6
+  potRockCyclesPerSecond: 1.5
+  potRockBlendSeconds: 0.4
+  popcornPieceCount: 1200
+  burntPieceCount: 1200
+  spawnSeconds: 5
+  pieceSize: {x: 0.05, y: 0.075}
+  flightSeconds: {x: 0.45, y: 0.8}
+  peakHeight: {x: 0.02, y: 0.1}
+  overflowRadius: 0.27
+  overflowPeakHeight: {x: 0.08, y: 0.15}
+  moundRatio: 0.15
+  popDuration: 0.15

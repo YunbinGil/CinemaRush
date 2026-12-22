@@ -14,11 +14,16 @@ namespace CinemaRush.Interaction
         private static readonly int OutlineColorId = Shader.PropertyToID("_OutlineColor");
         private static readonly int OutlineWidthId = Shader.PropertyToID("_OutlineWidth");
         private static readonly int BoundsCenterId = Shader.PropertyToID("_BoundsCenterOS");
+        private static readonly int SmoothId = Shader.PropertyToID("_Smooth");
 
         [Tooltip("비워두면 자식의 모든 MeshRenderer를 쓴다. 외부 에셋은 Visual 자식만 지정")]
         [SerializeField] private MeshRenderer[] renderers;
         [Tooltip("비워두면 PlayerInteractor 가 자기 설정을 넘겨준다")]
         [SerializeField] private InteractionSettings settings;
+        [Tooltip("공용 외곽선 두께에 곱하는 값. 컵처럼 작은 물체는 1보다 작게 해서 윤곽선이 물체를 덮지 않게 한다")]
+        [SerializeField, Min(0.01f)] private float widthScale = 1f;
+        [Tooltip("모서리 보정(0 = 법선 방향, 1 = 중심에서 바깥). 음수면 공용 머티리얼 값을 쓴다. 속이 비고 안쪽 면이 보이는 물체(컵 등)는 0으로 둔다. 1이면 안쪽 면이 바깥으로 부풀어 겉면 전체가 빛난다")]
+        [SerializeField, Range(-1f, 1f)] private float cornerSmoothing = -1f;
 
         private struct Part
         {
@@ -110,6 +115,13 @@ namespace CinemaRush.Interaction
             if (outline == null) outline = new Material(settings.OutlineMaterial);
             outline.SetColor(OutlineColorId, tutorial ? settings.TutorialColor : settings.HoverColor);
             outline.SetFloat(OutlineWidthId, settings.OutlineWidth);
+
+            // 물체별 두께·모서리 보정은 부품별 속성 블록에 넣어 공용 머티리얼을 건드리지 않는다.
+            for (int i = 0; i < parts.Count; i++)
+            {
+                parts[i].Block.SetFloat(OutlineWidthId, settings.OutlineWidth * widthScale);
+                if (cornerSmoothing >= 0f) parts[i].Block.SetFloat(SmoothId, cornerSmoothing);
+            }
         }
 
         private void CacheParts()
