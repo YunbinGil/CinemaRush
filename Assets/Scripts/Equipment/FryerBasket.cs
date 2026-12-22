@@ -8,7 +8,7 @@ namespace CinemaRush.Kitchen
 {
     /// <summary>
     /// 튀김기 바구니 하나. 바구니마다 따로 조리하는 설비라 두 개가 동시에 돌아간다.
-    /// 재료를 든 채 [F](또는 [C])로 넣으면 바구니가 기름에 잠기고, 조리가 끝나면 [F]로 건진 뒤 [E]로 꺼낸다.
+    /// 재료를 든 채 [F]로 넣으면 바구니가 기름에 잠기고, 조리가 끝나면 [F]로 건진 뒤 [E]로 꺼낸다.
     /// 완료 후 유예 시간 안에 건지지 않으면 탄 결과물이 된다. 조리 중에는 건질 수 없다.
     /// </summary>
     [RequireComponent(typeof(HighlightEffect))]
@@ -106,7 +106,7 @@ namespace CinemaRush.Kitchen
             switch (phase)
             {
                 case Phase.Empty:
-                    return (key == InteractKey.F || key == InteractKey.C) && TryLoad(player.Hands);
+                    return key == InteractKey.F && TryLoad(player.Hands);
                 case Phase.Ready:
                 case Phase.Burnt:
                     if (key != InteractKey.F) return false;

@@ -51,7 +51,10 @@ namespace CinemaRush.UI
             foreach (var equipment in FindObjectsByType<Equipment>(FindObjectsSortMode.None))
             {
                 Bounds bounds = new Bounds(equipment.transform.position, Vector3.zero);
-                foreach (var c in equipment.GetComponentsInChildren<Collider>()) bounds.Encapsulate(c.bounds);
+                foreach (var c in equipment.GetComponentsInChildren<Collider>())
+                {
+                    if (c.enabled) bounds.Encapsulate(c.bounds);   // 꺼진 콜라이더의 bounds는 원점이라 영역이 부풀어난다
+                }
                 foreach (var r in equipment.GetComponentsInChildren<Renderer>())
                 {
                     if (r.GetComponentInParent<PopcornPiece>() != null) continue;
