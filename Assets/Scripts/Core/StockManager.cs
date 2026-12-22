@@ -78,6 +78,16 @@ namespace CinemaRush.Core
             return true;
         }
 
+        /// <summary>꺼냈던 것을 되돌려 count개 늘린다. 설정에 없는 품목이면 false.</summary>
+        public bool TryReturn(ItemData item, int count = 1)
+        {
+            if (count <= 0 || item == null || !stock.ContainsKey(item)) return false;
+            int left = stock[item] + count;
+            stock[item] = left;
+            OnStockChanged?.Invoke(item, left);
+            return true;
+        }
+
         /// <summary>구매 단위 × bulkCount만큼 늘린다. 늘어난 개수를 반환하며, 설정에 없는 품목이면 0.</summary>
         public int Buy(ItemData item, int bulkCount = 1)
         {

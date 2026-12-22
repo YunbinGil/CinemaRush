@@ -25,3 +25,12 @@ MonoBehaviour:
   - item: {fileID: 11400000, guid: 0a8d99c12288cd94a86a039860dc5131, type: 2}
     purchaseUnit: 25
     initialStock: 25
+  - item: {fileID: 11400000, guid: e613ed7c56358ba4fb8f0eaefad9a1ce, type: 2}
+    purchaseUnit: 10
+    initialStock: 10
+  - item: {fileID: 11400000, guid: 135fa292e330c0743869c6827d2c7abe, type: 2}
+    purchaseUnit: 10
+    initialStock: 10
+  - item: {fileID: 11400000, guid: d2b7683ac9c5a6c47af4294bcf9ef6ec, type: 2}
+    purchaseUnit: 10
+    initialStock: 10
