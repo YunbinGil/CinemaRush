@@ -1,0 +1,131 @@
+using System.Collections.Generic;
+using CinemaRush.Core;
+using CinemaRush.Data;
+using CinemaRush.Orders;
+using UnityEngine;
+using UnityEngine.Pool;
+
+namespace CinemaRush.Customers
+{
+    /// <summary>
+    /// 영업 중 BalanceTable의 유입 간격으로 주문을 만들고, 주문마다 손님 한 명을 풀에서 꺼낸다.
+    /// 주문의 호출과 종료를 듣고 그 손님을 움직인다.
+    /// </summary>
+    public class CustomerSpawner : MonoBehaviour
+    {
+        [SerializeField] private BalanceTable balance;
+        [SerializeField] private CustomerSettings settings;
+        [SerializeField] private GameManager gameManager;
+        [SerializeField] private TimeManager timeManager;
+        [SerializeField] private OrderManager orders;
+        [SerializeField] private PickupCrowd crowd;
+        [Tooltip("손님 모델 종류. 주문마다 하나를 고른다")]
+        [SerializeField] private Customer[] prefabs;
+        [SerializeField] private Transform spawnPoint;
+        [SerializeField] private Transform exitPoint;
+
+        private readonly Dictionary<Order, Customer> customers = new Dictionary<Order, Customer>();
+        private readonly Dictionary<Customer, ObjectPool<Customer>> poolOf = new Dictionary<Customer, ObjectPool<Customer>>();
+        private readonly List<Customer> active = new List<Customer>();
+        private ObjectPool<Customer>[] pools;
+        private float untilNext;
+
+        private void Awake()
+        {
+            pools = new ObjectPool<Customer>[prefabs.Length];
+            for (int i = 0; i < prefabs.Length; i++) pools[i] = CreatePool(prefabs[i]);
+        }
+
+        private void OnEnable()
+        {
+            gameManager.OnStateChanged += HandleState;
+            orders.Created += HandleCreated;
+            orders.Called += HandleCalled;
+            orders.Removed += HandleRemoved;
+        }
+
+        private void OnDisable()
+        {
+            gameManager.OnStateChanged -= HandleState;
+            orders.Created -= HandleCreated;
+            orders.Called -= HandleCalled;
+            orders.Removed -= HandleRemoved;
+        }
+
+        private void Update()
+        {
+            // 게임 시간이 멈춰 있으면 손님도 들어오지 않는다.
+            if (gameManager.State != DayState.Open || !timeManager.IsRunning) return;
+
+            untilNext -= Time.deltaTime * timeManager.Speed;
+            if (untilNext > 0f) return;
+
+            untilNext = balance.NextInterval(timeManager.GameMinutes / 60f);
+            if (orders.Orders.Count < balance.MaxActiveOrders) orders.Create();
+        }
+
+        private ObjectPool<Customer> CreatePool(Customer prefab)
+        {
+            ObjectPool<Customer> pool = null;
+            pool = new ObjectPool<Customer>(
+                () =>
+                {
+                    var customer = Instantiate(prefab, spawnPoint.position, spawnPoint.rotation, transform);
+                    customer.gameObject.SetActive(false);
+                    poolOf[customer] = pool;
+                    return customer;
+                },
+                actionOnRelease: customer => customer.gameObject.SetActive(false));
+            return pool;
+        }
+
+        private void HandleCreated(Order order)
+        {
+            var customer = pools[Random.Range(0, pools.Length)].Get();
+            customer.Spawn(settings, spawnPoint.position, spawnPoint.rotation);
+            active.Add(customer);
+            customers[order] = customer;
+
+            Vector3 spot = crowd.Join(customer);
+            customer.Enter(spot, crowd.FacingFrom);
+        }
+
+        private void HandleCalled(Order order)
+        {
+            var zone = orders.ZoneOf(order);
+            if (zone == null || !customers.TryGetValue(order, out var customer)) return;
+
+            crowd.Leave(customer);
+            var point = zone.CustomerPoint;
+            customer.CallToCounter(point.position, point.rotation, () => orders.Complete(order));
+        }
+
+        // 수령, 인내심 소진, 마감 모두 여기로 온다.
+        private void HandleRemoved(Order order)
+        {
+            if (!customers.Remove(order, out var customer)) return;
+            crowd.Leave(customer);
+            customer.Leave(exitPoint.position, Release);
+        }
+
+        private void Release(Customer customer)
+        {
+            if (!active.Remove(customer)) return;
+            poolOf[customer].Release(customer);
+        }
+
+        private void HandleState(DayState next)
+        {
+            if (next == DayState.Open) untilNext = balance.FirstOrderDelaySeconds;
+            if (next != DayState.Prep) return;
+
+            // 다음 날 준비: 아직 나가던 손님까지 치운다.
+            for (int i = active.Count - 1; i >= 0; i--)
+            {
+                crowd.Leave(active[i]);
+                Release(active[i]);
+            }
+            customers.Clear();
+        }
+    }
+}

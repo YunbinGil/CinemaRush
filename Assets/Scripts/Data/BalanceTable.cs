@@ -37,8 +37,6 @@ namespace CinemaRush.Data
 
         [Header("손님")]
         [SerializeField, Min(1f)] private float patienceSeconds = 120f;
-        [Tooltip("호출하고 손님이 트레이를 받아 가기까지(현실 초). 손님이 걸어오게 되면 도착 시점이 대신한다")]
-        [SerializeField, Min(0f)] private float pickupDelaySeconds = 4f;
 
         [Header("평판")]
         [SerializeField, Range(0f, 5f)] private float startingStars = 3f;
@@ -55,7 +53,6 @@ namespace CinemaRush.Data
         public int MinLines => minLines;
         public int MaxLines => Mathf.Max(minLines, maxLines);
         public float PatienceSeconds => patienceSeconds;
-        public float PickupDelaySeconds => pickupDelaySeconds;
         public float StartingStars => startingStars;
         public float SuccessStars => successStars;
         public float MissingStars => missingStars;

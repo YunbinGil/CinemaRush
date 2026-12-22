@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c9feab360dbf0224aafdd631da7ab8bf, type: 3}
+  m_Name: CustomerSettings
+  m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Data.CustomerSettings
+  walkSpeed: 1.6
+  travelTimeoutSeconds: 20
+  receiveSeconds: 0.8
+  spacing: 0.9
+  jitter: 0.35
+  lookWidth: 3
+  lookAngle: 35
+  lookInterval: {x: 3, y: 9}
+  lookTurnSpeed: 90
