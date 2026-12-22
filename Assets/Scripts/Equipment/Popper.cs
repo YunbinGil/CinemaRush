@@ -36,6 +36,8 @@ namespace CinemaRush.Kitchen
         [Tooltip("팝콘 퍼담기 원형 게이지(씬의 UI). 비워두면 퍼담기를 할 수 없다")]
         [SerializeField] private PopcornScoopGame scoopGame;
 
+        private PopcornScoopSettings Scoop => scoopSettings != null ? scoopSettings : (scoopGame != null ? scoopGame.Settings : null);
+
         [Header("팝콘 보관 영역")]
         [Tooltip("튀겨진 팝콘이 쌓이는 영역(유리 안쪽). Transform의 로컬 스케일이 영역 크기(가로·높이·세로)다. 알갱이는 서로 겹치지 않는 자리에 아래층부터 채워진다")]
         [FormerlySerializedAs("trayArea")]
@@ -108,6 +110,9 @@ namespace CinemaRush.Kitchen
 
         private void Awake()
         {
+            // 씬의 퍼담기 게이지를 직접 연결하지 않았으면 찾아서 쓴다(프리팹은 씬 오브젝트를 참조할 수 없다). 설비를 새로 놓을 때 연결 작업이 필요 없게 한다.
+            if (scoopGame == null) scoopGame = FindAnyObjectByType<PopcornScoopGame>();
+
             if (settings == null || pool == null || moundArea == null || containerArea == null)
             {
                 Debug.LogError("Popper: settings, pool, moundArea, containerArea 중 비어 있는 항목이 있습니다.", this);
@@ -210,7 +215,7 @@ namespace CinemaRush.Kitchen
 
         /// <summary>팝콘통으로 퍼담을 수 있는 알갱이가 남아 있는지(완성된 팝콘이 다 쏟아진 뒤).</summary>
         public bool CanScoop => phase == PopperPhase.Popped && pendingSpawn <= 0 && pieces.Count > 0
-            && scoopGame != null && scoopSettings != null;
+            && scoopGame != null && Scoop != null;
 
         /// <summary>
         /// 손에 든 팝콘통으로 퍼담기 게이지를 시작한다. [F]를 떼면 멈춘 구역에 따라 통이 1/횟수 만큼 차고, 그만큼의 알갱이가 사라진다.
@@ -225,7 +230,7 @@ namespace CinemaRush.Kitchen
                 bucket.PlayScoop(ScoopPoint(), () =>
                 {
                     if (phase != PopperPhase.Popped) return;   // 그 사이 팝콘이 치워졌으면 담기지 않는다
-                    int take = Mathf.CeilToInt(amount * scoopSettings.PiecesFor(bucket.Size));
+                    int take = Mathf.CeilToInt(amount * Scoop.PiecesFor(bucket.Size));
                     TakePieces(take);
                     bucket.AddFill(amount);
                 });

@@ -28,6 +28,12 @@ namespace CinemaRush.Kitchen
         private int shownStock = -2;
         private bool shownPartial;
 
+        private void Awake()
+        {
+            // 씬의 퍼담기 미니게임을 직접 연결하지 않았으면 찾아서 쓴다(프리팹은 씬 오브젝트를 참조할 수 없다).
+            if (minigame == null) minigame = FindAnyObjectByType<ScoopTimingGame>();
+        }
+
         public string KeyHint => "F";
         public HighlightEffect Highlight => highlight != null ? highlight : (highlight = GetComponent<HighlightEffect>());
         public string Description => description;

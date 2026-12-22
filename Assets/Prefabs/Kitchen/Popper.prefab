@@ -433,6 +433,8 @@ MonoBehaviour:
   pot: {fileID: 8202411662353537612}
   moundArea: {fileID: 2443763222680420873}
   pourTiltDegrees: 110
+  scoopSettings: {fileID: 11400000, guid: 8baf3bc64126bbe489d30b7206269339, type: 2}
+  scoopGame: {fileID: 0}
   containerArea: {fileID: 4684075413389686886}
   rimRadius: 0.17
 --- !u!1 &7987123873981277093

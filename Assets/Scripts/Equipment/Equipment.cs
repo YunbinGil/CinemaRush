@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace CinemaRush.Kitchen
@@ -11,6 +12,37 @@ namespace CinemaRush.Kitchen
     public abstract class Equipment : MonoBehaviour
     {
         [SerializeField] private string displayName = "설비";
+
+        private static readonly List<Equipment> instances = new List<Equipment>();
+
+        /// <summary>씬에서 활성화된 모든 설비. 현황판 등이 설비 종류를 몰라도 새 설비를 자동으로 잡도록 한다.</summary>
+        public static IReadOnlyList<Equipment> Instances => instances;
+
+        /// <summary>설비가 활성화될 때(씬 로드·새로 놓음).</summary>
+        public static event Action<Equipment> Registered;
+
+        /// <summary>설비가 비활성화·제거될 때.</summary>
+        public static event Action<Equipment> Unregistered;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            instances.Clear();
+            Registered = null;
+            Unregistered = null;
+        }
+
+        protected virtual void OnEnable()
+        {
+            if (instances.Contains(this)) return;
+            instances.Add(this);
+            Registered?.Invoke(this);
+        }
+
+        protected virtual void OnDisable()
+        {
+            if (instances.Remove(this)) Unregistered?.Invoke(this);
+        }
 
         public string DisplayName => displayName;
         public EquipState State { get; private set; } = EquipState.Idle;

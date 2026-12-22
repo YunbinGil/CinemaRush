@@ -42,6 +42,8 @@ namespace CinemaRush.UI
 
         public bool IsActive => running;
 
+        public PopcornScoopSettings Settings => settings;
+
         private void Awake()
         {
             if (settings == null)
