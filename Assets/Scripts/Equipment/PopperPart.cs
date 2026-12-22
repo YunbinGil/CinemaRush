@@ -20,7 +20,7 @@ namespace CinemaRush.Kitchen
     /// 실제 판단은 모두 부모의 <see cref="Popper"/>가 한다.
     /// </summary>
     [RequireComponent(typeof(HighlightEffect))]
-    public class PopperPart : MonoBehaviour, IInteractable
+    public class PopperPart : MonoBehaviour, IInteractable, IHeldItemAction
     {
         [SerializeField] private PopperPartRole role;
         [Tooltip("비워두면 부모에서 찾는다")]
@@ -31,6 +31,9 @@ namespace CinemaRush.Kitchen
         public string KeyHint => owner != null ? owner.PartKeyHint(role) : "E";
         public string Description => owner != null ? owner.PartDescription(role) : string.Empty;
         public HighlightEffect Highlight => highlight != null ? highlight : (highlight = GetComponent<HighlightEffect>());
+
+        // [F]는 솥에 붓기와 팝콘통 퍼담기로, 둘 다 든 물건이 움직인다.
+        public bool UsesHeldItem(InteractKey key) => key == InteractKey.F;
 
         private void Awake()
         {
