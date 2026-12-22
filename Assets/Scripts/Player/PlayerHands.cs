@@ -18,7 +18,7 @@ namespace CinemaRush.Player
         [Tooltip("handAnchor를 자동으로 만들 때 카메라 기준 위치")]
         [SerializeField] private Vector3 defaultHandLocalPosition = new Vector3(0.25f, -0.25f, 0.5f);
         [Tooltip("바닥·작업대에 내려놓을 때 표면에서 띄울 거리(m)")]
-        [SerializeField, Min(0f)] private float dropSurfaceOffset = 0.02f;
+        [SerializeField, Min(0f)] private float dropSurfaceOffset = 0f;
         [Header("버리기([T])")]
         [Tooltip("버린 물건이 앞쪽 장애물에 파묻히지 않도록 확보하는 반경(m). 물건 크기보다 약간 크게")]
         [SerializeField, Min(0.01f)] private float discardClearance = 0.2f;
@@ -78,6 +78,25 @@ namespace CinemaRush.Player
             Notify(item, picked: true);
             RefreshVisibility();
             return true;
+        }
+
+        /// <summary>메인 물건을 다른 물건에 써서 없앤다(뚜껑을 컵에 덮는 등).</summary>
+        public void ConsumeMain()
+        {
+            ItemInstance item = Inventory.TakeMain();
+            if (item == null) return;
+
+            EndInspect();
+            item.View.SetActive(false);
+            Destroy(item.View);
+        }
+
+        /// <summary>손의 메인 오브젝트는 그대로 두고 품목만 바꾼다.</summary>
+        public void ChangeMainData(ItemData data)
+        {
+            if (!HasMainItem) return;
+            EndInspect();
+            Inventory.ReplaceMain(new ItemInstance(data, Inventory.MainSlot.View));
         }
 
         /// <summary>메인과 서브를 맞바꾼다.</summary>
