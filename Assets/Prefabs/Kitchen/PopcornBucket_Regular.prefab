@@ -202,6 +202,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Kitchen.PopcornBucket
   size: 0
+  filledItem: {fileID: 11400000, guid: c731b66498efe044eb6c0316a85b4820, type: 2}
   innerBottomRadius: 0.076
   innerTopRadius: 0.116
   floorHeight: 0.008

@@ -38,6 +38,7 @@ namespace CinemaRush.Kitchen
                 // 바닥의 빵 자리에 결과물을 놓는다.
                 result.transform.rotation = transform.rotation;
                 result.transform.position += BottomCenter(gameObject) - BottomCenter(result);
+                result.transform.SetParent(transform.parent, true);   // 트레이 위였으면 결과물도 트레이에 남는다.
                 hands.ConsumeMain();
             }
             else
@@ -48,6 +49,7 @@ namespace CinemaRush.Kitchen
             }
 
             gameObject.SetActive(false);   // Destroy는 프레임 끝에 일어나므로 그전에 조준에 걸리지 않게 끈다.
+            transform.SetParent(null, true);   // 트레이에서 바로 빠지게 한다.
             Destroy(gameObject);
         }
 

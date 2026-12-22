@@ -195,7 +195,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Kitchen.SodaCup
   lidVisual: {fileID: 34917962400017431}
-  sodaItem: {fileID: 11400000, guid: d3842c1abb39bf44388084e284ce1227, type: 2}
+  sodaItem: {fileID: 11400000, guid: db938986fad69df44bdddb105cbaab72, type: 2}
 --- !u!1 &1605225053343063290
 GameObject:
   m_ObjectHideFlags: 0

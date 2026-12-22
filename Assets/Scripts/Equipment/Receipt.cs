@@ -8,7 +8,7 @@ namespace CinemaRush.Kitchen
     /// <summary>
     /// 출력된 영수증(빌지). 표면에 주문 내역을 적고, 손에 들면 읽을 수 있게 세운다.
     /// </summary>
-    public class Receipt : MonoBehaviour, ICarryable
+    public class Receipt : MonoBehaviour, ICarryable, IClickable
     {
         [SerializeField] private TMP_Text numberText;
         [SerializeField] private TMP_Text linesText;
@@ -32,5 +32,20 @@ namespace CinemaRush.Kitchen
         }
 
         public void OnDropped() { }
+
+        public string ClickDescription => Zone() != null ? "빌지 보기" : null;
+
+        public void Click()
+        {
+            var zone = Zone();
+            if (zone != null) zone.ToggleBill();
+        }
+
+        // 픽업존에 할당된 영수증일 때만 그 픽업존을 돌려준다.
+        private PickupZone Zone()
+        {
+            var zone = GetComponentInParent<PickupZone>();
+            return zone != null && zone.Bill == this ? zone : null;
+        }
     }
 }

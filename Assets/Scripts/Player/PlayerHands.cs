@@ -35,6 +35,9 @@ namespace CinemaRush.Player
         [Tooltip("슬롯 HUD. 씬의 UI Canvas 아래에 둔다")]
         [SerializeField] private HandsHUD hud;
 
+        // 영수증처럼 납작한 면은 표면과 높이가 같으면 지지직거리므로(z-fighting) 최소한 이만큼 띄운다(m).
+        private const float MinSurfaceLift = 0.003f;
+
         private Camera viewCamera;
 
         public Transform HandAnchor => handAnchor;
@@ -151,12 +154,12 @@ namespace CinemaRush.Player
             }
             if (!any) { min = max = Vector3.zero; }
 
-            position = point + Vector3.up * (-min.y + dropSurfaceOffset);
+            position = point + Vector3.up * (-min.y + Mathf.Max(dropSurfaceOffset, MinSurfaceLift));
             bounds = new Bounds(position + (min + max) * 0.5f, max - min);
         }
 
         /// <summary>메인 물건을 월드의 지정 위치에 내려놓는다. 손이 비어 있으면 false.</summary>
-        public bool DropAt(Vector3 point, Vector3 surfaceNormal)
+        public bool DropAt(Vector3 point, Vector3 surfaceNormal, Collider surface = null)
         {
             ItemInstance item = Inventory.MainSlot;
             if (item == null) return false;
@@ -171,6 +174,8 @@ namespace CinemaRush.Player
             item.View.SetActive(true);
             Notify(item, picked: false);
             RefreshVisibility();
+            // 트레이 위(또는 트레이에 올린 물건 위)에 놓으면 그 트레이가 받는다.
+            if (surface != null) surface.GetComponentInParent<IPlacementSurface>()?.Receive(item);
             return true;
         }
 

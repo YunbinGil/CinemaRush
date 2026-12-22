@@ -162,7 +162,7 @@ namespace CinemaRush.Player
             if (placeAction.WasReleasedThisFrame())
             {
                 // 미리보기 컴포넌트가 없으면 판정할 수 없으므로 설치하지 않는다.
-                if (canPlace) hands.DropAt(hit.point, hit.normal);
+                if (canPlace) hands.DropAt(hit.point, hit.normal, hit.collider);
                 StopPlacing();
             }
         }

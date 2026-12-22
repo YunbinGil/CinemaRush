@@ -1,5 +1,6 @@
 using CinemaRush.Kitchen;
 using CinemaRush.Orders;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -21,13 +22,25 @@ namespace CinemaRush.UI
         [SerializeField] private Button acceptButton;
         [SerializeField] private Button callButton;
 
+        [Header("모아보기")]
+        [SerializeField] private Button summaryButton;
+        [SerializeField] private TMP_Text summaryButtonLabel;
+        [SerializeField] private GameObject summaryPanel;
+        [SerializeField] private TMP_Text summaryText;
+
         private Order selected;
+        private bool summarizing;
 
         private void Awake()
         {
             foreach (var card in cards) card.Clicked += Select;
             acceptButton.onClick.AddListener(() => orders.Accept(selected));
             callButton.onClick.AddListener(() => orders.Call(selected));
+            summaryButton.onClick.AddListener(() =>
+            {
+                summarizing = !summarizing;
+                Refresh();
+            });
         }
 
         private void OnEnable()
@@ -72,9 +85,18 @@ namespace CinemaRush.UI
             }
             if (!stillListed) selected = null;
 
-            emptyLabel.SetActive(list.Count == 0);
-            acceptButton.interactable = selected != null && selected.State == OrderState.Waiting;
-            callButton.interactable = selected != null && selected.State == OrderState.Accepted;
+            scroll.gameObject.SetActive(!summarizing);
+            summaryPanel.SetActive(summarizing);
+            summaryButtonLabel.text = summarizing ? "목록" : "모아보기";
+            if (summarizing)
+            {
+                string totals = OrderText.Totals(list);
+                summaryText.text = totals.Length > 0 ? totals : "만들 주문이 없습니다";
+            }
+
+            emptyLabel.SetActive(!summarizing && list.Count == 0);
+            acceptButton.interactable = !summarizing && selected != null && selected.State == OrderState.Waiting;
+            callButton.interactable = !summarizing && selected != null && selected.State == OrderState.Accepted;
         }
     }
 }

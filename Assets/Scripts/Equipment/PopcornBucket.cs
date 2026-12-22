@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using CinemaRush.Data;
 using CinemaRush.Interaction;
+using CinemaRush.Player;
 using UnityEngine;
 
 namespace CinemaRush.Kitchen
@@ -14,6 +15,8 @@ namespace CinemaRush.Kitchen
     public class PopcornBucket : MonoBehaviour, ICarryable
     {
         [SerializeField] private BucketSize size = BucketSize.Large;
+        [Tooltip("가득 차면 이 품목(주문 메뉴)이 된다. 비워 두면 통 그대로")]
+        [SerializeField] private ItemData filledItem;
 
         [Header("통 안쪽 치수(팝콘 모양 생성용, 통 로컬 좌표 m)")]
         [SerializeField, Min(0.01f)] private float innerBottomRadius = 0.12f;
@@ -69,8 +72,21 @@ namespace CinemaRush.Kitchen
             bool was = IsFilled;
             Fill = Mathf.Clamp01(Fill + Mathf.Max(0f, amount));
             Refresh();
-            if (!was && IsFilled) Completed?.Invoke();
+            if (!was && IsFilled)
+            {
+                BecomeFilled();
+                Completed?.Invoke();
+            }
             return IsFilled;
+        }
+
+        private void BecomeFilled()
+        {
+            if (filledItem == null) return;
+            if (TryGetComponent(out ItemPickup pickup)) pickup.SetItem(filledItem);
+            var hands = GetComponentInParent<PlayerHands>();
+            if (hands != null && hands.HasMainItem && hands.Inventory.MainSlot.View == gameObject)
+                hands.ChangeMainData(filledItem);
         }
 
         public void Empty()

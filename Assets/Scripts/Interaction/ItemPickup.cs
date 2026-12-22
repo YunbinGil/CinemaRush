@@ -1,4 +1,5 @@
 using CinemaRush.Data;
+using CinemaRush.Kitchen;
 using CinemaRush.Player;
 using UnityEngine;
 
@@ -6,6 +7,7 @@ namespace CinemaRush.Interaction
 {
     /// <summary>
     /// 월드에 놓인 물건. [E]로 집어 손에 들 수 있다.
+    /// 잠긴 트레이(<see cref="Tray.Locked"/>) 위의 물건은 줍거나 합칠 수 없다.
     /// 손에 든 물건과 조합되는 물건(<see cref="ICombinable"/>)이면 [F]로 합친다.
     /// 들려 있는 동안에는 콜라이더와 물리를 꺼서 조준 레이를 가리거나 밀치지 않게 한다.
     /// </summary>
@@ -18,27 +20,50 @@ namespace CinemaRush.Interaction
         private Collider[] colliders;
         private ICombinable combinable;
         private bool combineReady;
+        private IClickable clickable;
+        private string clickDescription;
+        private bool clickOrPick;          // 좌클릭과 [E]를 두 줄로 함께 안내한다
+        private string clickOrPickSource;
+        private string clickOrPickDescription;
 
         public ItemData Item => item;
-        public string KeyHint => combineReady ? "F" : "E";
+        public string KeyHint => combineReady ? "F" : clickOrPick ? "좌클릭\nE"
+            : clickDescription != null ? "좌클릭" : "E";
         public string Description => combineReady ? combinable.CombineDescription
-            : item != null ? $"{item.DisplayName} 줍기" : "줍기";
+            : clickOrPick ? clickOrPickDescription : clickDescription ?? (item != null ? $"{item.DisplayName} 줍기" : "줍기");
         public HighlightEffect Highlight => highlight != null ? highlight : (highlight = GetComponent<HighlightEffect>());
 
         private void Awake()
         {
             combinable = GetComponent<ICombinable>();
+            clickable = GetComponent<IClickable>();
             colliders = GetComponentsInChildren<Collider>(true);   // 나중에 켜지는 부품(뚜껑 등)도 포함
         }
 
         public bool CanInteract(PlayerHands hands)
         {
-            combineReady = combinable != null && combinable.CanCombine(hands);
-            return item != null;
+            clickDescription = clickable?.ClickDescription;
+            bool locked = IsLocked;
+            combineReady = !locked && combinable != null && combinable.CanCombine(hands);
+            clickOrPick = !locked && clickDescription != null;
+            // 호버 UI가 매 프레임 읽으므로 설명이 바뀔 때만 문자열을 만든다.
+            if (clickOrPick && clickOrPickSource != clickDescription)
+            {
+                clickOrPickSource = clickDescription;
+                clickOrPickDescription = clickDescription + "\n줍기";
+            }
+            // 잠긴 물건은 누를 수 있는 것(빌지)만 반응한다.
+            return item != null && (!locked || clickDescription != null);
         }
 
         public bool Interact(PlayerInteractor player, InteractKey key)
         {
+            if (key == InteractKey.Click && clickable?.ClickDescription != null)
+            {
+                clickable.Click();
+                return true;
+            }
+            if (IsLocked) return false;
             if (key == InteractKey.F && combinable != null && combinable.CanCombine(player.Hands))
             {
                 combinable.Combine(player.Hands);
@@ -54,8 +79,16 @@ namespace CinemaRush.Interaction
             return player.Hands.TryPickUp(new ItemInstance(item, gameObject));
         }
 
+        private bool IsLocked =>
+            transform.parent != null && transform.parent.TryGetComponent(out Tray tray) && tray.Locked;
+
         /// <summary>조합 등으로 물건의 품목이 바뀔 때.</summary>
-        public void SetItem(ItemData next) => item = next;
+        public void SetItem(ItemData next)
+        {
+            item = next;
+            // 트레이에 올려 둔 채로 바뀌면 수량을 다시 센다.
+            if (transform.parent != null && transform.parent.TryGetComponent(out Tray tray)) tray.Refresh();
+        }
 
         public void OnPicked() => SetPhysical(false);
 

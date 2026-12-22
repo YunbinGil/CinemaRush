@@ -41,8 +41,9 @@ namespace CinemaRush.UI
 
         public void Show(string keyHint, string description)
         {
-            if (keyText != null) keyText.text = $"[{keyHint}]";
-            if (descriptionText != null) descriptionText.text = description;
+            // 키가 여러 개면 줄마다 괄호를 두르고 오른쪽을 맞춘다(설명의 같은 줄과 짝을 이룬다).
+            if (keyText != null) keyText.text = $"<align=right>[{keyHint.Replace("\n", "]\n[")}]";
+            if (descriptionText != null) descriptionText.text = "<align=left>" + description;
 
             if (!visible) snapNext = true;   // 처음 나타날 때는 이전 위치에서 미끄러지지 않고 바로 놓는다.
             else slideUntil = Time.unscaledTime + slideDuration;   // 대상이 바뀌어 다시 Show 된 경우
