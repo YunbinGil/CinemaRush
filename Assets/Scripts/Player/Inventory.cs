@@ -28,6 +28,16 @@ namespace CinemaRush.Player
             return true;
         }
 
+        /// <summary>메인 물건을 같은 자리에서 다른 것으로 바꾼다. 메인이 비어 있으면 false.</summary>
+        public bool ReplaceMain(ItemInstance item)
+        {
+            if (item == null || MainSlot == null) return false;
+
+            MainSlot = item;
+            Changed?.Invoke();
+            return true;
+        }
+
         /// <summary>메인과 서브를 맞바꾼다. 한쪽이 비어 있어도 동작한다.</summary>
         public void Swap()
         {

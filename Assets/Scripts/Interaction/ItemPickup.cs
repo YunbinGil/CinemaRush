@@ -6,6 +6,7 @@ namespace CinemaRush.Interaction
 {
     /// <summary>
     /// 월드에 놓인 물건. [E]로 집어 손에 들 수 있다.
+    /// 손에 든 물건과 조합되는 물건(<see cref="ICombinable"/>)이면 [F]로 합친다.
     /// 들려 있는 동안에는 콜라이더와 물리를 꺼서 조준 레이를 가리거나 밀치지 않게 한다.
     /// </summary>
     [RequireComponent(typeof(HighlightEffect))]
@@ -15,20 +16,33 @@ namespace CinemaRush.Interaction
 
         private HighlightEffect highlight;
         private Collider[] colliders;
+        private ICombinable combinable;
+        private bool combineReady;
 
-        public string KeyHint => "E";
-        public string Description => item != null ? $"{item.DisplayName} 줍기" : "줍기";
+        public string KeyHint => combineReady ? "F" : "E";
+        public string Description => combineReady ? combinable.CombineDescription
+            : item != null ? $"{item.DisplayName} 줍기" : "줍기";
         public HighlightEffect Highlight => highlight != null ? highlight : (highlight = GetComponent<HighlightEffect>());
 
         private void Awake()
         {
-            colliders = GetComponentsInChildren<Collider>();
+            combinable = GetComponent<ICombinable>();
+            colliders = GetComponentsInChildren<Collider>(true);   // 나중에 켜지는 부품(뚜껑 등)도 포함
         }
 
-        public bool CanInteract(PlayerHands hands) => item != null;
+        public bool CanInteract(PlayerHands hands)
+        {
+            combineReady = combinable != null && combinable.CanCombine(hands);
+            return item != null;
+        }
 
         public bool Interact(PlayerInteractor player, InteractKey key)
         {
+            if (key == InteractKey.F && combinable != null && combinable.CanCombine(player.Hands))
+            {
+                combinable.Combine(player.Hands);
+                return true;
+            }
             if (key != InteractKey.E) return false;
 
             if (!player.Hands.CanPickUp)
@@ -38,6 +52,9 @@ namespace CinemaRush.Interaction
             }
             return player.Hands.TryPickUp(new ItemInstance(item, gameObject));
         }
+
+        /// <summary>조합 등으로 물건의 품목이 바뀔 때.</summary>
+        public void SetItem(ItemData next) => item = next;
 
         public void OnPicked() => SetPhysical(false);
 
