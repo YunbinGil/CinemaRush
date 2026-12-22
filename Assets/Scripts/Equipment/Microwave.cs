@@ -93,6 +93,46 @@ namespace CinemaRush.Kitchen
             return true;
         }
 
+        // ─── 디버그 패널용 ──────────────────────────────────────────────────
+
+        /// <summary>안을 비우고 재료를 새로 넣은 뒤 문을 닫고 돌린다.</summary>
+        public void DebugStartCooking(ItemData ingredient)
+        {
+            if (!enabled || ingredient == null || ingredient.Prefab == null
+                || !ingredient.Prefab.TryGetComponent(out IMicrowavable _)) return;
+
+            DebugClear();
+            doorOpen = false;
+            Place(Instantiate(ingredient.Prefab).GetComponent<ItemPickup>());
+            StartWork();
+        }
+
+        /// <summary>조리 시간을 건너뛰고 완료 상태로 만든다.</summary>
+        public void DebugFinish(ItemData ingredient)
+        {
+            DebugStartCooking(ingredient);
+            if (!Cooking) return;
+            Finish();
+            RefreshDisplay();
+        }
+
+        /// <summary>안의 음식을 없애고 대기 상태로 되돌린다.</summary>
+        public void DebugClear()
+        {
+            if (!enabled) return;
+            if (food != null)
+            {
+                food.gameObject.SetActive(false);
+                Destroy(food.gameObject);
+                food = null;
+            }
+            if (cookLight != null) cookLight.SetActive(false);
+            finished = false;
+            Progress = 0f;
+            SetState(EquipState.Idle);
+            RefreshDisplay();
+        }
+
         private void Finish()
         {
             if (cookLight != null) cookLight.SetActive(false);
