@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 329d229e315775d458bf30c23ffefac5, type: 3}
+  m_Name: Combine_hotdog
+  m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Data.CombineRecipe
+  baseItem: {fileID: 11400000, guid: 8845d5549ce401f44947db83ba101e22, type: 2}
+  addition: {fileID: 11400000, guid: f8001c4f6d503af49947b6561ff9b4cc, type: 2}
+  result: {fileID: 11400000, guid: 75b357d971c9ce34b83da1e833ead500, type: 2}
+  description: "\uD56B\uB3C4\uADF8 \uB9CC\uB4E4\uAE30"

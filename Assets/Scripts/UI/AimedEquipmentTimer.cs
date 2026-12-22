@@ -51,7 +51,10 @@ namespace CinemaRush.UI
             foreach (var equipment in FindObjectsByType<Equipment>(FindObjectsSortMode.None))
             {
                 Bounds bounds = new Bounds(equipment.transform.position, Vector3.zero);
-                foreach (var c in equipment.GetComponentsInChildren<Collider>()) bounds.Encapsulate(c.bounds);
+                foreach (var c in equipment.GetComponentsInChildren<Collider>())
+                {
+                    if (c.enabled) bounds.Encapsulate(c.bounds);   // 꺼진 콜라이더의 bounds는 원점이라 영역이 부풀어난다
+                }
                 foreach (var r in equipment.GetComponentsInChildren<Renderer>())
                 {
                     if (r.GetComponentInParent<PopcornPiece>() != null) continue;
@@ -109,7 +112,7 @@ namespace CinemaRush.UI
         {
             if (viewCamera == null || canvasRect == null) return false;
 
-            Vector3 screen = viewCamera.WorldToScreenPoint(currentBounds.center);
+            Vector3 screen = viewCamera.WorldToScreenPoint(currentBounds.center + current.TimerAnchorOffset);
             if (screen.z <= 0f) return false;
 
             // 이 캔버스는 Screen Space Overlay 이므로 카메라 인자는 null. 앵커는 중앙(0.5, 0.5)이라고 가정한다.

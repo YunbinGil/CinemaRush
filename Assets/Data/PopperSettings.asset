@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Data.PopperSettings
   cookSeconds: 18
   burnGraceSeconds: 15
-  cleanSeconds: 3
+  cleanSeconds: 7
   potRockAngle: 6
   potRockCyclesPerSecond: 1.5
   potRockBlendSeconds: 0.4
@@ -24,7 +24,5 @@ MonoBehaviour:
   pieceSize: {x: 0.05, y: 0.075}
   flightSeconds: {x: 0.45, y: 0.8}
   peakHeight: {x: 0.02, y: 0.1}
-  overflowRadius: 0.27
-  overflowPeakHeight: {x: 0.08, y: 0.15}
-  moundRatio: 0.15
+  packSpacing: 0.06
   popDuration: 0.15
