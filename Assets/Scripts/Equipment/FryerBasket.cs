@@ -119,6 +119,54 @@ namespace CinemaRush.Kitchen
             }
         }
 
+        // ─── 디버그 패널용 ──────────────────────────────────────────────────
+
+        /// <summary>바구니를 비우고 재료를 새로 넣어 조리를 시작한다.</summary>
+        public void DebugStartCooking(ItemData ingredient)
+        {
+            if (!enabled || ingredient == null || ingredient.Prefab == null
+                || !ingredient.Prefab.TryGetComponent(out IFryable fryable) || fryable.FryRecipe == null) return;
+
+            DebugClear();
+            recipe = fryable.FryRecipe;
+            Place(Instantiate(ingredient.Prefab).GetComponent<ItemPickup>());
+            timer = recipe.CookSeconds;
+            SetPhase(Phase.Cooking);
+        }
+
+        /// <summary>조리 시간을 건너뛰고 완료 상태(건지기 대기)로 만든다.</summary>
+        public void DebugFinish(ItemData ingredient)
+        {
+            DebugStartCooking(ingredient);
+            if (phase == Phase.Cooking) FinishCooking();
+        }
+
+        /// <summary>바로 태운다. 타지 않는 조리법이면 완료 상태에 머문다.</summary>
+        public void DebugBurn(ItemData ingredient)
+        {
+            DebugFinish(ingredient);
+            if (phase == Phase.Ready && recipe.CanBurn) Burn();
+        }
+
+        /// <summary>완료되었거나 탄 바구니를 건져 올린다. 조리 중에는 게임과 같이 건질 수 없다.</summary>
+        public void DebugLift()
+        {
+            if (enabled && (phase == Phase.Ready || phase == Phase.Burnt)) SetPhase(Phase.Lifted);
+        }
+
+        /// <summary>바구니의 음식을 없애고 비운다.</summary>
+        public void DebugClear()
+        {
+            if (!enabled) return;
+            if (food != null)
+            {
+                food.gameObject.SetActive(false);
+                Destroy(food.gameObject);
+                food = null;
+            }
+            SetPhase(Phase.Empty);
+        }
+
         private void Update()
         {
             switch (phase)

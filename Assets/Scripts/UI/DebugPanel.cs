@@ -1,3 +1,4 @@
+using CinemaRush.Data;
 using CinemaRush.Kitchen;
 using CinemaRush.Player;
 using TMPro;
@@ -10,7 +11,7 @@ namespace CinemaRush.UI
     /// <summary>
     /// 개발용 디버그 패널(이슈 #2). 백틱(`) 키로 열고 닫으며 개발 빌드·에디터에서만 동작한다.
     /// 오브젝트·레이아웃은 씬에 두고 이 스크립트는 버튼 연결과 상태 문구만 갱신한다.
-    /// 지금은 팝퍼기 항목(조리 시작 / 완성 팝콘 스폰 / 탄 팝콘 스폰 / 청소)만 있고,
+    /// 지금은 설비 항목(팝퍼기, 튀김기, 전자레인지)만 있고,
     /// 튜토리얼·시간 건너뛰기, 돈·아이템 지급은 #2에서 이어서 붙인다.
     /// </summary>
     public class DebugPanel : MonoBehaviour
@@ -25,6 +26,24 @@ namespace CinemaRush.UI
         [SerializeField] private Button spawnPopcornButton;
         [SerializeField] private Button spawnBurntButton;
         [SerializeField] private Button cleanButton;
+
+        [Header("튀김기 (버튼은 모든 바구니에 적용)")]
+        [SerializeField] private FryerBasket[] fryerBaskets;
+        [Tooltip("튀김 테스트에 넣을 재료")]
+        [SerializeField] private ItemData fryIngredient;
+        [SerializeField] private Button fryStartButton;
+        [SerializeField] private Button fryFinishButton;
+        [SerializeField] private Button fryBurnButton;
+        [SerializeField] private Button fryLiftButton;
+        [SerializeField] private Button fryClearButton;
+
+        [Header("전자레인지")]
+        [SerializeField] private Microwave microwave;
+        [Tooltip("전자레인지 테스트에 넣을 재료")]
+        [SerializeField] private ItemData microwaveIngredient;
+        [SerializeField] private Button microwaveStartButton;
+        [SerializeField] private Button microwaveFinishButton;
+        [SerializeField] private Button microwaveClearButton;
 
         [Header("패널이 열린 동안 멈출 플레이어 조작")]
         [SerializeField] private PlayerController playerController;
@@ -44,6 +63,14 @@ namespace CinemaRush.UI
             Bind(spawnPopcornButton, () => popper.DebugSpawnPopcorn());
             Bind(spawnBurntButton, () => popper.DebugSpawnBurnt());
             Bind(cleanButton, () => popper.DebugClean());
+            Bind(fryStartButton, () => ForEachBasket(b => b.DebugStartCooking(fryIngredient)));
+            Bind(fryFinishButton, () => ForEachBasket(b => b.DebugFinish(fryIngredient)));
+            Bind(fryBurnButton, () => ForEachBasket(b => b.DebugBurn(fryIngredient)));
+            Bind(fryLiftButton, () => ForEachBasket(b => b.DebugLift()));
+            Bind(fryClearButton, () => ForEachBasket(b => b.DebugClear()));
+            Bind(microwaveStartButton, () => microwave.DebugStartCooking(microwaveIngredient));
+            Bind(microwaveFinishButton, () => microwave.DebugFinish(microwaveIngredient));
+            Bind(microwaveClearButton, () => microwave.DebugClear());
             if (panel != null) panel.SetActive(false);
         }
 
@@ -77,6 +104,12 @@ namespace CinemaRush.UI
         private void OnPhaseChanged(PopperPhase phase)
         {
             if (statusLabel != null && IsOpen) statusLabel.text = $"팝퍼기: {phase}";
+        }
+
+        private void ForEachBasket(System.Action<FryerBasket> action)
+        {
+            foreach (var basket in fryerBaskets)
+                if (basket != null) action(basket);
         }
 
         private static void Bind(Button button, UnityEngine.Events.UnityAction action)
