@@ -22,34 +22,59 @@ namespace CinemaRush.Kitchen
         [SerializeField] private Color warningColor = new Color(1f, 0.25f, 0.2f);
 
         private Equipment equipment;
+        private MachineReadyState power;   // 전원이 있는 머신이면 예열 상태를 함께 보여 준다
+        private int shownWarmup = -1;
 
         /// <summary>설비를 연결하고 현재 값을 한 번 그린다. null이면 연결을 끊는다.</summary>
         public void Bind(Equipment target)
         {
-            if (equipment != null) equipment.DisplayChanged -= OnDisplayChanged;
+            Unbind();
             equipment = target;
             if (equipment == null) return;
 
             equipment.DisplayChanged += OnDisplayChanged;
+            power = equipment.GetComponentInParent<MachineReadyState>();
+            if (power != null) power.Changed += OnPowerChanged;
             if (nameText != null) nameText.text = equipment.DisplayName;
             OnDisplayChanged(equipment);
         }
 
-        private void OnDestroy()
+        private void OnDestroy() => Unbind();
+
+        private void Unbind()
         {
             if (equipment != null) equipment.DisplayChanged -= OnDisplayChanged;
+            if (power != null) power.Changed -= OnPowerChanged;
+            power = null;
+            shownWarmup = -1;
+        }
+
+        private void OnPowerChanged()
+        {
+            shownWarmup = -1;
+            if (equipment != null) OnDisplayChanged(equipment);
+        }
+
+        // 예열 남은 초는 설비가 알려 주지 않으므로, 초가 바뀔 때만 다시 그린다.
+        private void Update()
+        {
+            if (power != null && power.IsWarmingUp && Mathf.CeilToInt(power.WarmupRemaining) != shownWarmup)
+                OnDisplayChanged(equipment);
         }
 
         private void OnDisplayChanged(Equipment source)
         {
-            int seconds = source.TimerSeconds;
+            bool warming = power != null && power.IsWarmingUp;
+            int seconds = warming ? Mathf.CeilToInt(power.WarmupRemaining) : source.TimerSeconds;
+            if (warming) shownWarmup = seconds;
             if (fill != null)
             {
-                fill.fillAmount = source.TimerFill;
-                fill.color = source.TimerWarning ? warningColor : normalColor;
+                // 링은 남은 비율을 보여 준다(조리 타이머와 같은 방향).
+                fill.fillAmount = warming ? 1f - power.WarmupProgress : source.TimerFill;
+                fill.color = !warming && source.TimerWarning ? warningColor : normalColor;
             }
             if (timeText != null) timeText.text = seconds >= 0 ? $"{seconds}s" : string.Empty;
-            if (statusText != null) statusText.text = source.StatusText;
+            if (statusText != null) statusText.text = warming ? power.WarmupLabel : source.StatusText;
         }
     }
 }

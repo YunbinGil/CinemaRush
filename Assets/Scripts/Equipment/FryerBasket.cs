@@ -31,6 +31,7 @@ namespace CinemaRush.Kitchen
         [SerializeField] private Transform foodAnchor;
 
         private HighlightEffect highlight;
+        private MachineReadyState ready;   // 튀김기 본체의 전원(바구니 두 개가 함께 쓴다)
         private Phase phase = Phase.Empty;
         private CookRecipe recipe;
         private ItemPickup food;
@@ -84,6 +85,7 @@ namespace CinemaRush.Kitchen
                 return;
             }
 
+            ready = GetComponentInParent<MachineReadyState>();
             restPosition = transform.localPosition;
             Vector3 down = Vector3.down * settings.BasketDropDepth;
             dropOffset = transform.parent != null ? transform.parent.InverseTransformVector(down) : down;
@@ -94,7 +96,7 @@ namespace CinemaRush.Kitchen
             if (!enabled) return false;
             return phase switch
             {
-                Phase.Empty => HeldRecipe(hands) != null,
+                Phase.Empty => (ready == null || !ready.IsWarmingUp) && HeldRecipe(hands) != null,
                 Phase.Ready or Phase.Burnt => true,
                 Phase.Lifted => food != null,
                 _ => false,
@@ -106,7 +108,10 @@ namespace CinemaRush.Kitchen
             switch (phase)
             {
                 case Phase.Empty:
-                    return key == InteractKey.F && TryLoad(player.Hands);
+                    if (key != InteractKey.F) return false;
+                    // 꺼져 있으면 이번 입력은 예열 시작에 쓰고, 재료는 손에 남는다.
+                    if (ready != null && !ready.TryUse()) return true;
+                    return TryLoad(player.Hands);
                 case Phase.Ready:
                 case Phase.Burnt:
                     if (key != InteractKey.F) return false;
