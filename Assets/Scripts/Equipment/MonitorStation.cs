@@ -7,18 +7,20 @@ namespace CinemaRush.Kitchen
 {
     /// <summary>
     /// 주문 모니터. 꺼져 있으면 [좌클릭]으로 켜고, 켜진 모니터에서는 준비 단계에 [F]로 영업을 시작한다.
-    /// 영업 중에는 [좌클릭]으로 주문 화면을 크게 본다.
+    /// 영업 중에는 [좌클릭]으로 화면의 버튼을 바로 누르고,
+    /// 버튼이 아닌 곳을 누르면 주문 화면을 크게 본다.
     /// </summary>
     [RequireComponent(typeof(HighlightEffect))]
     public class MonitorStation : MonoBehaviour, IInteractable
     {
         [SerializeField] private MachineReadyState state;
-        [SerializeField] private MonitorZoomView zoomView;
+        [SerializeField] private ScreenTouch touch;
 
         private HighlightEffect highlight;
 
         public string KeyHint => state.IsPoweredOn && IsPrep ? "F" : "좌클릭";
-        public string Description => !state.IsPoweredOn ? "주문 모니터 켜기" : IsPrep ? "영업 시작" : "주문 보기";
+        public string Description => !state.IsPoweredOn ? "주문 모니터 켜기" : IsPrep ? "영업 시작"
+            : touch.IsAimingButton ? "터치" : "주문 보기";
         public HighlightEffect Highlight => highlight != null ? highlight : (highlight = GetComponent<HighlightEffect>());
 
         private static bool IsPrep => GameManager.Instance != null && GameManager.Instance.State == DayState.Prep;
@@ -41,7 +43,7 @@ namespace CinemaRush.Kitchen
             if (IsOpen)
             {
                 if (key != InteractKey.Click) return false;
-                zoomView.Open();
+                touch.BeginPress();
                 return true;
             }
 

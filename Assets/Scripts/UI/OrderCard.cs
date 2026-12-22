@@ -14,6 +14,8 @@ namespace CinemaRush.UI
         [SerializeField] private TMP_Text stateText;
         [SerializeField] private TMP_Text linesText;
         [SerializeField] private GameObject selectedFrame;
+        [Tooltip("상태 글자 뒤의 배지. 대기 중에는 숨긴다")]
+        [SerializeField] private GameObject stateChip;
 
         [Header("상태별 배경색")]
         [SerializeField] private Image background;
@@ -67,6 +69,7 @@ namespace CinemaRush.UI
                 OrderState.Called => calledColor,
                 _ => waitingColor,
             };
+            stateChip.SetActive(order.State != OrderState.Waiting);
             stateText.color = order.State == OrderState.Called ? calledTextColor : acceptedTextColor;
             stateText.text = order.State switch
             {

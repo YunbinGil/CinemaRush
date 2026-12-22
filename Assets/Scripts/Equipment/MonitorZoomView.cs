@@ -23,6 +23,14 @@ namespace CinemaRush.Kitchen
         [SerializeField, Range(0.3f, 1f)] private float screenFill = 0.88f;
         [SerializeField, Min(0f)] private float moveSeconds = 0.35f;
 
+        [Header("나가기 도움말")]
+        [Tooltip("확대하면 잠깐 나타났다 사라진다")]
+        [SerializeField] private CanvasGroup exitHint;
+        [SerializeField, Min(0f)] private float hintFadeSeconds = 0.4f;
+        [SerializeField, Min(0f)] private float hintHoldSeconds = 2f;
+
+        private Coroutine hintRoutine;
+
         private InputAction cancelAction;
         private Vector3 restLocalPosition;
         private Quaternion restLocalRotation;
@@ -38,6 +46,7 @@ namespace CinemaRush.Kitchen
         {
             cancelAction = inputActions.FindAction("Player/Cancel", true);
             screenCanvas.worldCamera = viewCamera;
+            exitHint.alpha = 0f;
         }
 
         private void Update()
@@ -67,11 +76,14 @@ namespace CinemaRush.Kitchen
             float halfTan = Mathf.Tan(viewCamera.fieldOfView * 0.5f * Mathf.Deg2Rad);
             float distance = Mathf.Max(size.x / viewCamera.aspect, size.y) / (2f * halfTan * screenFill);
             StartCoroutine(Move(rect.position - rect.forward * distance, rect.rotation, null));
+            hintRoutine = StartCoroutine(ShowHint());
         }
 
         public void Close()
         {
             if (!IsOpen) return;
+            if (hintRoutine != null) StopCoroutine(hintRoutine);
+            exitHint.alpha = 0f;
             Transform parent = viewCamera.transform.parent;
             StartCoroutine(Move(parent.TransformPoint(restLocalPosition), parent.rotation * restLocalRotation, Restore));
         }
@@ -85,6 +97,23 @@ namespace CinemaRush.Kitchen
             playerController.enabled = true;
             playerInteractor.enabled = true;
             IsOpen = false;
+        }
+
+        private IEnumerator ShowHint()
+        {
+            yield return Fade(0f, 1f);
+            yield return new WaitForSecondsRealtime(hintHoldSeconds);
+            yield return Fade(1f, 0f);
+        }
+
+        private IEnumerator Fade(float from, float to)
+        {
+            for (float t = 0f; t < hintFadeSeconds; t += Time.unscaledDeltaTime)
+            {
+                exitHint.alpha = Mathf.Lerp(from, to, t / hintFadeSeconds);
+                yield return null;
+            }
+            exitHint.alpha = to;
         }
 
         private IEnumerator Move(Vector3 position, Quaternion rotation, System.Action done)

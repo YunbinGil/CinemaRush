@@ -29,8 +29,12 @@ namespace CinemaRush.Kitchen
         [SerializeField] private Transform[] outputPoints;
         [Tooltip("이 거리 안에 영수증이 있으면 그 자리는 차 있다고 본다(m)")]
         [SerializeField, Min(0f)] private float occupiedRadius = 0.05f;
-        [Tooltip("자리가 모두 찼을 때 위로 쌓는 간격(m)")]
+        [Tooltip("자리가 모두 차서 겹쳐 놓을 때 위로 쌓는 간격(m)")]
         [SerializeField, Min(0f)] private float stackStep = 0.006f;
+        [Tooltip("치워 둘 때 영수증마다 좌우로 비트는 최대 각도(도)")]
+        [SerializeField, Range(0f, 90f)] private float maxTwist = 18f;
+        [Tooltip("치워 둘 때 영수증마다 자리에서 어긋나는 최대 거리(m). occupiedRadius보다 작게")]
+        [SerializeField, Min(0f)] private float maxOffset = 0.015f;
 
         private readonly List<Receipt> printed = new List<Receipt>();
         private Receipt atSlot;
@@ -76,7 +80,10 @@ namespace CinemaRush.Kitchen
 
             var point = FindPoint(out int stacked);
             left.transform.localScale = Vector3.one;
-            left.transform.SetPositionAndRotation(point.position + Vector3.up * (stacked * stackStep), point.rotation);
+            Quaternion twist = Quaternion.Euler(0f, Random.Range(-maxTwist, maxTwist), 0f);
+            Vector2 shift = Random.insideUnitCircle * maxOffset;
+            Vector3 rest = point.position + new Vector3(shift.x, stacked * stackStep, shift.y);
+            left.transform.SetPositionAndRotation(rest, twist * point.rotation);
             SetPickable(left, true);
         }
 
@@ -104,16 +111,19 @@ namespace CinemaRush.Kitchen
             foreach (var target in receipt.GetComponentsInChildren<Collider>()) target.enabled = pickable;
         }
 
+        // 가장 적게 쌓인 자리를 고른다. 빈 자리부터 채우고, 다 차면 고르게 나눠 쌓는다.
         private Transform FindPoint(out int stacked)
         {
+            Transform best = outputPoints[0];
+            stacked = Count(best);
             foreach (var point in outputPoints)
             {
-                if (Count(point) > 0) continue;
-                stacked = 0;
-                return point;
+                int count = Count(point);
+                if (count >= stacked) continue;
+                best = point;
+                stacked = count;
             }
-            stacked = Count(outputPoints[0]);
-            return outputPoints[0];
+            return best;
         }
 
         private int Count(Transform point)

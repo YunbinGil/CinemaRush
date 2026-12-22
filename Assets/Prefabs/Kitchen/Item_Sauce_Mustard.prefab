@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 8283063176708765550}
   - component: {fileID: 5211563932713833181}
   - component: {fileID: 1003924148144542245}
+  - component: {fileID: 1344196434453526095}
   m_Layer: 0
   m_Name: Item_Sauce_Mustard
   m_TagString: Untagged
@@ -63,6 +64,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Interaction.ItemPickup
   item: {fileID: 11400000, guid: 135fa292e330c0743869c6827d2c7abe, type: 2}
+--- !u!114 &1344196434453526095
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 122236386825097662}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 21f04f213e9d79e43ad0110030f1dd9e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Interaction.HeldPose
+  position: {x: -0.02, y: 0.03, z: -0.02}
+  euler: {x: -68, y: 0, z: 0}
 --- !u!1 &5051680258150350282
 GameObject:
   m_ObjectHideFlags: 0
