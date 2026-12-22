@@ -43,7 +43,7 @@ namespace CinemaRush.Kitchen
 
         private void Assign(Equipment equipment)
         {
-            if (assigned.ContainsKey(equipment)) return;
+            if (!equipment.ShowOnBoard || assigned.ContainsKey(equipment)) return;
             foreach (var row in rows)
             {
                 if (row == null || assigned.ContainsValue(row)) continue;

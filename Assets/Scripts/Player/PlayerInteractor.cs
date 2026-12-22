@@ -108,7 +108,8 @@ namespace CinemaRush.Player
 
             // 손이 직접 처리하는 키: 대상이 없어도 동작한다.
             if (swapAction.WasPressedThisFrame()) hands.Swap();
-            if (discardAction.WasPressedThisFrame()) hands.Discard();
+            // [T]는 조준한 대상(쓰레기통)이 먼저 받고, 아니면 던진다.
+            if (discardAction.WasPressedThisFrame() && !HandleKey(discardAction, InteractKey.T)) hands.Discard();
             if (cancelAction.WasPressedThisFrame()) hands.EndInspect();
 
             if (placing) return;   // 설치 중에는 다른 키를 받지 않는다. 미리보기 갱신은 LateUpdate.

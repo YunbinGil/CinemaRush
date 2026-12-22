@@ -49,6 +49,9 @@ namespace CinemaRush.Kitchen
         }
 
         public string DisplayName => displayName;
+
+        /// <summary>[F3] 현황판에 올릴지. 조리 설비가 아니면 false(조준 타이머는 그대로 나온다).</summary>
+        public virtual bool ShowOnBoard => true;
         public EquipState State { get; private set; } = EquipState.Idle;
 
         /// <summary>작동 중 진행률 0~1. 대기 중에는 0, 완료 후에는 1.</summary>
