@@ -3,7 +3,7 @@ using CinemaRush.Data;
 
 namespace CinemaRush.Orders
 {
-    /// <summary>주문 상태. 수령 판정 이후 상태는 수령 기능에서 더한다.</summary>
+    /// <summary>주문 상태. 수령했거나 떠난 주문은 목록에서 빠지므로 상태가 따로 없다.</summary>
     public enum OrderState
     {
         Waiting,
@@ -30,6 +30,9 @@ namespace CinemaRush.Orders
             Count = count;
         }
 
+        /// <summary>이 줄의 금액. 콤보는 콤보 가격을 쓴다.</summary>
+        public int Price => (Combo != null ? Combo.Price : Item.Price) * Count;
+
         public string DisplayName => Combo != null ? Combo.DisplayName : Item.DisplayName;
 
         /// <summary>실제로 만들어야 하는 메뉴와 수량. 콤보는 구성 품목에 주문 수를 곱한다.</summary>
@@ -49,8 +52,12 @@ namespace CinemaRush.Orders
     {
         public int Number { get; }
         public IReadOnlyList<OrderLine> Lines { get; }
-        /// <summary>손님이 기다려 주는 시간(초). 줄어드는 처리는 손님 기능에서 붙인다.</summary>
+        /// <summary>손님이 기다려 주는 시간(초).</summary>
         public float Patience { get; }
+        /// <summary>남은 인내심(초). 호출하면 더 줄지 않는다.</summary>
+        public float Remaining { get; internal set; }
+        /// <summary>호출한 뒤 수령까지 남은 시간(초).</summary>
+        internal float PickupIn { get; set; }
         public OrderState State { get; internal set; }
 
         public Order(int number, IReadOnlyList<OrderLine> lines, float patience)
@@ -58,6 +65,18 @@ namespace CinemaRush.Orders
             Number = number;
             Lines = lines;
             Patience = patience;
+            Remaining = patience;
+        }
+
+        /// <summary>정상 수령 때 받는 주문 금액.</summary>
+        public int Price
+        {
+            get
+            {
+                int sum = 0;
+                foreach (var line in Lines) sum += line.Price;
+                return sum;
+            }
         }
     }
 }

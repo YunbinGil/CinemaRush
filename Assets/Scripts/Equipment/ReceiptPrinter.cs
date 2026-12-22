@@ -8,13 +8,15 @@ using UnityEngine;
 namespace CinemaRush.Kitchen
 {
     /// <summary>
-    /// 주문을 접수하면 단말기의 용지 출구에서 영수증을 밀어낸다. 출구에 남은 영수증은 다음 출력 때 옆자리로 옮긴다.
+    /// 주문을 접수하면 단말기의 용지 출구에서 영수증을 밀어내고, 주문이 빠지면 그 영수증을 치운다. 출구에 남은 영수증은 다음 출력 때 옆자리로 옮긴다.
     /// </summary>
     public class ReceiptPrinter : MonoBehaviour
     {
         [SerializeField] private OrderManager orders;
         [SerializeField] private GameManager gameManager;
         [SerializeField] private Receipt receiptPrefab;
+        [Tooltip("주문이 빠질 때 손에 든 영수증을 빼낸다")]
+        [SerializeField] private PlayerHands hands;
         [Header("용지 출구")]
         [Tooltip("위치는 출구, 앞(Z) 방향은 용지가 나가는 쪽")]
         [SerializeField] private Transform slot;
@@ -45,12 +47,14 @@ namespace CinemaRush.Kitchen
         private void OnEnable()
         {
             orders.Accepted += Print;
+            orders.Removed += Discard;
             gameManager.OnStateChanged += HandleState;
         }
 
         private void OnDisable()
         {
             orders.Accepted -= Print;
+            orders.Removed -= Discard;
             gameManager.OnStateChanged -= HandleState;
         }
 
@@ -64,6 +68,24 @@ namespace CinemaRush.Kitchen
             printed.Add(receipt);
             atSlot = receipt;
             feeding = StartCoroutine(Feed(receipt));
+        }
+
+        private void Discard(Order order)
+        {
+            var receipt = printed.Find(r => r != null && r.Order == order);
+            if (receipt == null) return;
+            printed.Remove(receipt);
+            if (receipt == atSlot)
+            {
+                if (feeding != null) StopCoroutine(feeding);
+                feeding = null;
+                atSlot = null;
+            }
+            hands.Remove(receipt.gameObject);
+            // 떼어 내야 픽업존이 할당을 바로 푼다.
+            receipt.gameObject.SetActive(false);
+            receipt.transform.SetParent(null);
+            Destroy(receipt.gameObject);
         }
 
         // 아직 출구에 걸려 있는 영수증만 옮긴다. 손에 들었거나 이미 다른 곳에 둔 것은 그대로 둔다.

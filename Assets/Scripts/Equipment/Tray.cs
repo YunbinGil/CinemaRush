@@ -31,6 +31,20 @@ namespace CinemaRush.Kitchen
             foreach (var body in GetComponentsInChildren<Rigidbody>()) body.isKinematic = locked;
         }
 
+        /// <summary>손님이 받아 갈 때 올려 둔 물건을 모두 없앤다.</summary>
+        public void Clear()
+        {
+            for (int i = transform.childCount - 1; i >= 0; i--)
+            {
+                Transform child = transform.GetChild(i);
+                if (!child.TryGetComponent(out ItemPickup _)) continue;
+                // 파괴는 프레임 끝에 일어나므로 먼저 떼어 내야 수량에서 바로 빠진다.
+                child.gameObject.SetActive(false);
+                child.SetParent(null);
+                Destroy(child.gameObject);
+            }
+        }
+
         /// <summary>자식 구성은 그대로인데 품목이 바뀐 경우(뚜껑 덮기 등)에 부른다.</summary>
         public void Refresh()
         {

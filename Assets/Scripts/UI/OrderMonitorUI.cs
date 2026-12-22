@@ -46,6 +46,7 @@ namespace CinemaRush.UI
         private void OnEnable()
         {
             orders.Changed += Refresh;
+            orders.AssignmentChanged += Refresh;
             power.Changed += RefreshPower;
             RefreshPower();
             Refresh();
@@ -54,6 +55,7 @@ namespace CinemaRush.UI
         private void OnDisable()
         {
             orders.Changed -= Refresh;
+            orders.AssignmentChanged -= Refresh;
             power.Changed -= RefreshPower;
         }
 
@@ -96,7 +98,7 @@ namespace CinemaRush.UI
 
             emptyLabel.SetActive(!summarizing && list.Count == 0);
             acceptButton.interactable = !summarizing && selected != null && selected.State == OrderState.Waiting;
-            callButton.interactable = !summarizing && selected != null && selected.State == OrderState.Accepted;
+            callButton.interactable = !summarizing && orders.CanCall(selected);
         }
     }
 }

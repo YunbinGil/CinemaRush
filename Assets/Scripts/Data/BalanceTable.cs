@@ -4,7 +4,7 @@ using UnityEngine;
 namespace CinemaRush.Data
 {
     /// <summary>
-    /// 밸런스 수치. 지금은 매점 주문 유입과 인내심만 있고, 이후 이슈에서 항목을 더한다.
+    /// 밸런스 수치. 지금은 매점 주문 유입, 인내심, 수령 판정의 평판 증감만 있고, 이후 이슈에서 항목을 더한다.
     /// </summary>
     [CreateAssetMenu(fileName = "BalanceTable", menuName = "CinemaRush/Balance Table")]
     public class BalanceTable : ScriptableObject
@@ -37,6 +37,17 @@ namespace CinemaRush.Data
 
         [Header("손님")]
         [SerializeField, Min(1f)] private float patienceSeconds = 120f;
+        [Tooltip("호출하고 손님이 트레이를 받아 가기까지(현실 초). 손님이 걸어오게 되면 도착 시점이 대신한다")]
+        [SerializeField, Min(0f)] private float pickupDelaySeconds = 4f;
+
+        [Header("평판")]
+        [SerializeField, Range(0f, 5f)] private float startingStars = 3f;
+        [Tooltip("필수 품목을 모두 받았을 때 더하는 값")]
+        [SerializeField] private float successStars = 0.05f;
+        [Tooltip("필수 품목이 빠진 채 받았을 때 더하는 값")]
+        [SerializeField] private float missingStars = -0.2f;
+        [Tooltip("인내심이 다해 떠났을 때 더하는 값")]
+        [SerializeField] private float leaveStars = -0.2f;
 
         public float FirstOrderDelaySeconds => firstOrderDelaySeconds;
         public int MaxActiveOrders => maxActiveOrders;
@@ -44,6 +55,11 @@ namespace CinemaRush.Data
         public int MinLines => minLines;
         public int MaxLines => Mathf.Max(minLines, maxLines);
         public float PatienceSeconds => patienceSeconds;
+        public float PickupDelaySeconds => pickupDelaySeconds;
+        public float StartingStars => startingStars;
+        public float SuccessStars => successStars;
+        public float MissingStars => missingStars;
+        public float LeaveStars => leaveStars;
 
         /// <summary><paramref name="hour"/> 시각의 다음 주문 간격(초). 무작위 폭까지 적용한다.</summary>
         public float NextInterval(float hour)

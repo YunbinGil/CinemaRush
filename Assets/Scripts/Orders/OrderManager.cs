@@ -15,6 +15,8 @@ namespace CinemaRush.Orders
         [SerializeField] private BalanceTable balance;
         [SerializeField] private GameManager gameManager;
         [SerializeField] private TimeManager timeManager;
+        [SerializeField] private EconomyManager economy;
+        [SerializeField] private ReputationManager reputation;
 
         private readonly List<Order> orders = new List<Order>();
         private readonly Dictionary<Order, PickupZone> zones = new Dictionary<Order, PickupZone>();
@@ -30,6 +32,14 @@ namespace CinemaRush.Orders
         public event Action<Order> Accepted;
         /// <summary>손님을 호출했을 때.</summary>
         public event Action<Order> Called;
+        /// <summary>주문의 픽업존 할당이 생기거나 풀렸을 때.</summary>
+        public event Action AssignmentChanged;
+        /// <summary>손님이 트레이를 받아 가 매출이 정해졌을 때.</summary>
+        public event Action<Order, JudgeResult> OnOrderCompleted;
+        /// <summary>인내심이 다해 손님이 떠났을 때.</summary>
+        public event Action<Order> OnOrderExpired;
+        /// <summary>어떤 이유로든 주문이 목록에서 빠질 때. 영수증을 치우는 쪽이 듣는다.</summary>
+        public event Action<Order> Removed;
 
         private void OnEnable() => gameManager.OnStateChanged += HandleState;
 
@@ -37,11 +47,15 @@ namespace CinemaRush.Orders
 
         private void Update()
         {
+            TickPickups(Time.deltaTime);
             if (gameManager.State != DayState.Open) return;
             // 게임 시간이 멈춰 있으면 주문도 들어오지 않는다.
             if (!timeManager.IsRunning) return;
 
-            untilNext -= Time.deltaTime * timeManager.Speed;
+            float delta = Time.deltaTime * timeManager.Speed;
+            TickPatience(delta);
+
+            untilNext -= delta;
             if (untilNext > 0f) return;
 
             untilNext = balance.NextInterval(timeManager.GameMinutes / 60f);
@@ -80,11 +94,16 @@ namespace CinemaRush.Orders
             return true;
         }
 
-        /// <summary>접수한 주문의 손님을 부른다. 누락 품목이 있어도 부를 수 있다.</summary>
+        /// <summary>접수해 픽업존에 할당한 주문인지.</summary>
+        public bool CanCall(Order order) =>
+            order != null && order.State == OrderState.Accepted && zones.ContainsKey(order);
+
+        /// <summary>할당한 주문의 손님을 부른다. 누락 품목이 있어도 부를 수 있다.</summary>
         public bool Call(Order order)
         {
-            if (order == null || order.State != OrderState.Accepted) return false;
+            if (!CanCall(order)) return false;
             order.State = OrderState.Called;
+            order.PickupIn = balance.PickupDelaySeconds;
             Called?.Invoke(order);
             Changed?.Invoke();
             return true;
@@ -95,6 +114,7 @@ namespace CinemaRush.Orders
         {
             if (order == null || order.State == OrderState.Waiting || !orders.Contains(order)) return false;
             zones[order] = zone;
+            AssignmentChanged?.Invoke();
             return true;
         }
 
@@ -104,15 +124,85 @@ namespace CinemaRush.Orders
             Order found = null;
             foreach (var pair in zones)
                 if (pair.Value == zone) found = pair.Key;
-            if (found != null) zones.Remove(found);
+            if (found == null) return;
+            zones.Remove(found);
+            AssignmentChanged?.Invoke();
         }
 
         /// <summary>주문이 할당된 픽업존. 없으면 null.</summary>
         public PickupZone ZoneOf(Order order) => zones.TryGetValue(order, out var zone) ? zone : null;
 
+        /// <summary>호출한 손님이 트레이를 받아 간다. 호출한 주문이 아니면 false.</summary>
+        public bool Complete(Order order)
+        {
+            if (order == null || order.State != OrderState.Called || !orders.Contains(order)) return false;
+            var zone = ZoneOf(order);
+            var result = OrderJudge.Judge(order, zone != null ? zone.Tray.Contents : null);
+
+            Remove(order);
+            economy.AddIncome(result.Revenue);
+            reputation.Apply(result.Success ? balance.SuccessStars : balance.MissingStars);
+            if (zone != null) zone.HandOver();
+            OnOrderCompleted?.Invoke(order, result);
+            Changed?.Invoke();
+            return true;
+        }
+
+        private void Expire(Order order)
+        {
+            Remove(order);
+            reputation.Apply(balance.LeaveStars);
+            OnOrderExpired?.Invoke(order);
+            Changed?.Invoke();
+        }
+
+        private void Remove(Order order)
+        {
+            orders.Remove(order);
+            zones.Remove(order);
+            Removed?.Invoke(order);
+            AssignmentChanged?.Invoke();
+        }
+
+        // 뒤에서부터 돌아야 도중에 주문이 빠져도 건너뛰지 않는다.
+        private void TickPickups(float delta)
+        {
+            for (int i = orders.Count - 1; i >= 0; i--)
+            {
+                var order = orders[i];
+                if (order.State != OrderState.Called) continue;
+                order.PickupIn -= delta;
+                if (order.PickupIn <= 0f) Complete(order);
+            }
+        }
+
+        private void TickPatience(float delta)
+        {
+            for (int i = orders.Count - 1; i >= 0; i--)
+            {
+                var order = orders[i];
+                if (order.State == OrderState.Called) continue;
+                order.Remaining = Mathf.Max(0f, order.Remaining - delta);
+                if (order.Remaining <= 0f) Expire(order);
+            }
+        }
+
+        // 마감 때 호출한 주문은 바로 판정하고, 나머지는 벌점 없이 지운다.
+        private void CloseDay()
+        {
+            for (int i = orders.Count - 1; i >= 0; i--)
+            {
+                var order = orders[i];
+                if (order.State == OrderState.Called) Complete(order);
+                else Remove(order);
+            }
+            Changed?.Invoke();
+        }
+
         private void HandleState(DayState next)
         {
             if (next == DayState.Open) untilNext = balance.FirstOrderDelaySeconds;
+            if (next == DayState.Settlement) CloseDay();
             if (next != DayState.Prep) return;
 
             orders.Clear();

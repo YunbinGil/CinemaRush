@@ -60,6 +60,9 @@ namespace CinemaRush.Kitchen
         /// <summary>놓여 있는 빌지를 눌렀을 때 체크리스트를 열고 닫는다.</summary>
         public void ToggleBill() => billUI.Toggle(this);
 
+        /// <summary>손님이 트레이를 받아 간다. 빌지는 주문이 빠질 때 프린터가 먼저 치운다.</summary>
+        public void HandOver() => tray.Clear();
+
         private void Attach(Receipt receipt)
         {
             bill = receipt;

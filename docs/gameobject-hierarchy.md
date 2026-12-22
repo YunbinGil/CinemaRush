@@ -78,6 +78,7 @@ flowchart TD
 ```
 
 ## Notes
+- Scene roots are `Systems`, `Player`, `Environment`, `Lobby`, `UI` (canvases and `EventSystem`) and `_Debug`. Loose items on the counter go under `Lobby/Counter/Items`.
 - Prefab candidates: `Equipment` (one prefab per type), `PickupZone`, `Seat`, `ScreenRoom`, `Customer`.
 - Screens 2 and 3 are disabled until unlocked and are enabled by `UpgradeData` effects.
 - `PickupCrowdArea` is a NavMesh zone where waiting customers scatter. They walk to the pickup zone when called.
