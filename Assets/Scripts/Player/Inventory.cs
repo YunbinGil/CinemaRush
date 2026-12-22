@@ -1,4 +1,5 @@
 using System;
+using UnityEngine;
 
 namespace CinemaRush.Player
 {
@@ -56,6 +57,17 @@ namespace CinemaRush.Player
             MainSlot = null;
             Changed?.Invoke();
             return item;
+        }
+
+        /// <summary>어느 슬롯에 있든 <paramref name="view"/>를 뺀다. 들고 있지 않으면 false.</summary>
+        public bool Remove(GameObject view)
+        {
+            if (MainSlot != null && MainSlot.View == view) MainSlot = null;
+            else if (SubSlot != null && SubSlot.View == view) SubSlot = null;
+            else return false;
+
+            Changed?.Invoke();
+            return true;
         }
 
         /// <summary>메인 슬롯의 물건을 버린다. 버려진 물건을 돌려주며, 오브젝트 처리는 호출자가 한다.</summary>

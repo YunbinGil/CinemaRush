@@ -8,7 +8,7 @@ namespace CinemaRush.Kitchen
 {
     /// <summary>
     /// 커서가 잠긴 1인칭 상태에서 조준점을 손가락처럼 써서 월드 화면을 만진다(확대하지 않고 바로 터치).
-    /// 눌렀다 떼면 버튼을 누르고(버튼이 아니면 확대), 누른 채 시점을 움직이면 목록을 끌어 넘긴다.
+    /// 눌렀다 떼면 버튼을 누르고(버튼이 아니면 확대), 누른 채 시점을 움직이면 목록이나 스크롤바를 끈다.
     /// </summary>
     public class ScreenTouch : MonoBehaviour
     {
@@ -23,6 +23,7 @@ namespace CinemaRush.Kitchen
         private InputAction clickAction;
         private PointerEventData pointer;
         private Button pressedButton;
+        private GameObject dragTarget;
         private Vector2 pressPoint;
         private bool pressing;
         private bool dragging;
@@ -47,6 +48,9 @@ namespace CinemaRush.Kitchen
             pointer.button = PointerEventData.InputButton.Left;
             pointer.pointerPressRaycast = results[0];
             pointer.pressPosition = pointer.position;
+            // 스크롤바에서 누르기 시작했으면 목록 대신 스크롤바를 끈다.
+            var scrollbar = results[0].gameObject.GetComponentInParent<Scrollbar>();
+            dragTarget = scrollbar != null ? scrollbar.gameObject : scroll.gameObject;
         }
 
         // 시점 회전이 끝난 뒤의 조준점으로 끌어야 한 프레임 늦지 않는다.
@@ -63,11 +67,11 @@ namespace CinemaRush.Kitchen
             if (!dragging && TryLocalPoint(out Vector2 point) && Vector2.Distance(point, pressPoint) > dragThreshold)
             {
                 dragging = true;
-                ExecuteEvents.Execute(scroll.gameObject, pointer, ExecuteEvents.initializePotentialDrag);
-                ExecuteEvents.Execute(scroll.gameObject, pointer, ExecuteEvents.beginDragHandler);
+                ExecuteEvents.Execute(dragTarget, pointer, ExecuteEvents.initializePotentialDrag);
+                ExecuteEvents.Execute(dragTarget, pointer, ExecuteEvents.beginDragHandler);
             }
             // 화면 좌표는 가운데 그대로지만 카메라가 돌아서 화면 위의 위치가 바뀐다.
-            if (dragging) ExecuteEvents.Execute(scroll.gameObject, pointer, ExecuteEvents.dragHandler);
+            if (dragging) ExecuteEvents.Execute(dragTarget, pointer, ExecuteEvents.dragHandler);
 
             if (clickAction.IsPressed()) return;
 
@@ -83,7 +87,7 @@ namespace CinemaRush.Kitchen
 
         private void Cancel()
         {
-            if (dragging) ExecuteEvents.Execute(scroll.gameObject, pointer, ExecuteEvents.endDragHandler);
+            if (dragging) ExecuteEvents.Execute(dragTarget, pointer, ExecuteEvents.endDragHandler);
             pressing = false;
             dragging = false;
         }

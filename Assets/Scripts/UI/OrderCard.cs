@@ -17,6 +17,10 @@ namespace CinemaRush.UI
         [Tooltip("상태 글자 뒤의 배지. 대기 중에는 숨긴다")]
         [SerializeField] private GameObject stateChip;
 
+        [Header("인내심")]
+        [Tooltip("남은 인내심 막대. 호출한 뒤에는 숨긴다")]
+        [SerializeField] private GaugeBar patience;
+
         [Header("상태별 배경색")]
         [SerializeField] private Image background;
         [SerializeField] private Color waitingColor = Color.white;
@@ -49,10 +53,18 @@ namespace CinemaRush.UI
             });
         }
 
+        // 남은 시간은 이벤트 없이 줄어든다. 값이 같으면 막대는 다시 그리지 않는다.
+        private void Update()
+        {
+            if (Order != null) patience.Show(Order.Remaining / Order.Patience);
+        }
+
         public void Show(Order order, bool selected)
         {
             gameObject.SetActive(true);
             selectedFrame.SetActive(selected);
+            patience.gameObject.SetActive(order.State != OrderState.Called);
+            patience.Show(order.Remaining / order.Patience);
 
             if (Order != order)
             {

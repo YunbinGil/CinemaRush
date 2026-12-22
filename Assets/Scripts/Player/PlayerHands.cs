@@ -95,6 +95,13 @@ namespace CinemaRush.Player
             Destroy(item.View);
         }
 
+        /// <summary>어느 슬롯에 있든 <paramref name="view"/>를 빼낸다. 오브젝트 처리는 호출자가 한다.</summary>
+        public bool Remove(GameObject view)
+        {
+            if (Inventory.MainSlot?.View == view) EndInspect();
+            return Inventory.Remove(view);
+        }
+
         /// <summary>메인 물건을 손에서 빼 설비에 넘긴다. 오브젝트의 부모·위치는 받는 쪽이 정한다. 손이 비어 있으면 null.</summary>
         public ItemInstance ReleaseMain()
         {
