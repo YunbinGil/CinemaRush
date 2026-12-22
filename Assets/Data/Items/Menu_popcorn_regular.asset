@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 081e8f2e73becce40a56bc0f037b1406, type: 3}
+  m_Name: Menu_popcorn_regular
+  m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Data.MenuItemData
+  id: popcorn_regular
+  displayName: "\uD31D\uCF58(R)"
+  kind: 6
+  canInspect: 0
+  prefab: {fileID: 3571762601217364994, guid: 6a161b726b984f249b6c6ad47994e2d9, type: 3}
+  category: 0
+  price: 5000
+  cookRecipes: []
+  requiredSides: []
+  tier: 0

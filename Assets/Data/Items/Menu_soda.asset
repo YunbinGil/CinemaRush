@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 081e8f2e73becce40a56bc0f037b1406, type: 3}
+  m_Name: Menu_soda
+  m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Data.MenuItemData
+  id: soda
+  displayName: "\uD0C4\uC0B0"
+  kind: 5
+  canInspect: 0
+  prefab: {fileID: 648066822334057903, guid: deab3f1186eb40748a41a4026d145a43, type: 3}
+  category: 1
+  price: 2500
+  cookRecipes: []
+  requiredSides: []
+  tier: 0

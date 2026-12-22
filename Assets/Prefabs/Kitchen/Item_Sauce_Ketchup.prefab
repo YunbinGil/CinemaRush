@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 3034877229950060207}
   - component: {fileID: 3755851320339121131}
   - component: {fileID: 4313510603188584416}
+  - component: {fileID: 1004756276808956042}
   m_Layer: 0
   m_Name: Item_Sauce_Ketchup
   m_TagString: Untagged
@@ -63,6 +64,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Interaction.ItemPickup
   item: {fileID: 11400000, guid: e613ed7c56358ba4fb8f0eaefad9a1ce, type: 2}
+--- !u!114 &1004756276808956042
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3479880122294365983}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 21f04f213e9d79e43ad0110030f1dd9e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Interaction.HeldPose
+  position: {x: -0.02, y: 0.03, z: -0.02}
+  euler: {x: -68, y: 0, z: 0}
 --- !u!1 &7640468694639710970
 GameObject:
   m_ObjectHideFlags: 0

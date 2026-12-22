@@ -1,0 +1,97 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3390b3b63ae19734bb697a1fc72dce1a, type: 3}
+  m_Name: BalanceTable
+  m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Data.BalanceTable
+  firstOrderDelaySeconds: 5
+  orderIntervalByHour:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 9
+      value: 45
+      inSlope: 0
+      outSlope: -5.6666665
+      tangentMode: 69
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 12
+      value: 28
+      inSlope: -5.6666665
+      outSlope: 4
+      tangentMode: 69
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 15
+      value: 40
+      inSlope: 4
+      outSlope: -3.75
+      tangentMode: 69
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 19
+      value: 25
+      inSlope: -3.75
+      outSlope: 6.6666665
+      tangentMode: 69
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 22
+      value: 45
+      inSlope: 6.6666665
+      outSlope: 0
+      tangentMode: 69
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  intervalJitter: 0.2
+  maxActiveOrders: 12
+  candidates:
+  - combo: {fileID: 11400000, guid: 089c68c46a6febf4bad4510ac6ffe4a8, type: 2}
+    item: {fileID: 0}
+    weight: 2
+    minCount: 1
+    maxCount: 1
+  - combo: {fileID: 11400000, guid: 81bbfb64480ef0648a157113fcc1eaba, type: 2}
+    item: {fileID: 0}
+    weight: 2
+    minCount: 1
+    maxCount: 2
+  - combo: {fileID: 0}
+    item: {fileID: 11400000, guid: c731b66498efe044eb6c0316a85b4820, type: 2}
+    weight: 3
+    minCount: 1
+    maxCount: 2
+  - combo: {fileID: 0}
+    item: {fileID: 11400000, guid: db938986fad69df44bdddb105cbaab72, type: 2}
+    weight: 2
+    minCount: 1
+    maxCount: 2
+  - combo: {fileID: 0}
+    item: {fileID: 11400000, guid: 75b357d971c9ce34b83da1e833ead500, type: 2}
+    weight: 2
+    minCount: 1
+    maxCount: 2
+  minLines: 1
+  maxLines: 2
+  patienceSeconds: 120
