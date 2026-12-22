@@ -12,6 +12,7 @@ namespace CinemaRush.Data
         Food,
         Beverage,
         Popcorn,
+        Receipt,
     }
 
     /// <summary>메뉴 카테고리 (game-design 4.1).</summary>

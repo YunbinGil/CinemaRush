@@ -1,0 +1,107 @@
+using System.Collections;
+using CinemaRush.Player;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace CinemaRush.Kitchen
+{
+    /// <summary>
+    /// 모니터를 크게 보는 화면. 카메라를 화면 앞으로 옮기고 커서를 풀어 버튼을 누를 수 있게 한다. [Q]로 돌아온다.
+    /// </summary>
+    public class MonitorZoomView : MonoBehaviour
+    {
+        [Tooltip("모니터 화면의 캔버스. 크기와 방향으로 카메라 위치를 정한다")]
+        [SerializeField] private Canvas screenCanvas;
+        [SerializeField] private Camera viewCamera;
+        [SerializeField] private PlayerController playerController;
+        [SerializeField] private PlayerInteractor playerInteractor;
+        [SerializeField] private PlayerHands hands;
+        [Tooltip("확대 중에 숨길 HUD 캔버스")]
+        [SerializeField] private Canvas hudCanvas;
+        [SerializeField] private InputActionAsset inputActions;
+        [Tooltip("화면이 시야에서 차지하는 비율")]
+        [SerializeField, Range(0.3f, 1f)] private float screenFill = 0.88f;
+        [SerializeField, Min(0f)] private float moveSeconds = 0.35f;
+
+        private InputAction cancelAction;
+        private Vector3 restLocalPosition;
+        private Quaternion restLocalRotation;
+        private bool moving;
+
+        /// <summary>확대 중(이동하는 동안 포함).</summary>
+        public static bool IsOpen { get; private set; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics() => IsOpen = false;
+
+        private void Awake()
+        {
+            cancelAction = inputActions.FindAction("Player/Cancel", true);
+            screenCanvas.worldCamera = viewCamera;
+        }
+
+        private void Update()
+        {
+            if (IsOpen && !moving && cancelAction.WasPressedThisFrame()) Close();
+        }
+
+        public void Open()
+        {
+            if (IsOpen) return;
+            IsOpen = true;
+
+            // 플레이어 스크립트를 끄면 이동·시점이 멈추고 커서가 풀린다.
+            playerController.enabled = false;
+            playerInteractor.enabled = false;
+            // PlayerInteractor가 꺼지며 입력도 꺼지므로 [Q]만 다시 켠다.
+            cancelAction.Enable();
+            hands.SetHandsVisible(false);
+            hudCanvas.enabled = false;
+
+            Transform view = viewCamera.transform;
+            restLocalPosition = view.localPosition;
+            restLocalRotation = view.localRotation;
+
+            var rect = (RectTransform)screenCanvas.transform;
+            Vector3 size = Vector3.Scale(rect.rect.size, rect.lossyScale);
+            float halfTan = Mathf.Tan(viewCamera.fieldOfView * 0.5f * Mathf.Deg2Rad);
+            float distance = Mathf.Max(size.x / viewCamera.aspect, size.y) / (2f * halfTan * screenFill);
+            StartCoroutine(Move(rect.position - rect.forward * distance, rect.rotation, null));
+        }
+
+        public void Close()
+        {
+            if (!IsOpen) return;
+            Transform parent = viewCamera.transform.parent;
+            StartCoroutine(Move(parent.TransformPoint(restLocalPosition), parent.rotation * restLocalRotation, Restore));
+        }
+
+        private void Restore()
+        {
+            viewCamera.transform.localPosition = restLocalPosition;
+            viewCamera.transform.localRotation = restLocalRotation;
+            hudCanvas.enabled = true;
+            hands.SetHandsVisible(true);
+            playerController.enabled = true;
+            playerInteractor.enabled = true;
+            IsOpen = false;
+        }
+
+        private IEnumerator Move(Vector3 position, Quaternion rotation, System.Action done)
+        {
+            moving = true;
+            Transform view = viewCamera.transform;
+            Vector3 from = view.position;
+            Quaternion fromRotation = view.rotation;
+            for (float t = 0f; t < moveSeconds; t += Time.unscaledDeltaTime)
+            {
+                float k = Mathf.SmoothStep(0f, 1f, t / moveSeconds);
+                view.SetPositionAndRotation(Vector3.Lerp(from, position, k), Quaternion.Slerp(fromRotation, rotation, k));
+                yield return null;
+            }
+            view.SetPositionAndRotation(position, rotation);
+            moving = false;
+            done?.Invoke();
+        }
+    }
+}

@@ -107,6 +107,9 @@ namespace CinemaRush.Player
             Inventory.ReplaceMain(new ItemInstance(data, Inventory.MainSlot.View));
         }
 
+        /// <summary>화면을 크게 볼 때처럼 손에 든 물건을 잠시 가린다.</summary>
+        public void SetHandsVisible(bool visible) => handAnchor.gameObject.SetActive(visible);
+
         /// <summary>메인과 서브를 맞바꾼다.</summary>
         public void Swap()
         {
@@ -241,7 +244,7 @@ namespace CinemaRush.Player
             return true;
         }
 
-        /// <summary>자세히 보기 종료([Q]).</summary>
+        /// <summary>자세히 보기 종료([V]). 물건을 바꾸거나 내려놓아도 끝난다.</summary>
         public void EndInspect()
         {
             if (!IsInspecting) return;

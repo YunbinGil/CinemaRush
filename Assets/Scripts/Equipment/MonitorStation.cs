@@ -7,22 +7,25 @@ namespace CinemaRush.Kitchen
 {
     /// <summary>
     /// 주문 모니터. 꺼져 있으면 [좌클릭]으로 켜고, 켜진 모니터에서는 준비 단계에 [F]로 영업을 시작한다.
-    /// 주문 목록 표시는 #12에서 붙인다.
+    /// 영업 중에는 [좌클릭]으로 주문 화면을 크게 본다.
     /// </summary>
     [RequireComponent(typeof(HighlightEffect))]
     public class MonitorStation : MonoBehaviour, IInteractable
     {
         [SerializeField] private MachineReadyState state;
+        [SerializeField] private MonitorZoomView zoomView;
 
         private HighlightEffect highlight;
 
-        public string KeyHint => state.IsPoweredOn ? "F" : "좌클릭";
-        public string Description => state.IsPoweredOn ? "영업 시작" : "주문 모니터 켜기";
+        public string KeyHint => state.IsPoweredOn && IsPrep ? "F" : "좌클릭";
+        public string Description => !state.IsPoweredOn ? "주문 모니터 켜기" : IsPrep ? "영업 시작" : "주문 보기";
         public HighlightEffect Highlight => highlight != null ? highlight : (highlight = GetComponent<HighlightEffect>());
 
         private static bool IsPrep => GameManager.Instance != null && GameManager.Instance.State == DayState.Prep;
 
-        public bool CanInteract(PlayerHands hands) => !state.IsWarmingUp && (!state.IsPoweredOn || IsPrep);
+        private static bool IsOpen => GameManager.Instance != null && GameManager.Instance.State == DayState.Open;
+
+        public bool CanInteract(PlayerHands hands) => !state.IsWarmingUp && (!state.IsPoweredOn || IsPrep || IsOpen);
 
         public bool Interact(PlayerInteractor player, InteractKey key)
         {
@@ -32,6 +35,13 @@ namespace CinemaRush.Kitchen
             {
                 if (key != InteractKey.Click) return false;
                 state.Press();
+                return true;
+            }
+
+            if (IsOpen)
+            {
+                if (key != InteractKey.Click) return false;
+                zoomView.Open();
                 return true;
             }
 

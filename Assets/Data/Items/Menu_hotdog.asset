@@ -22,5 +22,8 @@ MonoBehaviour:
   cookRecipes:
   - {fileID: 11400000, guid: f388f2132ab6b664d8f5ed0314e1d1bb, type: 2}
   - {fileID: 11400000, guid: 1a46565a280b1e54d93742d550486814, type: 2}
-  requiredSides: []
+  requiredSides:
+  - {fileID: 11400000, guid: e613ed7c56358ba4fb8f0eaefad9a1ce, type: 2}
+  - {fileID: 11400000, guid: 135fa292e330c0743869c6827d2c7abe, type: 2}
+  - {fileID: 11400000, guid: d2b7683ac9c5a6c47af4294bcf9ef6ec, type: 2}
   tier: 0

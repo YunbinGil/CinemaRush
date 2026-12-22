@@ -1,0 +1,55 @@
+using System;
+using UnityEngine;
+
+namespace CinemaRush.Data
+{
+    /// <summary>
+    /// 밸런스 수치. 지금은 매점 주문 유입과 인내심만 있고, 이후 이슈에서 항목을 더한다.
+    /// </summary>
+    [CreateAssetMenu(fileName = "BalanceTable", menuName = "CinemaRush/Balance Table")]
+    public class BalanceTable : ScriptableObject
+    {
+        /// <summary>주문에 나올 수 있는 품목 하나. 콤보와 단품 중 하나만 채운다.</summary>
+        [Serializable]
+        public struct OrderCandidate
+        {
+            public ComboData combo;
+            public MenuItemData item;
+            [Min(0f)] public float weight;
+            [Min(1)] public int minCount;
+            [Min(1)] public int maxCount;
+        }
+
+        [Header("주문 유입")]
+        [Tooltip("영업 시작 후 첫 주문까지(현실 초)")]
+        [SerializeField, Min(0f)] private float firstOrderDelaySeconds = 5f;
+        [Tooltip("가로축: 게임 시각(시), 세로축: 다음 주문까지의 간격(현실 초)")]
+        [SerializeField] private AnimationCurve orderIntervalByHour = AnimationCurve.Constant(0f, 24f, 30f);
+        [Tooltip("간격에 곱하는 무작위 폭. 0.2면 ±20%")]
+        [SerializeField, Range(0f, 0.9f)] private float intervalJitter = 0.2f;
+        [Tooltip("접수·호출 대기를 합쳐 이 수가 쌓이면 새 주문을 만들지 않는다")]
+        [SerializeField, Min(1)] private int maxActiveOrders = 8;
+
+        [Header("주문 구성")]
+        [SerializeField] private OrderCandidate[] candidates;
+        [SerializeField, Min(1)] private int minLines = 1;
+        [SerializeField, Min(1)] private int maxLines = 2;
+
+        [Header("손님")]
+        [SerializeField, Min(1f)] private float patienceSeconds = 120f;
+
+        public float FirstOrderDelaySeconds => firstOrderDelaySeconds;
+        public int MaxActiveOrders => maxActiveOrders;
+        public OrderCandidate[] Candidates => candidates;
+        public int MinLines => minLines;
+        public int MaxLines => Mathf.Max(minLines, maxLines);
+        public float PatienceSeconds => patienceSeconds;
+
+        /// <summary><paramref name="hour"/> 시각의 다음 주문 간격(초). 무작위 폭까지 적용한다.</summary>
+        public float NextInterval(float hour)
+        {
+            float jitter = UnityEngine.Random.Range(1f - intervalJitter, 1f + intervalJitter);
+            return Mathf.Max(1f, orderIntervalByHour.Evaluate(hour) * jitter);
+        }
+    }
+}

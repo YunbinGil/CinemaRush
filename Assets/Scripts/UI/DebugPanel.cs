@@ -1,5 +1,6 @@
 using CinemaRush.Data;
 using CinemaRush.Kitchen;
+using CinemaRush.Orders;
 using CinemaRush.Player;
 using TMPro;
 using UnityEngine;
@@ -49,6 +50,10 @@ namespace CinemaRush.UI
         [SerializeField] private Button sodaOrderButton;
         [SerializeField] private Button sodaClearButton;
 
+        [Header("주문")]
+        [SerializeField] private OrderManager orderManager;
+        [SerializeField] private Button addOrderButton;
+
         [Header("패널이 열린 동안 멈출 플레이어 조작")]
         [SerializeField] private PlayerController playerController;
         [SerializeField] private PlayerInteractor playerInteractor;
@@ -77,6 +82,7 @@ namespace CinemaRush.UI
             Bind(microwaveClearButton, () => microwave.DebugClear());
             Bind(sodaOrderButton, () => SodaTower.SetPendingSodaOrders(SodaTower.PendingSodaOrders + 1));
             Bind(sodaClearButton, () => SodaTower.SetPendingSodaOrders(0));
+            Bind(addOrderButton, () => orderManager.Create());
             if (panel != null) panel.SetActive(false);
         }
 
@@ -93,7 +99,8 @@ namespace CinemaRush.UI
         private void Update()
         {
             var keyboard = Keyboard.current;
-            if (keyboard != null && keyboard.backquoteKey.wasPressedThisFrame) SetOpen(!IsOpen);
+            // 모니터 확대 중에 열고 닫으면 플레이어 조작이 먼저 켜지므로 막는다.
+            if (keyboard != null && keyboard.backquoteKey.wasPressedThisFrame && !MonitorZoomView.IsOpen) SetOpen(!IsOpen);
         }
 
         private void SetOpen(bool open)

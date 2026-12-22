@@ -110,7 +110,6 @@ namespace CinemaRush.Player
             if (swapAction.WasPressedThisFrame()) hands.Swap();
             // [T]는 조준한 대상(쓰레기통)이 먼저 받고, 아니면 던진다.
             if (discardAction.WasPressedThisFrame() && !HandleKey(discardAction, InteractKey.T)) hands.Discard();
-            if (cancelAction.WasPressedThisFrame()) hands.EndInspect();
 
             if (placing) return;   // 설치 중에는 다른 키를 받지 않는다. 미리보기 갱신은 LateUpdate.
 
@@ -184,6 +183,13 @@ namespace CinemaRush.Player
         private bool HandleKey(InputAction action, InteractKey key)
         {
             if (!action.WasPressedThisFrame()) return false;
+
+            // 자세히 보는 중이면 [V]는 대상과 상관없이 닫는다.
+            if (key == InteractKey.V && hands.IsInspecting)
+            {
+                hands.EndInspect();
+                return true;
+            }
 
             bool handled = target != null && target.Interact(this, key);
             if (!handled)
