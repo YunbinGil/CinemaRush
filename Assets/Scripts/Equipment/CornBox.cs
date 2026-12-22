@@ -13,7 +13,7 @@ namespace CinemaRush.Kitchen
     /// 옥수수 재고는 컵 하나를 처음 퍼담을 때 1개 차감한다. 재고 관리자가 없는 씬에서는 재고 검사를 하지 않는다(디버그용).
     /// </summary>
     [RequireComponent(typeof(HighlightEffect))]
-    public class CornBox : MonoBehaviour, IInteractable
+    public class CornBox : MonoBehaviour, IInteractable, IHeldItemAction
     {
         [Tooltip("재고에서 차감할 옥수수 품목. 비워두면 재고를 건드리지 않는다")]
         [SerializeField] private ItemData cornItem;
@@ -35,6 +35,7 @@ namespace CinemaRush.Kitchen
         }
 
         public string KeyHint => "F";
+        public bool UsesHeldItem(InteractKey key) => key == InteractKey.F;
         public HighlightEffect Highlight => highlight != null ? highlight : (highlight = GetComponent<HighlightEffect>());
         public string Description => description;
 

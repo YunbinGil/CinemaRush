@@ -40,6 +40,11 @@ namespace CinemaRush.Player
         private string shownKey;
         private string shownDescription;
 
+        /// <summary>
+        /// 대상이 조작을 처리했을 때(버튼 누르기, 문 여닫기 등). 조준했던 콜라이더와 지점, 누른 키를 함께 넘긴다.
+        /// </summary>
+        public event System.Action<Collider, Vector3, InteractKey> Touched;
+
         public PlayerHands Hands => hands;
         public IInteractable Target => target;
 
@@ -129,6 +134,7 @@ namespace CinemaRush.Player
             // 대상이 [C]에 반응하면(설비 설치 위치 등) 그쪽이 우선한다.
             if (target != null && target.Interact(this, InteractKey.C))
             {
+                Touched?.Invoke(targetCollider, lastHitPoint, InteractKey.C);
                 lastSeenTime = float.NegativeInfinity;
                 SetTarget(null);
                 return true;
@@ -192,6 +198,7 @@ namespace CinemaRush.Player
             }
 
             bool handled = target != null && target.Interact(this, key);
+            if (handled && key != InteractKey.V) Touched?.Invoke(targetCollider, lastHitPoint, key);
             if (!handled)
             {
                 // 대상이 처리하지 않은 키의 기본 동작.

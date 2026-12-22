@@ -1,0 +1,300 @@
+using CinemaRush.Character;
+using CinemaRush.Data;
+using CinemaRush.Interaction;
+using UnityEngine;
+
+namespace CinemaRush.Player
+{
+    /// <summary>
+    /// 손에 든 물건에 맞춰 1인칭 팔을 움직인다. 물건 크기로 손 위치를 정하고,
+    /// 집을 때는 손 위치를 집은 곳에서 끌어오고 내려놓거나 건넬 때는 그쪽으로 뻗었다가 돌아온다.
+    /// 버튼을 누르거나 문을 여닫을 때는 비어 있는 손을 그 지점으로 뻗는다.
+    /// </summary>
+    [RequireComponent(typeof(PlayerHands), typeof(HandIK))]
+    public class PlayerArms : MonoBehaviour
+    {
+        [SerializeField] private PlayerArmsSettings settings;
+        [Tooltip("조작을 알려 주는 상호작용 컴포넌트. 비워두면 자식에서 찾는다")]
+        [SerializeField] private PlayerInteractor interactor;
+        [Tooltip("머리와 팔을 뺀 1인칭용 몸, 팔. 손을 숨길 때 함께 끈다")]
+        [SerializeField] private Renderer[] firstPersonRenderers;
+
+        private PlayerHands hands;
+        private HandIK ik;
+        private Transform anchor;
+        private Animator animator;
+        private Transform neck;
+        private Vector3 restPosition;
+
+        private GameObject heldView;
+        private bool slotsChanged;
+
+        private Vector3 itemCenter;      // 손 위치 기준 물건 중심
+        private Vector3 heldLocalPosition;   // 들고 있는 기본 자세. 여기서 벗어나면 손이 따라간다
+        private Quaternion heldLocalRotation;
+        private float itemHalfWidth;
+        private bool twoHanded;
+        private float rightWeight;
+        private float leftWeight;
+
+        private Vector3 reach;           // 손 위치 기준으로 뻗는 방향과 거리
+        private float reachTime = 1f;    // 0~1 진행도
+        private float reachDuration;
+        private bool giving;
+        private float drop;              // 큰 물건을 들 때 손을 내리는 거리
+        private float targetDrop;
+
+        private Transform touchTarget;   // 누르는 대상. 문처럼 움직이면 손이 따라간다
+        private Vector3 touchPoint;      // touchTarget 기준 지점
+        private bool touchPending;
+        private float touchProgress = 1f;
+        private float touchSide;         // 오른손 1, 왼손 -1
+        private Transform rightShoulder;
+        private Transform leftShoulder;
+
+        private void Start()
+        {
+            hands = GetComponent<PlayerHands>();
+            ik = GetComponent<HandIK>();
+            anchor = hands.HandAnchor;
+            animator = GetComponent<Animator>();
+            neck = animator.GetBoneTransform(HumanBodyBones.Neck);
+            rightShoulder = animator.GetBoneTransform(HumanBodyBones.RightUpperArm);
+            leftShoulder = animator.GetBoneTransform(HumanBodyBones.LeftUpperArm);
+            if (interactor == null) interactor = GetComponentInChildren<PlayerInteractor>();
+            if (settings == null || anchor == null)
+            {
+                Debug.LogError("PlayerArms: settings나 손 위치가 비어 있습니다.", this);
+                enabled = false;
+                return;
+            }
+            restPosition = anchor.localPosition;
+            hands.Inventory.Changed += OnSlotsChanged;
+            if (interactor != null) interactor.Touched += OnTouched;
+            OnSlotsChanged();
+        }
+
+        private void OnDestroy()
+        {
+            if (hands != null) hands.Inventory.Changed -= OnSlotsChanged;
+            if (interactor != null) interactor.Touched -= OnTouched;
+        }
+
+        private void OnTouched(Collider touched, Vector3 point, InteractKey key)
+        {
+            if (touched == null) return;
+            // 든 물건으로 하는 조작은 그 손이 물건을 따라가므로 따로 뻗지 않는다.
+            var action = touched.GetComponentInParent<IHeldItemAction>();
+            if (heldView != null && action != null && action.UsesHeldItem(key)) return;
+            touchTarget = touched.transform;
+            touchPoint = touchTarget.InverseTransformPoint(point);
+            touchPending = true;
+        }
+
+        // 물건이 오간 조작은 받기·건네기가 이미 보여 주므로, 손의 물건이 그대로일 때만 누른다.
+        private void UpdateTouch()
+        {
+            if (touchPending)
+            {
+                touchPending = false;
+                if (hands.Inventory.MainSlot?.View == heldView && !slotsChanged)
+                {
+                    touchSide = heldView != null ? -1f : 1f;
+                    touchProgress = 0f;
+                }
+            }
+            if (touchProgress < 1f)
+                touchProgress = Mathf.Min(1f, touchProgress + Time.deltaTime / settings.TouchTime);
+        }
+
+        // 알림은 물건이 옮겨지기 전에 올 수 있어, 처리는 다음 Update에서 한다.
+        private void OnSlotsChanged()
+        {
+            GameObject next = hands.Inventory.MainSlot?.View;
+            // 새로 집는 물건은 아직 원래 자리에 있다.
+            if (next != null && next != heldView && !next.transform.IsChildOf(anchor))
+                StartReach(next.transform.position, give: false);
+            slotsChanged = true;
+        }
+
+        // 여기서 읽는 뼈 위치는 당기기 전의 애니메이션 자세다. 손 IK는 당긴 몸에서 계산된다.
+        private void OnAnimatorIK(int layerIndex)
+        {
+            if (layerIndex != 0 || neck == null || settings == null) return;
+
+            float z = transform.InverseTransformPoint(neck.position).z;
+            float bodyPull = Mathf.Max(0f, z - settings.MaxNeckForward);
+            animator.bodyPosition -= transform.forward * bodyPull;
+
+            // 든 물건이 멀리 나간 만큼 어깨를 낮춘다.
+            if (heldView == null || heldView.transform.parent != anchor) return;
+            float away = Vector3.Distance(heldView.transform.position, anchor.TransformPoint(heldLocalPosition));
+            animator.bodyPosition += Vector3.down * Mathf.Min(away, settings.MaxShoulderDrop);
+        }
+
+        private void Update()
+        {
+            UpdateTouch();
+            if (slotsChanged) ApplySlots();
+            UpdateAnchor();
+            UpdateHands();
+        }
+
+        private void ApplySlots()
+        {
+            slotsChanged = false;
+            GameObject next = hands.Inventory.MainSlot?.View;
+            // 손이 비었으면 물건이 간 곳으로 뻗는다. 사라진 물건(조합·버리기)은 앞으로 내민다.
+            if (next == null && heldView != null && !heldView.transform.IsChildOf(anchor))
+            {
+                Vector3 target = heldView.activeInHierarchy
+                    ? heldView.transform.position
+                    : anchor.position + anchor.forward * settings.MaxReach;
+                StartReach(target, give: true);
+            }
+            heldView = next;
+            targetDrop = 0f;
+            if (heldView != null) Measure(heldView);
+        }
+
+        private void StartReach(Vector3 worldPoint, bool give)
+        {
+            Transform parent = anchor.parent;
+            Vector3 toPoint = parent.InverseTransformPoint(worldPoint) - HeldPosition;
+            reach = Vector3.ClampMagnitude(toPoint, settings.MaxReach);
+            giving = give;
+            reachTime = 0f;
+            reachDuration = give ? settings.GiveTime : settings.ReceiveTime;
+        }
+
+        private Vector3 HeldPosition => restPosition + Vector3.down * drop;
+
+        private void UpdateAnchor()
+        {
+            drop = Mathf.MoveTowards(drop, targetDrop, Time.deltaTime / settings.BlendTime * 0.3f);
+            if (reachTime >= 1f)
+            {
+                anchor.localPosition = HeldPosition;
+                return;
+            }
+
+            reachTime = Mathf.Min(1f, reachTime + Time.deltaTime / reachDuration);
+            float amount = giving
+                ? Mathf.Sin(reachTime * Mathf.PI)                  // 갔다가 돌아온다
+                : 1f - Mathf.SmoothStep(0f, 1f, reachTime);        // 집은 곳에서 끌어온다
+            anchor.localPosition = HeldPosition + reach * amount;
+        }
+
+        /// <summary>물건의 메시 경계를 손 위치 기준으로 잰다.</summary>
+        private void Measure(GameObject view)
+        {
+            var bounds = new Bounds();
+            bool any = false;
+            foreach (var r in view.GetComponentsInChildren<MeshRenderer>())
+            {
+                Bounds local = r.localBounds;
+                for (int i = 0; i < 8; i++)
+                {
+                    Vector3 corner = local.center + Vector3.Scale(local.extents,
+                        new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1));
+                    Vector3 point = anchor.InverseTransformPoint(r.transform.TransformPoint(corner));
+                    if (any) bounds.Encapsulate(point);
+                    else bounds = new Bounds(point, Vector3.zero);
+                    any = true;
+                }
+            }
+            itemCenter = bounds.center;
+            heldLocalPosition = view.transform.localPosition;
+            heldLocalRotation = view.transform.localRotation;
+            targetDrop = Mathf.Max(0f, bounds.max.y - settings.MaxItemTop);
+            itemHalfWidth = bounds.extents.x;
+            twoHanded = bounds.size.x >= settings.TwoHandWidth;
+        }
+
+        private void UpdateHands()
+        {
+            bool visible = anchor.gameObject.activeInHierarchy;
+            foreach (var r in firstPersonRenderers)
+            {
+                if (r != null && r.enabled != visible) r.enabled = visible;
+            }
+
+            bool holding = visible && heldView != null;
+            bool putting = visible && giving && reachTime < 1f;
+            float step = Time.deltaTime / settings.BlendTime;
+
+            rightWeight = Mathf.MoveTowards(rightWeight, holding || putting ? 1f : 0f, step);
+            leftWeight = Mathf.MoveTowards(leftWeight, holding && twoHanded ? 1f : 0f, step);
+
+            ik.Right = Pose(1f, rightWeight);
+            ik.Left = Pose(-1f, leftWeight);
+
+            if (!visible || touchProgress >= 1f || touchTarget == null) return;
+            if (touchSide > 0f) ik.Right = Touch(ik.Right, rightShoulder, 1f);
+            else ik.Left = Touch(ik.Left, leftShoulder, -1f);
+        }
+
+        /// <summary>들고 있던 자세에서 누르는 지점까지 갔다가 돌아온다. 팔보다 먼 곳은 그 방향으로만 뻗는다.</summary>
+        private HandIK.Target Touch(HandIK.Target from, Transform shoulder, float side)
+        {
+            // 잠깐 머물도록 사인 곡선의 꼭대기를 눌러 편다.
+            float amount = Mathf.Clamp01(Mathf.Sin(touchProgress * Mathf.PI) * 1.4f);
+            Vector3 point = touchTarget.TransformPoint(touchPoint);
+            point = shoulder.position + Vector3.ClampMagnitude(point - shoulder.position, settings.ArmReach);
+
+            var mirror = new Vector3(side, 1f, 1f);
+            Vector3 euler = settings.HandEuler;
+            Quaternion rotation = anchor.rotation * Quaternion.Euler(euler.x, euler.y * side, euler.z * side);
+            Vector3 elbow = point + anchor.rotation * Vector3.Scale(settings.ElbowOffset, mirror);
+            bool free = from.Weight <= 0f;
+
+            return new HandIK.Target
+            {
+                Position = free ? point : Vector3.Lerp(from.Position, point, amount),
+                Rotation = free ? rotation : Quaternion.Slerp(from.Rotation, rotation, amount),
+                ElbowHint = free ? elbow : Vector3.Lerp(from.ElbowHint, elbow, amount),
+                Weight = Mathf.Lerp(from.Weight, 1f, amount),
+                Grip = Mathf.Lerp(from.Grip, 0.4f, amount),
+            };
+        }
+
+        /// <param name="side">오른손 1, 왼손 -1.</param>
+        private HandIK.Target Pose(float side, float weight)
+        {
+            if (weight <= 0f) return default;
+
+            var mirror = new Vector3(side, 1f, 1f);
+            Vector3 wrist = itemCenter
+                + Vector3.right * (side * (itemHalfWidth + settings.PalmPadding))
+                + Vector3.Scale(settings.WristOffset, mirror);
+            Vector3 euler = settings.HandEuler;
+            Quaternion rotation = Quaternion.Euler(euler.x, euler.y * side, euler.z * side);
+
+            Vector3 position = anchor.TransformPoint(wrist);
+            Quaternion worldRotation = anchor.rotation * rotation;
+            Vector3 elbow = anchor.TransformPoint(wrist + Vector3.Scale(settings.ElbowOffset, mirror));
+
+            // 퍼담기·붓기처럼 물건이 혼자 움직이면 손도 같은 만큼 옮기고 돌린다.
+            if (heldView != null && heldView.transform.parent == anchor)
+            {
+                Transform item = heldView.transform;
+                Vector3 restPoint = anchor.TransformPoint(heldLocalPosition);
+                Quaternion turn = item.rotation * Quaternion.Inverse(anchor.rotation * heldLocalRotation);
+                float away = Vector3.Distance(item.position, restPoint);
+                position = item.position + turn * (position - restPoint);
+                worldRotation = turn * worldRotation;
+                // 팔꿈치는 따라 올리지 않고 바깥 아래에 둔다. 올리면 아래팔이 눈앞을 가로지른다.
+                elbow += anchor.parent.TransformVector(new Vector3(side, -1f, 0f)) * away;
+            }
+
+            return new HandIK.Target
+            {
+                Position = position,
+                Rotation = worldRotation,
+                ElbowHint = elbow,
+                Weight = weight,
+                Grip = heldView != null ? weight : 0f,
+            };
+        }
+    }
+}
