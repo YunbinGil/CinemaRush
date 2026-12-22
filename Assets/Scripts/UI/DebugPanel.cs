@@ -46,7 +46,7 @@ namespace CinemaRush.UI
         [SerializeField] private Button microwaveFinishButton;
         [SerializeField] private Button microwaveClearButton;
 
-        [Header("음료 디스펜서 (주문 시스템 전 느낌표 확인용)")]
+        [Header("음료 디스펜서 (+1은 탄산 주문도 만든다. 느낌표는 디스펜서가 모두 꺼졌을 때)")]
         [SerializeField] private Button sodaOrderButton;
         [SerializeField] private Button sodaClearButton;
 
@@ -80,7 +80,11 @@ namespace CinemaRush.UI
             Bind(microwaveStartButton, () => microwave.DebugStartCooking(microwaveIngredient));
             Bind(microwaveFinishButton, () => microwave.DebugFinish(microwaveIngredient));
             Bind(microwaveClearButton, () => microwave.DebugClear());
-            Bind(sodaOrderButton, () => SodaTower.SetPendingSodaOrders(SodaTower.PendingSodaOrders + 1));
+            Bind(sodaOrderButton, () =>
+            {
+                orderManager.CreateDrink();
+                SodaTower.SetPendingSodaOrders(SodaTower.PendingSodaOrders + 1);
+            });
             Bind(sodaClearButton, () => SodaTower.SetPendingSodaOrders(0));
             Bind(addOrderButton, () => orderManager.Create());
             if (panel != null) panel.SetActive(false);

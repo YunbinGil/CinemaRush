@@ -21,6 +21,7 @@ namespace CinemaRush.Kitchen
             cup.AttachLid();
             hands.ChangeMainData(cup.SodaItem);
             gameObject.SetActive(false);   // Destroy는 프레임 끝에 일어나므로 그전에 조준에 걸리지 않게 끈다.
+            transform.SetParent(null, true);   // 트레이에서 바로 빠지게 한다.
             Destroy(gameObject);
         }
     }

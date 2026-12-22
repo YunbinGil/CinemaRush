@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using CinemaRush.Core;
 using CinemaRush.Data;
+using CinemaRush.Kitchen;
 using UnityEngine;
 
 namespace CinemaRush.Orders
@@ -16,6 +17,7 @@ namespace CinemaRush.Orders
         [SerializeField] private TimeManager timeManager;
 
         private readonly List<Order> orders = new List<Order>();
+        private readonly Dictionary<Order, PickupZone> zones = new Dictionary<Order, PickupZone>();
         private int nextNumber = 1;
         private float untilNext;
 
@@ -54,6 +56,20 @@ namespace CinemaRush.Orders
             return order;
         }
 
+        /// <summary>주문 후보 중 음료 단품으로 한 잔짜리 주문을 만든다(디버그용). 음료 후보가 없으면 null.</summary>
+        public Order CreateDrink()
+        {
+            foreach (var candidate in balance.Candidates)
+            {
+                if (candidate.item == null || candidate.item.Category != MenuCategory.Drink) continue;
+                var order = new Order(nextNumber++, new[] { new OrderLine(candidate.item, 1) }, balance.PatienceSeconds);
+                orders.Add(order);
+                Changed?.Invoke();
+                return order;
+            }
+            return null;
+        }
+
         /// <summary>대기 중인 주문을 접수한다. 대기 상태가 아니면 false.</summary>
         public bool Accept(Order order)
         {
@@ -74,12 +90,33 @@ namespace CinemaRush.Orders
             return true;
         }
 
+        /// <summary>접수한 주문을 픽업존에 할당한다. 대기 중이거나 목록에 없는 주문이면 false.</summary>
+        public bool Assign(Order order, PickupZone zone)
+        {
+            if (order == null || order.State == OrderState.Waiting || !orders.Contains(order)) return false;
+            zones[order] = zone;
+            return true;
+        }
+
+        /// <summary>픽업존의 할당을 푼다.</summary>
+        public void Unassign(PickupZone zone)
+        {
+            Order found = null;
+            foreach (var pair in zones)
+                if (pair.Value == zone) found = pair.Key;
+            if (found != null) zones.Remove(found);
+        }
+
+        /// <summary>주문이 할당된 픽업존. 없으면 null.</summary>
+        public PickupZone ZoneOf(Order order) => zones.TryGetValue(order, out var zone) ? zone : null;
+
         private void HandleState(DayState next)
         {
             if (next == DayState.Open) untilNext = balance.FirstOrderDelaySeconds;
             if (next != DayState.Prep) return;
 
             orders.Clear();
+            zones.Clear();
             nextNumber = 1;
             Changed?.Invoke();
         }

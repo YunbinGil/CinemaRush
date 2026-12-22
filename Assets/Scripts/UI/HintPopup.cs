@@ -1,0 +1,58 @@
+using System.Collections;
+using TMPro;
+using UnityEngine;
+
+namespace CinemaRush.UI
+{
+    /// <summary>
+    /// 잠깐 나타났다 사라지는 조작 도움말(예: "[Q] 닫기"). 모양은 프리팹(HintPopup)에 두고 여기서는 글과 투명도만 바꾼다.
+    /// </summary>
+    [RequireComponent(typeof(CanvasGroup))]
+    public class HintPopup : MonoBehaviour
+    {
+        [SerializeField] private TMP_Text text;
+        [SerializeField, Min(0f)] private float fadeSeconds = 0.4f;
+        [SerializeField, Min(0f)] private float holdSeconds = 2f;
+
+        private CanvasGroup group;
+        private Coroutine routine;
+
+        private CanvasGroup Group => group != null ? group : (group = GetComponent<CanvasGroup>());
+
+        private void Awake() => Group.alpha = 0f;
+
+        /// <summary>"[키] 설명"을 띄운다. 이미 떠 있으면 처음부터 다시 띄운다.</summary>
+        public void Show(string key, string description)
+        {
+            Hide();
+            text.text = $"<color=#FFD10D>[{key}]</color> {description}";
+            routine = StartCoroutine(Play());
+        }
+
+        public void Hide()
+        {
+            if (routine != null) StopCoroutine(routine);
+            routine = null;
+            Group.alpha = 0f;
+        }
+
+        // 게임 시간이 멈춰 있어도 보이도록 실제 시간을 쓴다.
+        private IEnumerator Play()
+        {
+            yield return Fade(0f, 1f);
+            yield return new WaitForSecondsRealtime(holdSeconds);
+            yield return Fade(1f, 0f);
+            routine = null;
+        }
+
+        private IEnumerator Fade(float from, float to)
+        {
+            for (float t = 0f; t < fadeSeconds; t += Time.unscaledDeltaTime)
+            {
+                Group.alpha = Mathf.Lerp(from, to, t / fadeSeconds);
+                yield return null;
+            }
+            Group.alpha = to;
+        }
+    }
+}
