@@ -15,6 +15,7 @@ namespace CinemaRush.Core
 
         [SerializeField] private GameConfig config;
         [SerializeField] private TimeManager timeManager;
+        [SerializeField] private PrepChecklist prepChecklist;
 
         public DayState State { get; private set; } = DayState.Prep;
         public int CurrentDay { get; private set; } = 1;
@@ -52,10 +53,15 @@ namespace CinemaRush.Core
             if (Instance == this) Instance = null;
         }
 
-        /// <summary>Prep → Open. 영업 시작 상호작용(#11)이 연결되기 전에는 디버그에서 호출한다.</summary>
+        /// <summary>Prep → Open. 주문 모니터([F])와 디버그(F5)에서 호출한다. 필수 준비(주문 모니터)가 안 되어 있으면 시작하지 않는다.</summary>
         public void StartDay()
         {
             if (!CanTransition(DayState.Open)) return;
+            if (prepChecklist != null && !prepChecklist.CanOpen)
+            {
+                Debug.Log("영업을 시작할 수 없습니다: 주문 모니터를 먼저 켜세요.", this);
+                return;
+            }
             timeManager.ResetToOpen();
             SetState(DayState.Open);
             timeManager.Resume();

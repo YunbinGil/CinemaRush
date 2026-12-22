@@ -18,6 +18,8 @@ namespace CinemaRush.Kitchen
     public class Popper : Equipment
     {
         [SerializeField] private PopperSettings settings;
+        [Tooltip("전원·예열 상태. 꺼진 채로 옥수수를 넣으려 하면 예열부터 한다")]
+        [SerializeField] private MachineReadyState ready;
         [SerializeField] private PopcornPool pool;
         [SerializeField] private Material popcornMaterial;
         [SerializeField] private Material burntMaterial;
@@ -522,7 +524,7 @@ namespace CinemaRush.Kitchen
             aimedHands = hands;
             switch (role)
             {
-                case PopperPartRole.Pot: return phase == PopperPhase.Empty && HeldFilledCup(hands) != null;
+                case PopperPartRole.Pot: return phase == PopperPhase.Empty && (ready == null || !ready.IsWarmingUp) && HeldFilledCup(hands) != null;
                 case PopperPartRole.Switch: return phase == PopperPhase.Loaded || phase == PopperPhase.Ready;
                 case PopperPartRole.Inside: return phase == PopperPhase.Burnt || phase == PopperPhase.Popped || ScoopableBucket(hands) != null;
                 default: return false;
@@ -534,7 +536,10 @@ namespace CinemaRush.Kitchen
             switch (role)
             {
                 case PopperPartRole.Pot:
-                    return key == InteractKey.F && TryLoad(HeldFilledCup(player.Hands));
+                    if (key != InteractKey.F) return false;
+                    // 꺼져 있으면 이번 입력은 예열 시작에 쓰고, 컵은 손에 남는다.
+                    if (ready != null && !ready.TryUse()) return true;
+                    return TryLoad(HeldFilledCup(player.Hands));
                 case PopperPartRole.Switch:
                     return key == InteractKey.Click && StartWork();
                 case PopperPartRole.Inside:
