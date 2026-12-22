@@ -37,6 +37,7 @@ namespace CinemaRush.Player
 
         private Camera viewCamera;
 
+        public Transform HandAnchor => handAnchor;
         public Inventory Inventory { get; } = new Inventory();
 
         public bool HasMainItem => Inventory.MainSlot != null;
