@@ -109,7 +109,7 @@ namespace CinemaRush.UI
         {
             if (viewCamera == null || canvasRect == null) return false;
 
-            Vector3 screen = viewCamera.WorldToScreenPoint(currentBounds.center);
+            Vector3 screen = viewCamera.WorldToScreenPoint(currentBounds.center + current.TimerAnchorOffset);
             if (screen.z <= 0f) return false;
 
             // 이 캔버스는 Screen Space Overlay 이므로 카메라 인자는 null. 앵커는 중앙(0.5, 0.5)이라고 가정한다.

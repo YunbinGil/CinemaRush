@@ -12,6 +12,10 @@ namespace CinemaRush.Kitchen
     public abstract class Equipment : MonoBehaviour
     {
         [SerializeField] private string displayName = "설비";
+        [Tooltip("조준 타이머를 설비 중앙에서 띄울 거리(월드, m). 작은 설비는 키 안내와 겹치지 않게 위로 올린다")]
+        [SerializeField] private Vector3 timerAnchorOffset;
+
+        public Vector3 TimerAnchorOffset => timerAnchorOffset;
 
         private static readonly List<Equipment> instances = new List<Equipment>();
 

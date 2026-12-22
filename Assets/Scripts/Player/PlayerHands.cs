@@ -91,6 +91,14 @@ namespace CinemaRush.Player
             Destroy(item.View);
         }
 
+        /// <summary>메인 물건을 손에서 빼 설비에 넘긴다. 오브젝트의 부모·위치는 받는 쪽이 정한다. 손이 비어 있으면 null.</summary>
+        public ItemInstance ReleaseMain()
+        {
+            if (!HasMainItem) return null;
+            EndInspect();
+            return Inventory.TakeMain();
+        }
+
         /// <summary>손의 메인 오브젝트는 그대로 두고 품목만 바꾼다.</summary>
         public void ChangeMainData(ItemData data)
         {

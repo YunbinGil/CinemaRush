@@ -19,6 +19,7 @@ namespace CinemaRush.Interaction
         private ICombinable combinable;
         private bool combineReady;
 
+        public ItemData Item => item;
         public string KeyHint => combineReady ? "F" : "E";
         public string Description => combineReady ? combinable.CombineDescription
             : item != null ? $"{item.DisplayName} 줍기" : "줍기";
