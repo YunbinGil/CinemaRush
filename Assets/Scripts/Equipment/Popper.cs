@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using CinemaRush.Data;
 using CinemaRush.Interaction;
 using CinemaRush.Player;
+using CinemaRush.UI;
 using UnityEngine;
 using UnityEngine.Serialization;
 
@@ -29,6 +30,11 @@ namespace CinemaRush.Kitchen
 
         [Tooltip("옥수수를 솥에 부을 때 컵을 왼쪽으로 기울이는 각도(도)")]
         [SerializeField, Range(0f, 150f)] private float pourTiltDegrees = 110f;
+
+        [Header("팝콘 퍼담기")]
+        [SerializeField] private PopcornScoopSettings scoopSettings;
+        [Tooltip("팝콘 퍼담기 원형 게이지(씬의 UI). 비워두면 퍼담기를 할 수 없다")]
+        [SerializeField] private PopcornScoopGame scoopGame;
 
         [Header("팝콘 보관 영역")]
         [Tooltip("튀겨진 팝콘이 쌓이는 영역(유리 안쪽). Transform의 로컬 스케일이 영역 크기(가로·높이·세로)다. 알갱이는 서로 겹치지 않는 자리에 아래층부터 채워진다")]
@@ -198,6 +204,51 @@ namespace CinemaRush.Kitchen
                 return true;
             }
             return false;
+        }
+
+        // ─── 팝콘 퍼담기 ─────────────────────────────────────────────────────
+
+        /// <summary>팝콘통으로 퍼담을 수 있는 알갱이가 남아 있는지(완성된 팝콘이 다 쏟아진 뒤).</summary>
+        public bool CanScoop => phase == PopperPhase.Popped && pendingSpawn <= 0 && pieces.Count > 0
+            && scoopGame != null && scoopSettings != null;
+
+        /// <summary>
+        /// 손에 든 팝콘통으로 퍼담기 게이지를 시작한다. [F]를 떼면 멈춘 구역에 따라 통이 1/횟수 만큼 차고, 그만큼의 알갱이가 사라진다.
+        /// </summary>
+        public bool TryScoop(PopcornBucket bucket)
+        {
+            if (!CanScoop || bucket == null || bucket.IsFilled || bucket.IsBusy || scoopGame.IsActive) return false;
+
+            return scoopGame.Begin(bucket.Size, (zone, needed) =>
+            {
+                float amount = 1f / Mathf.Max(1, needed);
+                bucket.PlayScoop(ScoopPoint(), () =>
+                {
+                    if (phase != PopperPhase.Popped) return;   // 그 사이 팝콘이 치워졌으면 담기지 않는다
+                    int take = Mathf.CeilToInt(amount * scoopSettings.PiecesFor(bucket.Size));
+                    TakePieces(take);
+                    bucket.AddFill(amount);
+                });
+            });
+        }
+
+        // 팝콘 더미 윗부분 중앙. 통이 이 지점으로 내려가 푼다.
+        private Vector3 ScoopPoint()
+        {
+            return containerArea.TransformPoint(new Vector3(0f, 0.1f, 0f));
+        }
+
+        // 가장 나중에 쌓인(맨 위) 알갱이부터 치운다. 다 치우면 기계가 빈다.
+        private void TakePieces(int count)
+        {
+            count = Mathf.Min(count, pieces.Count);
+            for (int i = 0; i < count; i++)
+            {
+                int last = pieces.Count - 1;
+                pool.Release(pieces[last]);
+                pieces.RemoveAt(last);
+            }
+            if (pieces.Count == 0) SetPhase(PopperPhase.Empty);
         }
 
         // ─── 디버그 패널용 ───────────────────────────────────────────────────
@@ -459,13 +510,16 @@ namespace CinemaRush.Kitchen
         // 기계를 조준하는 동안에만 월드 링을 보여 준다.
         // ─── 부품 조준 처리 ──────────────────────────────────────────────────
 
+        private PlayerHands aimedHands;   // 마지막으로 조준 판정을 한 손. 호버 안내가 통을 들었는지 알려면 필요하다
+
         public bool CanInteractPart(PopperPartRole role, PlayerHands hands)
         {
+            aimedHands = hands;
             switch (role)
             {
                 case PopperPartRole.Pot: return phase == PopperPhase.Empty && HeldFilledCup(hands) != null;
                 case PopperPartRole.Switch: return phase == PopperPhase.Loaded || phase == PopperPhase.Ready;
-                case PopperPartRole.Inside: return phase == PopperPhase.Burnt || phase == PopperPhase.Popped;
+                case PopperPartRole.Inside: return phase == PopperPhase.Burnt || phase == PopperPhase.Popped || ScoopableBucket(hands) != null;
                 default: return false;
             }
         }
@@ -479,6 +533,7 @@ namespace CinemaRush.Kitchen
                 case PopperPartRole.Switch:
                     return key == InteractKey.Click && StartWork();
                 case PopperPartRole.Inside:
+                    if (key == InteractKey.F) return TryScoop(ScoopableBucket(player.Hands));
                     return key == InteractKey.E && TryClean();
                 default: return false;
             }
@@ -488,15 +543,24 @@ namespace CinemaRush.Kitchen
         {
             PopperPartRole.Pot => "F",
             PopperPartRole.Switch => "좌클릭",
-            _ => "E",
+            _ => ScoopableBucket(aimedHands) != null ? "F" : "E",
         };
 
         public string PartDescription(PopperPartRole role) => role switch
         {
             PopperPartRole.Pot => "옥수수 솥에 넣기",
             PopperPartRole.Switch => phase == PopperPhase.Ready ? "Heat 전원 끄기" : "팝콘 튀기기",
-            _ => phase == PopperPhase.Burnt ? "내부 청소" : "팝콘 비우기(임시)",
+            _ => ScoopableBucket(aimedHands) != null ? "누르고 있는 시간만큼 퍼담기"
+                : phase == PopperPhase.Burnt ? "내부 청소" : "팝콘 비우기(임시)",
         };
+
+        // 손에 든 팝콘통이 아직 덜 찼고 퍼담을 팝콘이 있을 때만 돌려준다.
+        private PopcornBucket ScoopableBucket(PlayerHands hands)
+        {
+            ItemInstance main = hands != null ? hands.Inventory.MainSlot : null;
+            if (main == null || !CanScoop || !main.View.TryGetComponent(out PopcornBucket bucket)) return null;
+            return !bucket.IsFilled && !bucket.IsBusy ? bucket : null;
+        }
 
         private static CornCup HeldFilledCup(PlayerHands hands)
         {

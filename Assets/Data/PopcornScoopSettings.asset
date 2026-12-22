@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 17d5eb648d52c2f4584289d01dabf869, type: 3}
+  m_Name: PopcornScoopSettings
+  m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Data.PopcornScoopSettings
+  secondsPerRevolution: 0.9
+  redDegrees: 40
+  whiteDegrees: 120
+  resultSeconds: 0.6
+  redLarge: 1
+  redRegular: 1
+  whiteLarge: 2
+  whiteRegular: 1
+  blackLarge: 3
+  blackRegular: 2
+  piecesRegular: 200
+  piecesLarge: 400
