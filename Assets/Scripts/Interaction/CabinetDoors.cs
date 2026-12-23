@@ -6,7 +6,7 @@ using UnityEngine;
 namespace CinemaRush.Interaction
 {
     /// <summary>
-    /// 캐비닛(서랍장) 문을 [F]로 여닫는다. 여닫이문은 경첩 위치를 피벗으로 Y축 회전하고, 미닫이문은 옆으로 밀린다.
+    /// 캐비닛(서랍장) 문과 방문을 [F]로 여닫는다. 여닫이문은 경첩 위치를 피벗으로 Y축 회전하고, 미닫이문은 옆으로 밀린다.
     /// 미닫이문은 문짝마다 이 컴포넌트를 붙이면 조준한 문짝만 움직인다.
     /// 문이 닫혀 있으면 문 콜라이더가 안쪽 물건 조준을 막고, 열면 안쪽 물건을 조준할 수 있다.
     /// 캐비닛 오브젝트(자식 콜라이더가 조준되면 부모에서 이 컴포넌트를 찾는다)에 붙인다.
@@ -29,16 +29,26 @@ namespace CinemaRush.Interaction
         [SerializeField, Min(0.05f)] private float moveSeconds = 0.35f;
         [SerializeField] private string openDescription = "서랍문 열기";
         [SerializeField] private string closeDescription = "서랍문 닫기";
+        [Tooltip("처음 열기 전에만 보여 줄 설명(예: 튜토리얼 시작). 비워두면 openDescription을 쓴다")]
+        [SerializeField] private string firstOpenDescription = "";
 
         private Quaternion[] closedRotations;
         private Vector3[] closedPositions;
         private float openAmount;        // 0 = 닫힘, 1 = 열림
         private bool wantOpen;
         private Coroutine motion;
+        private bool openedOnce;
+
+        /// <summary>문을 처음 열 때 한 번만 호출한다. 튜토리얼 시작 등에 쓴다.</summary>
+        public event Action FirstOpened;
 
         public bool IsOpen => wantOpen;
+        /// <summary>한 번이라도 연 적이 있는지. <see cref="FirstOpened"/>를 늦게 구독할 때 확인한다.</summary>
+        public bool OpenedOnce => openedOnce;
         public string KeyHint => "F";
-        public string Description => wantOpen ? closeDescription : openDescription;
+        public string Description => wantOpen ? closeDescription
+            : !openedOnce && !string.IsNullOrEmpty(firstOpenDescription) ? firstOpenDescription
+            : openDescription;
         public HighlightEffect Highlight => null;
 
         private void Awake()
@@ -67,6 +77,9 @@ namespace CinemaRush.Interaction
         {
             wantOpen = open;
             if (motion == null) motion = StartCoroutine(Move());
+            if (!open || openedOnce) return;
+            openedOnce = true;
+            FirstOpened?.Invoke();
         }
 
         private IEnumerator Move()
