@@ -22,5 +22,5 @@ MonoBehaviour:
   whiteRegular: 1
   blackLarge: 3
   blackRegular: 2
-  piecesRegular: 200
-  piecesLarge: 400
+  piecesRegular: 250
+  piecesLarge: 500

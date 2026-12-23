@@ -20,11 +20,15 @@ MonoBehaviour:
   potRockAngle: 6
   potRockCyclesPerSecond: 1.5
   potRockBlendSeconds: 0.4
-  popcornPieceCount: 1200
-  burntPieceCount: 1200
+  popcornPieceCount: 1500
+  burntPieceCount: 1500
   spawnSeconds: 5
   pieceSize: {x: 0.05, y: 0.075}
   flightSeconds: {x: 0.45, y: 0.8}
   peakHeight: {x: 0.02, y: 0.1}
   packSpacing: 0.06
+  surfaceUnevenness: 0.15
+  backRightHeight: 0.52
+  frontRightHeight: 0.42
+  lowHeight: 0.2
   popDuration: 0.15
