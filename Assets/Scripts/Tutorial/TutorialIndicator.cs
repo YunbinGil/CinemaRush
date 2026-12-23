@@ -67,6 +67,8 @@ namespace CinemaRush.Tutorial
             {
                 if (effect == null || !effect.isActiveAndEnabled) continue;
                 Bounds bounds = effect.WorldBounds;
+                // 안에 든 대상이 함께 강조돼 있으면 화살표는 내용물만 가리킨다(냉장고 속 소시지).
+                if (HoldsAnother(effect, bounds)) continue;
 
                 int near = -1;
                 for (int i = 0; i < clusters.Count && near < 0; i++)
@@ -84,6 +86,17 @@ namespace CinemaRush.Tutorial
                 merged.Encapsulate(bounds);
                 clusters[near] = merged;
             }
+        }
+
+        private bool HoldsAnother(HighlightEffect container, Bounds bounds)
+        {
+            foreach (HighlightEffect other in tutorial.Highlighted)
+            {
+                if (other == null || other == container || !other.isActiveAndEnabled) continue;
+                Bounds inner = other.WorldBounds;
+                if (bounds.Contains(inner.center) && inner.size.sqrMagnitude < bounds.size.sqrMagnitude) return true;
+            }
+            return false;
         }
 
         private void Project(int index, Bounds bounds)
