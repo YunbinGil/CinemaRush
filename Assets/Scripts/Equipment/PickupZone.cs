@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using CinemaRush.Data;
 using CinemaRush.Interaction;
 using CinemaRush.Orders;
 using CinemaRush.Player;
@@ -10,6 +12,7 @@ namespace CinemaRush.Kitchen
     /// <summary>
     /// 픽업존 한 곳. 영수증(빌지)을 [C]로 트레이에 내려놓으면 그 주문이 할당되고, 영수증을 다시 주우면 풀린다.
     /// 음식은 [C]로 트레이에 올린다. 손님을 호출한 뒤에는 트레이에 있는 것을 움직일 수 없다.
+    /// 같은 주문의 영수증을 여러 곳에 놓으면 그 트레이들을 합쳐 한 주문으로 본다.
     /// </summary>
     public class PickupZone : MonoBehaviour, IPlacementSurface
     {
@@ -28,7 +31,7 @@ namespace CinemaRush.Kitchen
         public Transform CustomerPoint => customerPoint;
         public Order Order => bill != null ? bill.Order : null;
 
-        /// <summary>할당이나 트레이 내용이 바뀌었을 때.</summary>
+        /// <summary>이 주문의 트레이들 중 어느 것이든 할당이나 내용이 바뀌었을 때.</summary>
         public event Action Changed;
 
         // 프리팹은 씬 오브젝트를 담지 못하므로, 비어 있으면 씬에서 찾는다. 새 픽업존은 끌어다 놓기만 하면 된다.
@@ -41,13 +44,15 @@ namespace CinemaRush.Kitchen
         private void OnEnable()
         {
             tray.Changed += HandleTray;
-            orders.Changed += HandleTray;
+            orders.Changed += Sync;
+            orders.TraysChanged += NotifyChanged;
         }
 
         private void OnDisable()
         {
             tray.Changed -= HandleTray;
-            orders.Changed -= HandleTray;
+            orders.Changed -= Sync;
+            orders.TraysChanged -= NotifyChanged;
         }
 
         public void Receive(ItemInstance item)
@@ -63,32 +68,41 @@ namespace CinemaRush.Kitchen
         /// <summary>놓여 있는 빌지를 눌렀을 때 체크리스트를 열고 닫는다.</summary>
         public void ToggleBill() => billUI.Toggle(this);
 
+        /// <summary>이 주문에 할당한 모든 트레이의 품목별 수량 합.</summary>
+        public IReadOnlyDictionary<ItemData, int> OrderContents() => orders.ContentsOf(Order);
+
         /// <summary>손님이 트레이를 받아 간다. 빌지는 주문이 빠질 때 프린터가 먼저 치운다.</summary>
         public void HandOver() => tray.Clear();
 
         private void Attach(Receipt receipt)
         {
             bill = receipt;
+            // 자식이 되면 Tray.Changed를 거쳐 HandleTray가 알림까지 보낸다.
             receipt.transform.SetParent(tray.transform, true);
             receipt.transform.SetPositionAndRotation(billPoint.position, billPoint.rotation);
-            UpdateLock();
-            Changed?.Invoke();
         }
 
         private void HandleTray()
         {
+            Sync();
+            orders.NotifyTraysChanged();
+        }
+
+        private void NotifyChanged() => Changed?.Invoke();
+
+        private void Sync()
+        {
             // 영수증을 다시 주웠거나 치워졌으면 할당을 푼다.
             if (!ReferenceEquals(bill, null) && (bill == null || bill.transform.parent != tray.transform))
             {
-                orders.Unassign(this);
                 bill = null;
+                orders.Unassign(this);
             }
             UpdateLock();
-            Changed?.Invoke();
         }
 
         // 다음 날 주문이 지워지면 할당이 함께 사라지므로 잠금도 풀린다.
         private void UpdateLock() => tray.SetLocked(
-            bill != null && bill.Order.State == OrderState.Called && orders.ZoneOf(bill.Order) == this);
+            bill != null && bill.Order.State == OrderState.Called && orders.IsAssigned(bill.Order, this));
     }
 }

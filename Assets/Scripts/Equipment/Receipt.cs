@@ -21,6 +21,8 @@ namespace CinemaRush.Kitchen
 
         public Order Order { get; private set; }
         public Vector3 HandOffset => handOffset;
+        /// <summary>픽업존의 빌지로 놓여 있는지.</summary>
+        public bool IsAssigned => Zone() != null;
 
         public void Print(Order order)
         {

@@ -19,7 +19,7 @@ namespace CinemaRush.Orders
         [SerializeField] private ReputationManager reputation;
 
         private readonly List<Order> orders = new List<Order>();
-        private readonly Dictionary<Order, PickupZone> zones = new Dictionary<Order, PickupZone>();
+        private readonly Dictionary<Order, List<PickupZone>> zones = new Dictionary<Order, List<PickupZone>>();
         private int nextNumber = 1;
 
         /// <summary>번호 순서대로의 주문 목록.</summary>
@@ -37,6 +37,8 @@ namespace CinemaRush.Orders
         public event Action<Order> Called;
         /// <summary>주문의 픽업존 할당이 생기거나 풀렸을 때.</summary>
         public event Action AssignmentChanged;
+        /// <summary>어느 픽업존이든 트레이에 올린 것이 바뀌었을 때. 여러 트레이를 합쳐 보는 쪽이 듣는다.</summary>
+        public event Action TraysChanged;
         /// <summary>손님이 트레이를 받아 가 매출이 정해졌을 때.</summary>
         public event Action<Order, JudgeResult> OnOrderCompleted;
         /// <summary>인내심이 다해 손님이 떠났을 때.</summary>
@@ -95,11 +97,10 @@ namespace CinemaRush.Orders
             return true;
         }
 
-        /// <summary>접수했고 영수증이 아직 픽업존에 붙지 않은 주문인지.</summary>
-        public bool CanReprint(Order order) =>
-            order != null && order.State == OrderState.Accepted && !zones.ContainsKey(order);
+        /// <summary>접수했고 아직 호출하지 않은 주문인지.</summary>
+        public bool CanReprint(Order order) => order != null && order.State == OrderState.Accepted;
 
-        /// <summary>버렸거나 잃어버린 영수증을 다시 뽑는다.</summary>
+        /// <summary>영수증을 한 장 더 뽑는다. 버린 것을 대신하거나, 다른 픽업존에 올려 트레이를 늘릴 때 쓴다.</summary>
         public bool Reprint(Order order)
         {
             if (!CanReprint(order)) return false;
@@ -121,11 +122,15 @@ namespace CinemaRush.Orders
             return true;
         }
 
-        /// <summary>접수한 주문을 픽업존에 할당한다. 대기 중이거나 목록에 없는 주문이면 false.</summary>
+        /// <summary>
+        /// 접수한 주문에 픽업존을 하나 할당한다. 한 주문에 여러 곳을 붙일 수 있다.
+        /// 접수 상태가 아니거나(호출한 뒤 포함) 목록에 없는 주문이면 false.
+        /// </summary>
         public bool Assign(Order order, PickupZone zone)
         {
-            if (order == null || order.State == OrderState.Waiting || !orders.Contains(order)) return false;
-            zones[order] = zone;
+            if (order == null || order.State != OrderState.Accepted || !orders.Contains(order)) return false;
+            if (!zones.TryGetValue(order, out var assigned)) zones[order] = assigned = new List<PickupZone>();
+            if (!assigned.Contains(zone)) assigned.Add(zone);
             AssignmentChanged?.Invoke();
             return true;
         }
@@ -135,26 +140,49 @@ namespace CinemaRush.Orders
         {
             Order found = null;
             foreach (var pair in zones)
-                if (pair.Value == zone) found = pair.Key;
+                if (pair.Value.Contains(zone)) found = pair.Key;
             if (found == null) return;
-            zones.Remove(found);
+            var assigned = zones[found];
+            assigned.Remove(zone);
+            if (assigned.Count == 0) zones.Remove(found);
             AssignmentChanged?.Invoke();
         }
 
-        /// <summary>주문이 할당된 픽업존. 없으면 null.</summary>
-        public PickupZone ZoneOf(Order order) => zones.TryGetValue(order, out var zone) ? zone : null;
+        /// <summary>주문에 가장 먼저 할당한 픽업존. 손님은 여기로 온다. 없으면 null.</summary>
+        public PickupZone ZoneOf(Order order) => zones.TryGetValue(order, out var assigned) ? assigned[0] : null;
+
+        public bool IsAssigned(Order order, PickupZone zone) =>
+            zones.TryGetValue(order, out var assigned) && assigned.Contains(zone);
+
+        /// <summary>주문에 할당한 모든 트레이의 품목별 수량 합. 할당이 없으면 비어 있다.</summary>
+        public Dictionary<ItemData, int> ContentsOf(Order order)
+        {
+            var total = new Dictionary<ItemData, int>();
+            if (order == null || !zones.TryGetValue(order, out var assigned)) return total;
+            foreach (var zone in assigned)
+            foreach (var pair in zone.Tray.Contents)
+            {
+                total.TryGetValue(pair.Key, out int sum);
+                total[pair.Key] = sum + pair.Value;
+            }
+            return total;
+        }
+
+        public void NotifyTraysChanged() => TraysChanged?.Invoke();
 
         /// <summary>호출한 손님이 트레이를 받아 간다. 호출한 주문이 아니면 false.</summary>
         public bool Complete(Order order)
         {
             if (order == null || order.State != OrderState.Called || !orders.Contains(order)) return false;
-            var zone = ZoneOf(order);
-            var result = OrderJudge.Judge(order, zone != null ? zone.Tray.Contents : null);
+            // Remove가 목록에서 빼기 전에 받아 둔다.
+            zones.TryGetValue(order, out var assigned);
+            var result = OrderJudge.Judge(order, ContentsOf(order));
 
             Remove(order);
             economy.AddIncome(result.Revenue);
             reputation.Apply(result.Success ? balance.SuccessStars : balance.MissingStars);
-            if (zone != null) zone.HandOver();
+            if (assigned != null)
+                foreach (var zone in assigned) zone.HandOver();
             OnOrderCompleted?.Invoke(order, result);
             Changed?.Invoke();
             return true;
