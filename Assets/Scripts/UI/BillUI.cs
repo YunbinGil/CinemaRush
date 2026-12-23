@@ -12,7 +12,7 @@ namespace CinemaRush.UI
 {
     /// <summary>
     /// 빌지 확대 화면. 영수증을 들고 [V]를 누르면 주문 내역을, 픽업존에 놓인 영수증을 누르면
-    /// 트레이와 견준 체크리스트를 보여 준다. 다시 누르거나 [Q]를 누르거나 멀어지면 닫힌다.
+    /// 그 주문의 트레이 전부와 견준 체크리스트를 보여 준다. 다시 누르거나 [Q]를 누르면 닫힌다. 멀리 가도 열려 있다.
     /// </summary>
     public class BillUI : MonoBehaviour
     {
@@ -24,9 +24,6 @@ namespace CinemaRush.UI
         [SerializeField] private BillRow[] rows;
         [Tooltip("주문에 없는 물건")]
         [SerializeField] private TMP_Text extrasText;
-        [Tooltip("체크리스트를 연 채로 이보다 멀어지면 닫는다(m)")]
-        [SerializeField, Min(0.5f)] private float closeDistance = 3f;
-
         [Tooltip("빌지를 열면 닫는 키를 잠깐 알려 준다")]
         [SerializeField] private HintPopup closeHint;
 
@@ -54,13 +51,9 @@ namespace CinemaRush.UI
         private void Update()
         {
             if (!panel.activeSelf) return;
-            bool cancel = cancelAction.WasPressedThisFrame();
-            if (zone == null)
-            {
-                if (cancel) hands.EndInspect();
-            }
-            else if (cancel || (zone.transform.position - hands.transform.position).sqrMagnitude > closeDistance * closeDistance)
-                Close();
+            if (!cancelAction.WasPressedThisFrame()) return;
+            if (zone == null) hands.EndInspect();
+            else Close();
         }
 
         /// <summary>픽업존의 빌지 체크리스트를 열고, 이미 열려 있으면 닫는다.</summary>
@@ -72,7 +65,7 @@ namespace CinemaRush.UI
 
             zone = target;
             zone.Changed += Refresh;
-            Show(zone.Order, zone.Tray.Contents, false);
+            Show(zone.Order, zone.OrderContents(), false);
             if (closeHint != null) closeHint.Show("Q", "닫기");
         }
 
@@ -88,7 +81,7 @@ namespace CinemaRush.UI
         private void Refresh()
         {
             if (zone.Order != shown) Close();
-            else Show(shown, zone.Tray.Contents, true);
+            else Show(shown, zone.OrderContents(), true);
         }
 
         private void HandleInspect(bool inspecting)

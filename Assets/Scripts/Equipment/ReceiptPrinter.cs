@@ -72,17 +72,22 @@ namespace CinemaRush.Kitchen
             feeding = StartCoroutine(Feed(receipt));
         }
 
-        // 주문 하나에 영수증은 한 장이다. 남아 있는 것은 치우고 새로 뽑는다.
+        // 픽업존에 붙은 것은 트레이 표시이므로 두고, 붙지 않은 것만 치운 뒤 새로 뽑는다.
         private void Reprint(Order order)
         {
-            Discard(order);
+            foreach (var receipt in printed.FindAll(r => r != null && r.Order == order && !r.IsAssigned))
+                Discard(receipt);
             Print(order);
         }
 
         private void Discard(Order order)
         {
-            var receipt = printed.Find(r => r != null && r.Order == order);
-            if (receipt == null) return;
+            foreach (var receipt in printed.FindAll(r => r != null && r.Order == order))
+                Discard(receipt);
+        }
+
+        private void Discard(Receipt receipt)
+        {
             printed.Remove(receipt);
             if (receipt == atSlot)
             {
