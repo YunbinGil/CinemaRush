@@ -16,6 +16,7 @@ namespace CinemaRush.EditorTools
     public static class ItemIconBaker
     {
         private const string ItemFolder = "Assets/Data/Items";
+        private const string MenuFolder = "Assets/Data/Menus";
         private const string OutputFolder = "Assets/Imported/0Selected/UI/Inventory/Generated";
         private const int Size = 512;
         // 품목(ItemData)이 없는 그림. 파일만 굽고, 쓰는 쪽(PopperSettings 등)에서 직접 지정한다.
@@ -27,7 +28,7 @@ namespace CinemaRush.EditorTools
         {
             Directory.CreateDirectory(OutputFolder);
             int count = 0;
-            foreach (string guid in AssetDatabase.FindAssets("t:ItemData", new[] { ItemFolder }))
+            foreach (string guid in AssetDatabase.FindAssets("t:ItemData", new[] { ItemFolder, MenuFolder }))
             {
                 var item = AssetDatabase.LoadAssetAtPath<ItemData>(AssetDatabase.GUIDToAssetPath(guid));
                 if (item.Icon != null && !AssetDatabase.GetAssetPath(item.Icon).StartsWith(OutputFolder)) continue;
