@@ -1,0 +1,16 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fa457f46f92815e43b411f8ac85a58fe, type: 3}
+  m_Name: Tray_hotdog
+  m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Tutorial.TrayCondition
+  items:
+  - {fileID: 11400000, guid: 75b357d971c9ce34b83da1e833ead500, type: 2}

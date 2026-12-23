@@ -38,6 +38,27 @@ namespace CinemaRush.Interaction
         private bool hovered;
         private bool tutorial;
 
+        /// <summary>강조하는 부분의 월드 범위. 그릴 메시가 없으면 콜라이더, 그것도 없으면 위치를 쓴다.</summary>
+        public Bounds WorldBounds
+        {
+            get
+            {
+                if (!cached) CacheParts();
+                var bounds = new Bounds();
+                bool any = false;
+                for (int i = 0; i < parts.Count; i++)
+                {
+                    var renderer = parts[i].Renderer;
+                    if (renderer == null || !renderer.enabled || !renderer.gameObject.activeInHierarchy) continue;
+                    if (any) bounds.Encapsulate(renderer.bounds);
+                    else bounds = renderer.bounds;
+                    any = true;
+                }
+                if (any) return bounds;
+                return TryGetComponent(out Collider area) ? area.bounds : new Bounds(transform.position, Vector3.zero);
+            }
+        }
+
         /// <summary>설정이 비어 있을 때만 채운다.</summary>
         public void Configure(InteractionSettings fallback)
         {
@@ -62,6 +83,13 @@ namespace CinemaRush.Interaction
         public void ClearHover()
         {
             hovered = false;
+        }
+
+        /// <summary>튜토리얼 강조만 해제한다. 호버 중이면 흰색으로 돌아간다.</summary>
+        public void ClearTutorial()
+        {
+            tutorial = false;
+            if (hovered) Refresh();
         }
 
         /// <summary>호버와 튜토리얼 강조를 모두 해제한다.</summary>

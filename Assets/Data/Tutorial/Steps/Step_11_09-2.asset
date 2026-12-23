@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed32bf6e935764b4a9f551fd4d9cd143, type: 3}
+  m_Name: Step_11_09-2
+  m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Tutorial.TutorialStep
+  id: 09-2
+  instruction: "\uC2A4\uC704\uCE58\uB97C [\uC88C\uD074\uB9AD]\uD574 \uD31D\uCF58\uC744 \uD280\uAE30\uC138\uC694. (\uC870\uB9AC \uC2DC\uAC04 {0})"
+  values:
+  - kind: 4
+    source: {fileID: 11400000, guid: 893a3c9a8eb3833449d4b7cb022ca7dc, type: 2}
+  highlights:
+  - popper_switch
+  condition: {fileID: 11400000, guid: 0086e4db7e6316a45bd74dcf553c4411, type: 2}
+  createOrder: 0
+  lockPopperSwitch: 1

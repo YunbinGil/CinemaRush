@@ -14,6 +14,9 @@ namespace CinemaRush.Kitchen
         [Tooltip("상한 음식의 원래 색에 곱하는 색")]
         [SerializeField] private Color spoiledTint = new Color(0.45f, 0.55f, 0.35f, 1f);
 
+        /// <summary>true면 신선도가 줄지 않는다(튜토리얼).</summary>
+        public bool Frozen { get; set; }
+
         private void OnEnable()
         {
             if (gameManager != null) gameManager.OnStateChanged += HandleState;
@@ -27,6 +30,8 @@ namespace CinemaRush.Kitchen
 
         private void Update()
         {
+            if (Frozen) return;
+
             var foods = Perishable.All;
             for (int i = 0; i < foods.Count; i++) foods[i].Tick(Time.deltaTime, spoiledTint);
         }

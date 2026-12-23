@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using System.Text;
 using CinemaRush.Data;
@@ -27,14 +28,31 @@ namespace CinemaRush.UI
         [Tooltip("빌지를 열면 닫는 키를 잠깐 알려 준다")]
         [SerializeField] private HintPopup closeHint;
 
+        [Header("손님이 받아 갈 때")]
+        [Tooltip("빌지가 아래로 내려가 사라지는 시간(초)")]
+        [SerializeField, Min(0.05f)] private float slideSeconds = 0.45f;
+        [Tooltip("내려가는 거리(캔버스 단위). 화면 밖까지 나갈 만큼")]
+        [SerializeField, Min(0f)] private float slideDistance = 1200f;
+
         private readonly List<OrderChecklist.Row> checklist = new List<OrderChecklist.Row>();
         private readonly List<(ItemData item, int count)> extras = new List<(ItemData, int)>();
         private readonly List<bool> shownDone = new List<bool>();
         private InputAction cancelAction;
         private PickupZone zone;
         private Order shown;
+        private Vector2 home;
+        private Coroutine slide;
 
-        private void Awake() => cancelAction = inputActions.FindAction("Player/Cancel", true);
+        /// <summary>픽업존의 체크리스트를 보고 있는지.</summary>
+        public bool IsOpen => zone != null;
+
+        private void Awake()
+        {
+            cancelAction = inputActions.FindAction("Player/Cancel", true);
+            home = PanelRect.anchoredPosition;
+        }
+
+        private RectTransform PanelRect => (RectTransform)panel.transform;
 
         private void OnEnable()
         {
@@ -74,14 +92,46 @@ namespace CinemaRush.UI
             if (zone != null) zone.Changed -= Refresh;
             zone = null;
             shown = null;
+            if (slide != null) StopCoroutine(slide);
+            slide = null;
+            PanelRect.anchoredPosition = home;
             panel.SetActive(false);
             if (closeHint != null) closeHint.Hide();
         }
 
+        // 호출한 주문의 빌지는 손님이 받아 갈 때만 없어진다. 바로 끄지 않고 아래로 내려보낸다.
+        private void Dismiss()
+        {
+            if (zone != null) zone.Changed -= Refresh;
+            zone = null;
+            shown = null;
+            if (closeHint != null) closeHint.Hide();
+            if (slide == null && panel.activeSelf) slide = StartCoroutine(SlideOut());
+        }
+
+        private IEnumerator SlideOut()
+        {
+            for (float t = 0f; t < slideSeconds; t += Time.deltaTime)
+            {
+                float k = t / slideSeconds;
+                PanelRect.anchoredPosition = home + Vector2.down * (slideDistance * k * k);
+                yield return null;
+            }
+            slide = null;
+            Close();
+        }
+
+        private bool HandedOver => shown != null && shown.State == OrderState.Called;
+
         private void Refresh()
         {
-            if (zone.Order != shown) Close();
-            else Show(shown, zone.OrderContents(), true);
+            if (zone.Order != shown)
+            {
+                if (HandedOver) Dismiss();
+                else Close();
+            }
+            // 손님이 받아 가는 중에는 트레이 할당이 먼저 풀린다. 빈 내용으로 다시 그리지 않는다.
+            else if (!HandedOver || zone.OrderContents().Count > 0) Show(shown, zone.OrderContents(), true);
         }
 
         private void HandleInspect(bool inspecting)
@@ -95,7 +145,11 @@ namespace CinemaRush.UI
                 Show(receipt.Order, null, false);
                 if (closeHint != null) closeHint.Show("V", "닫기");
             }
-            else if (zone == null) Close();
+            else if (zone == null && slide == null)
+            {
+                if (HandedOver) Dismiss();
+                else Close();
+            }
         }
 
         private void Show(Order order, IReadOnlyDictionary<ItemData, int> tray, bool animate)

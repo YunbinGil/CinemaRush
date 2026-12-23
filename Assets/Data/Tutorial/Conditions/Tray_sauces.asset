@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fa457f46f92815e43b411f8ac85a58fe, type: 3}
+  m_Name: Tray_sauces
+  m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Tutorial.TrayCondition
+  items:
+  - {fileID: 11400000, guid: e613ed7c56358ba4fb8f0eaefad9a1ce, type: 2}
+  - {fileID: 11400000, guid: 135fa292e330c0743869c6827d2c7abe, type: 2}
+  - {fileID: 11400000, guid: d2b7683ac9c5a6c47af4294bcf9ef6ec, type: 2}

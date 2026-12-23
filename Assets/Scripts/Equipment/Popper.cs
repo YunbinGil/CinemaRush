@@ -69,6 +69,9 @@ namespace CinemaRush.Kitchen
 
         public PopperPhase Phase => phase;
 
+        /// <summary>켜져 있으면 조리가 끝나도 전원을 끌 수 없다(튜토리얼에서 첫 팝콘을 태울 때).</summary>
+        public bool SwitchLocked { get; set; }
+
         /// <summary>조리 중 솥이 흔들리는 중인지(흔들림이 잦아드는 동안 포함).</summary>
         public bool IsRocking => rockBlend > 0f;
 
@@ -292,6 +295,20 @@ namespace CinemaRush.Kitchen
             SetPhase(PopperPhase.Burnt);
             BeginSpawn(settings.BurntPieceCount, burnt: true);
             PopcornBurnt?.Invoke();
+        }
+
+        /// <summary>지정한 단계로 바로 만든다.</summary>
+        public void DebugSetPhase(PopperPhase next)
+        {
+            switch (next)
+            {
+                case PopperPhase.Loaded: ClearPieces(); SetPhase(PopperPhase.Loaded); break;
+                case PopperPhase.Cooking: DebugStartCooking(); break;
+                case PopperPhase.Ready: ClearPieces(); FinishCooking(); break;
+                case PopperPhase.Popped: DebugSpawnPopcorn(); break;
+                case PopperPhase.Burnt: DebugSpawnBurnt(); break;
+                default: DebugClean(); break;
+            }
         }
 
         /// <summary>팝콘을 모두 치우고 비운다(청소 시간 없이).</summary>
@@ -550,6 +567,7 @@ namespace CinemaRush.Kitchen
                     if (ready != null && !ready.TryUse()) return true;
                     return TryLoad(HeldFilledCup(player.Hands));
                 case PopperPartRole.Switch:
+                    if (key == InteractKey.Click && SwitchLocked && phase == PopperPhase.Ready) return true;
                     return key == InteractKey.Click && StartWork();
                 case PopperPartRole.Inside:
                     if (key == InteractKey.F) return TryScoop(ScoopableBucket(player.Hands));
@@ -568,7 +586,8 @@ namespace CinemaRush.Kitchen
         public string PartDescription(PopperPartRole role) => role switch
         {
             PopperPartRole.Pot => "옥수수 솥에 넣기",
-            PopperPartRole.Switch => phase == PopperPhase.Ready ? "Heat 전원 끄기" : "팝콘 튀기기",
+            PopperPartRole.Switch => phase != PopperPhase.Ready ? "팝콘 튀기기"
+                : SwitchLocked ? "지금은 주문 먼저!" : "Heat 전원 끄기",
             _ => ScoopableBucket(aimedHands) != null ? "누르고 있는 시간만큼 퍼담기"
                 : phase == PopperPhase.Burnt ? "내부 청소" : "팝콘 비우기(임시)",
         };

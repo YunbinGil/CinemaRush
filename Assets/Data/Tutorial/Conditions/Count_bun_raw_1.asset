@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5686629092323d40b1f9f0637fd8191, type: 3}
+  m_Name: Count_bun_raw_1
+  m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Tutorial.ItemCountCondition
+  item: {fileID: 11400000, guid: c0b3fb0579706ec4da109b1c0a5c443b, type: 2}
+  min: 1
+  max: -1
+  consumes:
+  - {fileID: 11400000, guid: 9cd6d49befbcc2e47bb0295b653b0316, type: 2}

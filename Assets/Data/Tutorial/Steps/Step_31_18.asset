@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed32bf6e935764b4a9f551fd4d9cd143, type: 3}
+  m_Name: Step_31_18
+  m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Tutorial.TutorialStep
+  id: 18
+  instruction: "\uD280\uAE40\uAE30\uB97C \uBC14\uB77C\uBCF4\uACE0 [F]\uB85C \uC18C\uC2DC\uC9C0\uB97C \uB123\uC73C\uC138\uC694. \uB123\uC73C\uBA74 \uBC14\uB85C \uD280\uACA8\uC838\uC694."
+  values: []
+  highlights:
+  - fryer
+  condition: {fileID: 11400000, guid: c90e4fadd1ef06049bbd60593b6be4e8, type: 2}
+  createOrder: 0
+  lockPopperSwitch: 0

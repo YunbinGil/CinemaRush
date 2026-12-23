@@ -59,7 +59,7 @@ namespace CinemaRush.Core
             if (!CanTransition(DayState.Open)) return;
             if (prepChecklist != null && !prepChecklist.CanOpen)
             {
-                Debug.Log("영업을 시작할 수 없습니다: 주문 모니터를 먼저 켜세요.", this);
+                Debug.Log("영업을 시작할 수 없습니다: 켜야 하는 머신이 꺼져 있습니다.", this);
                 return;
             }
             timeManager.ResetToOpen();

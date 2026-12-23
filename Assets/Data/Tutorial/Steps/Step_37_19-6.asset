@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed32bf6e935764b4a9f551fd4d9cd143, type: 3}
+  m_Name: Step_37_19-6
+  m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Tutorial.TutorialStep
+  id: 19-6
+  instruction: "\uD280\uAE40 \uBC14\uAD6C\uB2C8\uB97C [F]\uB85C \uAC74\uC9C0\uACE0 [E]\uB85C \uC18C\uC2DC\uC9C0\uB97C \uAEBC\uB0B4\uC138\uC694. \uB2E4 \uC775\uC740 \uB4A4 {0} \uC548\uC5D0 \uAC74\uC9C0\uC9C0 \uC54A\uC73C\uBA74 \uD0C0\uC694."
+  values:
+  - kind: 3
+    source: {fileID: 11400000, guid: f388f2132ab6b664d8f5ed0314e1d1bb, type: 2}
+  highlights:
+  - fryer
+  condition: {fileID: 11400000, guid: 85936ebe04d59a149b1cd825abd87687, type: 2}
+  createOrder: 0
+  lockPopperSwitch: 0

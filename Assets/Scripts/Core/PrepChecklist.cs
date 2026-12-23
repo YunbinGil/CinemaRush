@@ -10,12 +10,15 @@ namespace CinemaRush.Core
     public class PrepChecklist : MonoBehaviour
     {
         [SerializeField] private GameManager gameManager;
+        /// <summary>true면 필수 머신만이 아니라 모든 머신을 켜야 영업을 시작할 수 있다(튜토리얼).</summary>
+        public bool RequireAll { get; set; }
+
         public bool CanOpen
         {
             get
             {
                 foreach (var machine in MachineReadyState.Instances)
-                    if (machine.RequiredToOpen && !machine.IsPoweredOn) return false;
+                    if ((RequireAll || machine.RequiredToOpen) && !machine.IsPoweredOn) return false;
                 return true;
             }
         }

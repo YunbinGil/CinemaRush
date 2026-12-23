@@ -171,19 +171,27 @@ namespace CinemaRush.Player
             ItemInstance item = Inventory.MainSlot;
             if (item == null) return false;
 
-            GetPlacementPose(item, point, surfaceNormal, out Vector3 position, out Quaternion rotation, out _);
-            Inventory.TakeMain();
-
-            EndInspect();
-            Transform view = item.View.transform;
-            view.SetParent(null, true);
-            view.SetPositionAndRotation(position, rotation);
-            item.View.SetActive(true);
-            Notify(item, picked: false);
-            RefreshVisibility();
+            Place(item, point, surfaceNormal);
             // 트레이 위(또는 트레이에 올린 물건 위)에 놓으면 그 트레이가 받는다.
             if (surface != null) surface.GetComponentInParent<IPlacementSurface>()?.Receive(item);
             return true;
+        }
+
+        /// <summary>물건을 지정 위치에 놓는다. 손에 든 것이면 손에서 뺀다.</summary>
+        public void Place(ItemInstance item, Vector3 point) => Place(item, point, Vector3.up);
+
+        private void Place(ItemInstance item, Vector3 point, Vector3 surfaceNormal)
+        {
+            // 서브칸의 물건은 꺼져 있어 크기를 잴 수 없으므로 먼저 켠다.
+            item.View.SetActive(true);
+            GetPlacementPose(item, point, surfaceNormal, out Vector3 position, out Quaternion rotation, out _);
+            Remove(item.View);
+
+            Transform view = item.View.transform;
+            view.SetParent(null, true);
+            view.SetPositionAndRotation(position, rotation);
+            Notify(item, picked: false);
+            RefreshVisibility();
         }
 
         /// <summary>

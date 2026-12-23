@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5686629092323d40b1f9f0637fd8191, type: 3}
+  m_Name: Count_popcorn_1
+  m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Tutorial.ItemCountCondition
+  item: {fileID: 11400000, guid: c731b66498efe044eb6c0316a85b4820, type: 2}
+  min: 1
+  max: -1
+  consumes:
+  - {fileID: 11400000, guid: d05a0a4a1fc264549b2b2d3dd8fa6459, type: 2}

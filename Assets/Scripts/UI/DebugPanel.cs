@@ -2,6 +2,7 @@ using CinemaRush.Data;
 using CinemaRush.Kitchen;
 using CinemaRush.Orders;
 using CinemaRush.Player;
+using CinemaRush.Tutorial;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -54,6 +55,11 @@ namespace CinemaRush.UI
         [SerializeField] private OrderManager orderManager;
         [SerializeField] private Button addOrderButton;
 
+        [Header("튜토리얼")]
+        [SerializeField] private TutorialManager tutorial;
+        [SerializeField] private Button tutorialNextButton;
+        [SerializeField] private Button tutorialSkipButton;
+
         [Header("패널이 열린 동안 멈출 플레이어 조작")]
         [SerializeField] private PlayerController playerController;
         [SerializeField] private PlayerInteractor playerInteractor;
@@ -83,6 +89,8 @@ namespace CinemaRush.UI
             Bind(sodaOrderButton, () => orderManager.CreateDrink());
             Bind(sodaClearButton, () => SodaTower.SetPendingSodaOrders(0));
             Bind(addOrderButton, () => orderManager.Create());
+            Bind(tutorialNextButton, () => tutorial.CompleteAndAdvance());
+            Bind(tutorialSkipButton, () => tutorial.Skip());
             if (panel != null) panel.SetActive(false);
         }
 

@@ -469,6 +469,7 @@ GameObject:
   - component: {fileID: 3066021741875523472}
   - component: {fileID: 8861812691123779065}
   - component: {fileID: 2246379203815022689}
+  - component: {fileID: 252790359805708315}
   m_Layer: 0
   m_Name: Receipt
   m_TagString: Untagged
@@ -563,6 +564,19 @@ MonoBehaviour:
   heldPosition: {x: -0.04, y: 0.09, z: -0.06}
   heldEuler: {x: -72, y: 0, z: 0}
   handOffset: {x: 0.025, y: -0.04, z: 0.14}
+--- !u!114 &252790359805708315
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8405136439627636798}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 33004198706af614caa018e2580d616f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Tutorial.TutorialTarget
+  id: receipt
 --- !u!1 &8670016812079868464
 GameObject:
   m_ObjectHideFlags: 0

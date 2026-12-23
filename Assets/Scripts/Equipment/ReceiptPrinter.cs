@@ -72,6 +72,18 @@ namespace CinemaRush.Kitchen
             feeding = StartCoroutine(Feed(receipt));
         }
 
+        /// <summary>출력 중인 영수증을 기다리지 않고 다 뽑아 낸다(디버그용).</summary>
+        public void FinishPrinting()
+        {
+            if (feeding == null) return;
+            StopCoroutine(feeding);
+            feeding = null;
+            if (atSlot == null) return;
+            atSlot.transform.localScale = Vector3.one;
+            atSlot.transform.position = SlotRestPosition;
+            SetPickable(atSlot, true);
+        }
+
         // 픽업존에 붙은 것은 트레이 표시이므로 두고, 붙지 않은 것만 치운 뒤 새로 뽑는다.
         private void Reprint(Order order)
         {

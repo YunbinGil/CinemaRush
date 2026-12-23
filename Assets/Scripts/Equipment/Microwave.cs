@@ -39,6 +39,8 @@ namespace CinemaRush.Kitchen
         private bool shownEmpty;
 
         public bool IsDoorOpen => doorOpen;
+        /// <summary>원판에 음식이 있는지(신선도가 없는 재료 포함).</summary>
+        public bool HasFood => food != null;
         private bool Cooking => State == EquipState.Working;
 
         public override string StatusText => Cooking ? "데우는 중"
@@ -109,6 +111,18 @@ namespace CinemaRush.Kitchen
             doorOpen = false;
             Place(Instantiate(ingredient.Prefab).GetComponent<ItemPickup>());
             StartWork();
+        }
+
+        /// <summary>문을 닫은 채 재료만 넣어 둔다.</summary>
+        public void DebugLoad(ItemData ingredient)
+        {
+            if (!enabled || ingredient == null || ingredient.Prefab == null
+                || !ingredient.Prefab.TryGetComponent(out IMicrowavable _)) return;
+
+            DebugClear();
+            doorOpen = false;
+            Place(Instantiate(ingredient.Prefab).GetComponent<ItemPickup>());
+            RefreshDisplay();
         }
 
         /// <summary>조리 시간을 건너뛰고 완료 상태로 만든다.</summary>

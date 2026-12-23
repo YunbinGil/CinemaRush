@@ -17,6 +17,8 @@ namespace CinemaRush.Kitchen
         [Tooltip("놓인 채 뜯었을 때 포장 쓰레기를 옆에 떨어뜨리는 거리(m)")]
         [SerializeField, Min(0f)] private float wrapperOffset = 0.18f;
 
+        public ItemData Contents => contents;
+
         /// <summary>손의 메인에 든 이 물건을 뜯는다. 서브칸이 차 있으면 안내만 하고 키를 소비한다.</summary>
         public bool UnwrapInHands(PlayerHands hands)
         {
