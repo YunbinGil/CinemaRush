@@ -116,6 +116,17 @@ namespace CinemaRush.EditorTools
                 material.SetFloat("_Smoothness", 0f);
                 material.SetFloat("_SpecularHighlights", 0f);
                 material.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
+                // 알파가 1보다 작은 색은 비닐처럼 비쳐 보이게 그린다.
+                if (color.a < 1f)
+                {
+                    material.SetFloat("_Surface", 1f);
+                    material.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+                    material.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+                    material.SetFloat("_ZWrite", 0f);
+                    material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                    material.SetOverrideTag("RenderType", "Transparent");
+                    material.renderQueue = (int)RenderQueue.Transparent;
+                }
 
                 var go = new GameObject("IconPart");
                 SceneManager.MoveGameObjectToScene(go, scene);

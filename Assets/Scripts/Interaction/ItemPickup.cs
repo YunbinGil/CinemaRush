@@ -20,6 +20,9 @@ namespace CinemaRush.Interaction
         private Collider[] colliders;
         private ICombinable combinable;
         private bool combineReady;
+        private Packaged packaged;
+        private bool unwrapReady;          // [F] 뜯기와 [E] 줍기를 두 줄로 함께 안내한다
+        private string unwrapDescription;
         private IClickable clickable;
         private string clickDescription;
         private bool clickOrPick;          // 좌클릭과 [E]를 두 줄로 함께 안내한다
@@ -27,15 +30,17 @@ namespace CinemaRush.Interaction
         private string clickOrPickDescription;
 
         public ItemData Item => item;
-        public string KeyHint => combineReady ? "F" : clickOrPick ? "좌클릭\nE"
+        public string KeyHint => combineReady ? "F" : unwrapReady ? "F\nE" : clickOrPick ? "좌클릭\nE"
             : clickDescription != null ? "좌클릭" : "E";
         public string Description => combineReady ? combinable.CombineDescription
+            : unwrapReady ? unwrapDescription
             : clickOrPick ? clickOrPickDescription : clickDescription ?? (item != null ? $"{item.DisplayName} 줍기" : "줍기");
         public HighlightEffect Highlight => highlight != null ? highlight : (highlight = GetComponent<HighlightEffect>());
 
         private void Awake()
         {
             combinable = GetComponent<ICombinable>();
+            packaged = GetComponent<Packaged>();
             clickable = GetComponent<IClickable>();
             colliders = GetComponentsInChildren<Collider>(true);   // 나중에 켜지는 부품(뚜껑 등)도 포함
         }
@@ -46,6 +51,8 @@ namespace CinemaRush.Interaction
             bool locked = IsLocked;
             combineReady = !locked && combinable != null && combinable.CanCombine(hands);
             clickOrPick = !locked && clickDescription != null;
+            unwrapReady = !locked && packaged != null && item != null;
+            if (unwrapReady && unwrapDescription == null) unwrapDescription = $"봉지 뜯기\n{item.DisplayName} 줍기";
             // 호버 UI가 매 프레임 읽으므로 설명이 바뀔 때만 문자열을 만든다.
             if (clickOrPick && clickOrPickSource != clickDescription)
             {
@@ -67,6 +74,11 @@ namespace CinemaRush.Interaction
             if (key == InteractKey.F && combinable != null && combinable.CanCombine(player.Hands))
             {
                 combinable.Combine(player.Hands);
+                return true;
+            }
+            if (key == InteractKey.F && packaged != null)
+            {
+                packaged.UnwrapPlaced();
                 return true;
             }
             if (key != InteractKey.E) return false;

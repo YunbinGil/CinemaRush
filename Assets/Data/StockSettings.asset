@@ -46,3 +46,9 @@ MonoBehaviour:
   - item: {fileID: 11400000, guid: c8f987b14e5d51d4fb8f0d061f30132e, type: 2}
     purchaseUnit: 10
     initialStock: 30
+  - item: {fileID: 11400000, guid: b44e87c71d5a7d14785b5599f272dfe2, type: 2}
+    purchaseUnit: 10
+    initialStock: 10
+  - item: {fileID: 11400000, guid: 9cd6d49befbcc2e47bb0295b653b0316, type: 2}
+    purchaseUnit: 10
+    initialStock: 10

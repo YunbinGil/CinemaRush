@@ -221,6 +221,8 @@ namespace CinemaRush.Player
             Notify(item, picked: false);
 
             body.isKinematic = false;
+            // 얇은 바닥·판을 빠른 물건이 뚫고 지나가지 않게 한다. 이 방식은 트레이가 다시 kinematic 으로 바꿔도 동작한다.
+            body.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
             body.linearVelocity = blocked ? Vector3.zero : lookDirection * throwSpeed + Vector3.up * throwUpBoost;
             body.angularVelocity = UnityEngine.Random.onUnitSphere * discardSpin;
 
