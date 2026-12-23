@@ -36,7 +36,12 @@ namespace CinemaRush.Data
         [SerializeField, Min(1)] private int maxLines = 2;
 
         [Header("손님")]
-        [SerializeField, Min(1f)] private float patienceSeconds = 120f;
+        [Tooltip("손님이 기다리는 기본 시간(초)")]
+        [SerializeField, Min(1f)] private float patienceSeconds = 90f;
+        [Tooltip("주문 금액 1,000원마다 더 기다리는 시간(초)")]
+        [SerializeField, Min(0f)] private float patiencePerThousand = 3f;
+        [Tooltip("접수하기 전 주문의 인내심이 줄어드는 속도. 1이면 접수한 주문과 같다")]
+        [SerializeField, Range(0.05f, 1f)] private float unacceptedPatienceRate = 0.5f;
 
         [Header("평판")]
         [SerializeField, Range(0f, 5f)] private float startingStars = 3f;
@@ -52,7 +57,9 @@ namespace CinemaRush.Data
         public OrderCandidate[] Candidates => candidates;
         public int MinLines => minLines;
         public int MaxLines => Mathf.Max(minLines, maxLines);
-        public float PatienceSeconds => patienceSeconds;
+        /// <summary>주문 금액이 클수록 오래 기다린다.</summary>
+        public float PatienceFor(int price) => patienceSeconds + patiencePerThousand * price / 1000f;
+        public float UnacceptedPatienceRate => unacceptedPatienceRate;
         public float StartingStars => startingStars;
         public float SuccessStars => successStars;
         public float MissingStars => missingStars;

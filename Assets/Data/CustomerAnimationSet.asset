@@ -1,0 +1,739 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ce3459ea0a972b84b9b2a341ebd2743b, type: 3}
+  m_Name: CustomerAnimationSet
+  m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Data.CustomerAnimationSet
+  maleIdles:
+  - {fileID: -2576967968662016515, guid: 56fd86b76fc74d24d83522069f5deb9b, type: 3}
+  - {fileID: 3094330708855449807, guid: 9508ccae6dd32b54cb61bd81eda00380, type: 3}
+  femaleIdles:
+  - {fileID: 3094330708855449807, guid: 0f69fd4f4ad106447896fb775199ed37, type: 3}
+  - {fileID: 3094330708855449807, guid: 24b1b054ed689e44ba553f9841ebca06, type: 3}
+  maleWalk: {fileID: 3094330708855449807, guid: c133e3c197c12e04a9dd23bd0966910f, type: 3}
+  femaleWalk: {fileID: 3094330708855449807, guid: 2d87094962c8b48478651fa8fe1f7a5a, type: 3}
+  walkPlaybackSpeed: 1.1
+  fadeSeconds: 0.25
+  turnLeft: {fileID: -203655887218126122, guid: 5ed8140dda2d77e42b56dad5cd85829a, type: 3}
+  turnRight: {fileID: -203655887218126122, guid: a27a948a14f9ed34b9e371a921d088d6, type: 3}
+  turnDegreesPerSecond: 110
+  stepTurnAbove: 30
+  fidgets:
+  - name: SitGround
+    weight: 1
+    clips:
+      intro: {fileID: 3094330708855449807, guid: 93f637b1ace6efd409cf0546eb8cde85, type: 3}
+      main: {fileID: 3094330708855449807, guid: 99b0420829b9c8e4fa745e88563277ef, type: 3}
+      outro: {fileID: 3094330708855449807, guid: b64140b43e4559b4194b522596f62db1, type: 3}
+    femaleClips:
+      intro: {fileID: 3094330708855449807, guid: 08493bfd1ddf5be4f975c2a2e1b30577, type: 3}
+      main: {fileID: 3094330708855449807, guid: 52eabfd54f41ef445a73ce7efd27f5d0, type: 3}
+      outro: {fileID: 3094330708855449807, guid: ddcb43c92760f8a4fbe8e0f1f2b4c68e, type: 3}
+    holdSeconds: {x: 5, y: 10}
+    maxSeconds: 0
+    needsSpace: 1
+    prop: {fileID: 0}
+    propHand: 18
+    propPosition: {x: 0, y: 0, z: 0}
+    propEuler: {x: 0, y: 0, z: 0}
+    propScale: 1
+  - name: Phone call
+    weight: 1
+    clips:
+      intro: {fileID: 0}
+      main: {fileID: -203655887218126122, guid: 0fe23882558f04b4cb719100826a1849, type: 3}
+      outro: {fileID: 0}
+    femaleClips:
+      intro: {fileID: 0}
+      main: {fileID: 0}
+      outro: {fileID: 0}
+    holdSeconds: {x: 5, y: 10}
+    maxSeconds: 0
+    needsSpace: 0
+    prop: {fileID: 1999265337772658, guid: af03d8bc6b1d25d458ae0d392a328385, type: 3}
+    propHand: 18
+    propPosition: {x: 0.08010103, y: 0.032857925, z: 0.0113669075}
+    propEuler: {x: 359.36752, y: 71.793434, z: 336.01163}
+    propScale: 0.75
+  - name: Tablet
+    weight: 1
+    clips:
+      intro: {fileID: 0}
+      main: {fileID: -203655887218126122, guid: b3e68bdb39627d04da0aa122785c7a6d, type: 3}
+      outro: {fileID: 0}
+    femaleClips:
+      intro: {fileID: 0}
+      main: {fileID: 0}
+      outro: {fileID: 0}
+    holdSeconds: {x: 5, y: 10}
+    maxSeconds: 0
+    needsSpace: 0
+    prop: {fileID: 1917817250867836, guid: 118fd396b4bbb22429303318117e042f, type: 3}
+    propHand: 17
+    propPosition: {x: -0.20529339, y: -0.22490734, z: 0.072497316}
+    propEuler: {x: 12.886689, y: 304.37, z: 265.11127}
+    propScale: 0.33077922
+  - name: Plank
+    weight: 1
+    clips:
+      intro: {fileID: -203655887218126122, guid: 7eccc711633668542a67cd4df5ab1a2b, type: 3}
+      main: {fileID: -203655887218126122, guid: 0e9bd123feef4ec4c8dcdfb8761cea70, type: 3}
+      outro: {fileID: -203655887218126122, guid: 9bb6205d779e7ae4baa51f5baeed89cd, type: 3}
+    femaleClips:
+      intro: {fileID: 0}
+      main: {fileID: 0}
+      outro: {fileID: 0}
+    holdSeconds: {x: 3, y: 6}
+    maxSeconds: 0
+    needsSpace: 1
+    prop: {fileID: 0}
+    propHand: 18
+    propPosition: {x: 0, y: 0, z: 0}
+    propEuler: {x: 0, y: 0, z: 0}
+    propScale: 1
+  - name: Hip hop
+    weight: 1
+    clips:
+      intro: {fileID: 0}
+      main: {fileID: -203655887218126122, guid: 853e04dc7af9f05499c1ddbbeb59ebd3, type: 3}
+      outro: {fileID: 0}
+    femaleClips:
+      intro: {fileID: 0}
+      main: {fileID: 0}
+      outro: {fileID: 0}
+    holdSeconds: {x: 4, y: 7}
+    maxSeconds: 0
+    needsSpace: 1
+    prop: {fileID: 0}
+    propHand: 18
+    propPosition: {x: 0, y: 0, z: 0}
+    propEuler: {x: 0, y: 0, z: 0}
+    propScale: 1
+  - name: Breakdance
+    weight: 1
+    clips:
+      intro: {fileID: -203655887218126122, guid: 7e087188f80e9ba4db490fda26d98dba, type: 3}
+      main: {fileID: -203655887218126122, guid: def3ebb5f2ece3640a0cc82c81f39173, type: 3}
+      outro: {fileID: 0}
+    femaleClips:
+      intro: {fileID: 0}
+      main: {fileID: 0}
+      outro: {fileID: 0}
+    holdSeconds: {x: 0, y: 0}
+    maxSeconds: 0
+    needsSpace: 1
+    prop: {fileID: 0}
+    propHand: 18
+    propPosition: {x: 0, y: 0, z: 0}
+    propEuler: {x: 0, y: 0, z: 0}
+    propScale: 1
+  - name: Dance pose
+    weight: 1
+    clips:
+      intro: {fileID: 0}
+      main: {fileID: -203655887218126122, guid: 9e0424bd92dfd7f4c8129aec912387d5, type: 3}
+      outro: {fileID: 0}
+    femaleClips:
+      intro: {fileID: 0}
+      main: {fileID: 0}
+      outro: {fileID: 0}
+    holdSeconds: {x: 2, y: 4}
+    maxSeconds: 0
+    needsSpace: 0
+    prop: {fileID: 0}
+    propHand: 18
+    propPosition: {x: 0, y: 0, z: 0}
+    propEuler: {x: 0, y: 0, z: 0}
+    propScale: 1
+  - name: Spin In Place
+    weight: 1
+    clips:
+      intro: {fileID: 0}
+      main: {fileID: -203655887218126122, guid: 26d9c745747a6b748a9b0a56124e8e03, type: 3}
+      outro: {fileID: 0}
+    femaleClips:
+      intro: {fileID: 0}
+      main: {fileID: 0}
+      outro: {fileID: 0}
+    holdSeconds: {x: 0, y: 0}
+    maxSeconds: 0
+    needsSpace: 0
+    prop: {fileID: 0}
+    propHand: 18
+    propPosition: {x: 0, y: 0, z: 0}
+    propEuler: {x: 0, y: 0, z: 0}
+    propScale: 1
+  - name: Hands Forward Gesture
+    weight: 1
+    clips:
+      intro: {fileID: 0}
+      main: {fileID: -203655887218126122, guid: c98d9895a8e8fde4b819d94e838c3bc4, type: 3}
+      outro: {fileID: 0}
+    femaleClips:
+      intro: {fileID: 0}
+      main: {fileID: 0}
+      outro: {fileID: 0}
+    holdSeconds: {x: 0, y: 0}
+    maxSeconds: 0
+    needsSpace: 0
+    prop: {fileID: 0}
+    propHand: 18
+    propPosition: {x: 0, y: 0, z: 0}
+    propEuler: {x: 0, y: 0, z: 0}
+    propScale: 1
+  - name: Look Away Gesture
+    weight: 1
+    clips:
+      intro: {fileID: 0}
+      main: {fileID: -203655887218126122, guid: c97321f6f61e0cf438cfef9abe49ff2d, type: 3}
+      outro: {fileID: 0}
+    femaleClips:
+      intro: {fileID: 0}
+      main: {fileID: 0}
+      outro: {fileID: 0}
+    holdSeconds: {x: 0, y: 0}
+    maxSeconds: 0
+    needsSpace: 0
+    prop: {fileID: 0}
+    propHand: 18
+    propPosition: {x: 0, y: 0, z: 0}
+    propEuler: {x: 0, y: 0, z: 0}
+    propScale: 1
+  - name: Head Gesture
+    weight: 1
+    clips:
+      intro: {fileID: 0}
+      main: {fileID: -203655887218126122, guid: 4d2f9edb7a17f144cb55b2a9c78c7c55, type: 3}
+      outro: {fileID: 0}
+    femaleClips:
+      intro: {fileID: 0}
+      main: {fileID: 0}
+      outro: {fileID: 0}
+    holdSeconds: {x: 0, y: 0}
+    maxSeconds: 0
+    needsSpace: 0
+    prop: {fileID: 0}
+    propHand: 18
+    propPosition: {x: 0, y: 0, z: 0}
+    propEuler: {x: 0, y: 0, z: 0}
+    propScale: 1
+  - name: Yawn
+    weight: 1
+    clips:
+      intro: {fileID: 0}
+      main: {fileID: -203655887218126122, guid: 7310f9ee47c9a0f4886d26de02e2879f, type: 3}
+      outro: {fileID: 0}
+    femaleClips:
+      intro: {fileID: 0}
+      main: {fileID: 0}
+      outro: {fileID: 0}
+    holdSeconds: {x: 0, y: 0}
+    maxSeconds: 5
+    needsSpace: 0
+    prop: {fileID: 0}
+    propHand: 18
+    propPosition: {x: 0, y: 0, z: 0}
+    propEuler: {x: 0, y: 0, z: 0}
+    propScale: 1
+  - name: Neck Stretching
+    weight: 1
+    clips:
+      intro: {fileID: 0}
+      main: {fileID: -203655887218126122, guid: 62dc1dda95c5fa84f90524707f8bccd2, type: 3}
+      outro: {fileID: 0}
+    femaleClips:
+      intro: {fileID: 0}
+      main: {fileID: 0}
+      outro: {fileID: 0}
+    holdSeconds: {x: 0, y: 0}
+    maxSeconds: 0
+    needsSpace: 0
+    prop: {fileID: 0}
+    propHand: 18
+    propPosition: {x: 0, y: 0, z: 0}
+    propEuler: {x: 0, y: 0, z: 0}
+    propScale: 1
+  - name: Arm Stretching
+    weight: 1
+    clips:
+      intro: {fileID: 0}
+      main: {fileID: -203655887218126122, guid: 19b98e79387c02b468de84156385cba8, type: 3}
+      outro: {fileID: 0}
+    femaleClips:
+      intro: {fileID: 0}
+      main: {fileID: 0}
+      outro: {fileID: 0}
+    holdSeconds: {x: 0, y: 0}
+    maxSeconds: 5
+    needsSpace: 0
+    prop: {fileID: 0}
+    propHand: 18
+    propPosition: {x: 0, y: 0, z: 0}
+    propEuler: {x: 0, y: 0, z: 0}
+    propScale: 1
+  impatient:
+  - name: Jump01
+    weight: 1
+    clips:
+      intro: {fileID: 0}
+      main: {fileID: 8973767263969007744, guid: 2035f8d45874b4e47a2c15ea2fa026fb, type: 3}
+      outro: {fileID: 0}
+    femaleClips:
+      intro: {fileID: 0}
+      main: {fileID: 3094330708855449807, guid: d0d93c131bda12e4bb9798ea4aefb6cb, type: 3}
+      outro: {fileID: 0}
+    holdSeconds: {x: 0, y: 0}
+    maxSeconds: 0
+    needsSpace: 0
+    prop: {fileID: 0}
+    propHand: 18
+    propPosition: {x: 0, y: 0, z: 0}
+    propEuler: {x: 0, y: 0, z: 0}
+    propScale: 1
+  - name: HeadShake01
+    weight: 1
+    clips:
+      intro: {fileID: 0}
+      main: {fileID: 3094330708855449807, guid: a4aa72ceb1bc95946860f680bb0b1a99, type: 3}
+      outro: {fileID: 0}
+    femaleClips:
+      intro: {fileID: 0}
+      main: {fileID: 3094330708855449807, guid: e54bfab6f34c0ba43852ed1c63ff0df7, type: 3}
+      outro: {fileID: 0}
+    holdSeconds: {x: 0, y: 0}
+    maxSeconds: 0
+    needsSpace: 0
+    prop: {fileID: 0}
+    propHand: 18
+    propPosition: {x: 0, y: 0, z: 0}
+    propEuler: {x: 0, y: 0, z: 0}
+    propScale: 1
+  - name: Question01
+    weight: 1
+    clips:
+      intro: {fileID: 0}
+      main: {fileID: 3094330708855449807, guid: f22f96823aeb8f54681ad8172d7d983a, type: 3}
+      outro: {fileID: 0}
+    femaleClips:
+      intro: {fileID: 0}
+      main: {fileID: 3094330708855449807, guid: 0c62f0b2cdbfb5a4089801461ac1f215, type: 3}
+      outro: {fileID: 0}
+    holdSeconds: {x: 0, y: 0}
+    maxSeconds: 0
+    needsSpace: 0
+    prop: {fileID: 0}
+    propHand: 18
+    propPosition: {x: 0, y: 0, z: 0}
+    propEuler: {x: 0, y: 0, z: 0}
+    propScale: 1
+  - name: Question02
+    weight: 1
+    clips:
+      intro: {fileID: 0}
+      main: {fileID: 3094330708855449807, guid: 114738cc106889348abc7f661cb471b8, type: 3}
+      outro: {fileID: 0}
+    femaleClips:
+      intro: {fileID: 0}
+      main: {fileID: 3094330708855449807, guid: 497270425607e8a48a27f032a3c7ff32, type: 3}
+      outro: {fileID: 0}
+    holdSeconds: {x: 0, y: 0}
+    maxSeconds: 0
+    needsSpace: 0
+    prop: {fileID: 0}
+    propHand: 18
+    propPosition: {x: 0, y: 0, z: 0}
+    propEuler: {x: 0, y: 0, z: 0}
+    propScale: 1
+  - name: Dismissing Gesture
+    weight: 1
+    clips:
+      intro: {fileID: 0}
+      main: {fileID: -203655887218126122, guid: 7aacffdf48a6dff45baafa05059aa709, type: 3}
+      outro: {fileID: 0}
+    femaleClips:
+      intro: {fileID: 0}
+      main: {fileID: 0}
+      outro: {fileID: 0}
+    holdSeconds: {x: 0, y: 0}
+    maxSeconds: 0
+    needsSpace: 0
+    prop: {fileID: 0}
+    propHand: 18
+    propPosition: {x: 0, y: 0, z: 0}
+    propEuler: {x: 0, y: 0, z: 0}
+    propScale: 1
+  - name: Pain Gesture
+    weight: 1
+    clips:
+      intro: {fileID: 0}
+      main: {fileID: -203655887218126122, guid: 818ecf1d15d320249997757f166212e9, type: 3}
+      outro: {fileID: 0}
+    femaleClips:
+      intro: {fileID: 0}
+      main: {fileID: 0}
+      outro: {fileID: 0}
+    holdSeconds: {x: 0, y: 0}
+    maxSeconds: 0
+    needsSpace: 0
+    prop: {fileID: 0}
+    propHand: 18
+    propPosition: {x: 0, y: 0, z: 0}
+    propEuler: {x: 0, y: 0, z: 0}
+    propScale: 1
+  - name: Arm Gesture
+    weight: 1
+    clips:
+      intro: {fileID: 0}
+      main: {fileID: -203655887218126122, guid: 933b06b0ae3717249bc30c4d6cb31ffc, type: 3}
+      outro: {fileID: 0}
+    femaleClips:
+      intro: {fileID: 0}
+      main: {fileID: 0}
+      outro: {fileID: 0}
+    holdSeconds: {x: 0, y: 0}
+    maxSeconds: 0
+    needsSpace: 0
+    prop: {fileID: 0}
+    propHand: 18
+    propPosition: {x: 0, y: 0, z: 0}
+    propEuler: {x: 0, y: 0, z: 0}
+    propScale: 1
+  - name: Shake Gesture
+    weight: 1
+    clips:
+      intro: {fileID: 0}
+      main: {fileID: -203655887218126122, guid: fbba1cbfe4899994f9bc6b0830739daf, type: 3}
+      outro: {fileID: 0}
+    femaleClips:
+      intro: {fileID: 0}
+      main: {fileID: 0}
+      outro: {fileID: 0}
+    holdSeconds: {x: 0, y: 0}
+    maxSeconds: 0
+    needsSpace: 0
+    prop: {fileID: 0}
+    propHand: 18
+    propPosition: {x: 0, y: 0, z: 0}
+    propEuler: {x: 0, y: 0, z: 0}
+    propScale: 1
+  - name: Rejected
+    weight: 1
+    clips:
+      intro: {fileID: 0}
+      main: {fileID: -203655887218126122, guid: 616afab73107fa247ac24b57bcaf96a6, type: 3}
+      outro: {fileID: 0}
+    femaleClips:
+      intro: {fileID: 0}
+      main: {fileID: 0}
+      outro: {fileID: 0}
+    holdSeconds: {x: 0, y: 0}
+    maxSeconds: 4
+    needsSpace: 0
+    prop: {fileID: 0}
+    propHand: 18
+    propPosition: {x: 0, y: 0, z: 0}
+    propEuler: {x: 0, y: 0, z: 0}
+    propScale: 1
+  - name: Shaking It Off
+    weight: 1
+    clips:
+      intro: {fileID: 0}
+      main: {fileID: -203655887218126122, guid: 3a0d5f1489487824ba7572cf5708025c, type: 3}
+      outro: {fileID: 0}
+    femaleClips:
+      intro: {fileID: 0}
+      main: {fileID: 0}
+      outro: {fileID: 0}
+    holdSeconds: {x: 0, y: 0}
+    maxSeconds: 4
+    needsSpace: 0
+    prop: {fileID: 0}
+    propHand: 18
+    propPosition: {x: 0, y: 0, z: 0}
+    propEuler: {x: 0, y: 0, z: 0}
+    propScale: 1
+  - name: Angry
+    weight: 1
+    clips:
+      intro: {fileID: 0}
+      main: {fileID: -203655887218126122, guid: a8bb8ab3fbc313e49b77419d4c076045, type: 3}
+      outro: {fileID: 0}
+    femaleClips:
+      intro: {fileID: 0}
+      main: {fileID: 0}
+      outro: {fileID: 0}
+    holdSeconds: {x: 0, y: 0}
+    maxSeconds: 4
+    needsSpace: 0
+    prop: {fileID: 0}
+    propHand: 18
+    propPosition: {x: 0, y: 0, z: 0}
+    propEuler: {x: 0, y: 0, z: 0}
+    propScale: 1
+  - name: Looking
+    weight: 1
+    clips:
+      intro: {fileID: 0}
+      main: {fileID: -203655887218126122, guid: 3acdf7de5a40e5244b7d7c27cc0c2d3e, type: 3}
+      outro: {fileID: 0}
+    femaleClips:
+      intro: {fileID: 0}
+      main: {fileID: 0}
+      outro: {fileID: 0}
+    holdSeconds: {x: 0, y: 0}
+    maxSeconds: 4
+    needsSpace: 0
+    prop: {fileID: 0}
+    propHand: 18
+    propPosition: {x: 0, y: 0, z: 0}
+    propEuler: {x: 0, y: 0, z: 0}
+    propScale: 1
+  called:
+  - name: Roll01
+    weight: 1
+    clips:
+      intro: {fileID: 0}
+      main: {fileID: 3094330708855449807, guid: f58871d9345644f46901b59542797f2e, type: 3}
+      outro: {fileID: 0}
+    femaleClips:
+      intro: {fileID: 0}
+      main: {fileID: 3094330708855449807, guid: 18ac3839faabb84479975bd5dc0f8d94, type: 3}
+      outro: {fileID: 0}
+    holdSeconds: {x: 0, y: 0}
+    maxSeconds: 2
+    needsSpace: 0
+    prop: {fileID: 0}
+    propHand: 18
+    propPosition: {x: 0, y: 0, z: 0}
+    propEuler: {x: 0, y: 0, z: 0}
+    propScale: 1
+  - name: RunSlide01
+    weight: 1
+    clips:
+      intro: {fileID: 0}
+      main: {fileID: 3094330708855449807, guid: 01d30898b308d5042b6bc1dbdf358254, type: 3}
+      outro: {fileID: 0}
+    femaleClips:
+      intro: {fileID: 0}
+      main: {fileID: 3094330708855449807, guid: 5438ef8a824550747a1413b00942b43c, type: 3}
+      outro: {fileID: 0}
+    holdSeconds: {x: 0, y: 0}
+    maxSeconds: 2
+    needsSpace: 0
+    prop: {fileID: 0}
+    propHand: 18
+    propPosition: {x: 0, y: 0, z: 0}
+    propEuler: {x: 0, y: 0, z: 0}
+    propScale: 1
+  - name: HandWave01
+    weight: 1
+    clips:
+      intro: {fileID: 0}
+      main: {fileID: 3094330708855449807, guid: 2ca145d436cfd7647afdc69628ba7962, type: 3}
+      outro: {fileID: 0}
+    femaleClips:
+      intro: {fileID: 0}
+      main: {fileID: 3094330708855449807, guid: ea6116e8da8db6548a3494ce58f6c4a3, type: 3}
+      outro: {fileID: 0}
+    holdSeconds: {x: 0, y: 0}
+    maxSeconds: 2
+    needsSpace: 0
+    prop: {fileID: 0}
+    propHand: 18
+    propPosition: {x: 0, y: 0, z: 0}
+    propEuler: {x: 0, y: 0, z: 0}
+    propScale: 1
+  - name: HandWave02
+    weight: 1
+    clips:
+      intro: {fileID: 0}
+      main: {fileID: 3094330708855449807, guid: 4e96c7df0f905f046a8cfe9d7a6a4093, type: 3}
+      outro: {fileID: 0}
+    femaleClips:
+      intro: {fileID: 0}
+      main: {fileID: 3094330708855449807, guid: 1b9bde77606351b4492c21098afc05e0, type: 3}
+      outro: {fileID: 0}
+    holdSeconds: {x: 0, y: 0}
+    maxSeconds: 2
+    needsSpace: 0
+    prop: {fileID: 0}
+    propHand: 18
+    propPosition: {x: 0, y: 0, z: 0}
+    propEuler: {x: 0, y: 0, z: 0}
+    propScale: 1
+  - name: Cheer01
+    weight: 1
+    clips:
+      intro: {fileID: 0}
+      main: {fileID: 3094330708855449807, guid: 3896161f581ae2142b00aace91cc37ed, type: 3}
+      outro: {fileID: 0}
+    femaleClips:
+      intro: {fileID: 0}
+      main: {fileID: 3094330708855449807, guid: 9a413baa832b7df449f1509cb4d02ea0, type: 3}
+      outro: {fileID: 0}
+    holdSeconds: {x: 0, y: 0}
+    maxSeconds: 2
+    needsSpace: 0
+    prop: {fileID: 0}
+    propHand: 18
+    propPosition: {x: 0, y: 0, z: 0}
+    propEuler: {x: 0, y: 0, z: 0}
+    propScale: 1
+  - name: Cheer02
+    weight: 1
+    clips:
+      intro: {fileID: 0}
+      main: {fileID: 3094330708855449807, guid: feb6672689596ad4aa6979829abc6679, type: 3}
+      outro: {fileID: 0}
+    femaleClips:
+      intro: {fileID: 0}
+      main: {fileID: 3094330708855449807, guid: 4c981c780e9b0c24dac86126c3539b93, type: 3}
+      outro: {fileID: 0}
+    holdSeconds: {x: 0, y: 0}
+    maxSeconds: 2
+    needsSpace: 0
+    prop: {fileID: 0}
+    propHand: 18
+    propPosition: {x: 0, y: 0, z: 0}
+    propEuler: {x: 0, y: 0, z: 0}
+    propScale: 1
+  - name: Strong Gesture
+    weight: 1
+    clips:
+      intro: {fileID: 0}
+      main: {fileID: -203655887218126122, guid: 32d12bab4f6a47d4a8a34214080c2f16, type: 3}
+      outro: {fileID: 0}
+    femaleClips:
+      intro: {fileID: 0}
+      main: {fileID: 0}
+      outro: {fileID: 0}
+    holdSeconds: {x: 0, y: 0}
+    maxSeconds: 2
+    needsSpace: 0
+    prop: {fileID: 0}
+    propHand: 18
+    propPosition: {x: 0, y: 0, z: 0}
+    propEuler: {x: 0, y: 0, z: 0}
+    propScale: 1
+  - name: Hand Raising
+    weight: 1
+    clips:
+      intro: {fileID: 0}
+      main: {fileID: -203655887218126122, guid: e341f6100b022d941a3a2fcb4b35b233, type: 3}
+      outro: {fileID: 0}
+    femaleClips:
+      intro: {fileID: 0}
+      main: {fileID: 0}
+      outro: {fileID: 0}
+    holdSeconds: {x: 0, y: 0}
+    maxSeconds: 2
+    needsSpace: 0
+    prop: {fileID: 0}
+    propHand: 18
+    propPosition: {x: 0, y: 0, z: 0}
+    propEuler: {x: 0, y: 0, z: 0}
+    propScale: 1
+  - name: Fist Pump
+    weight: 1
+    clips:
+      intro: {fileID: 0}
+      main: {fileID: -203655887218126122, guid: 0746a78fc6b2cd641a7763b249395da6, type: 3}
+      outro: {fileID: 0}
+    femaleClips:
+      intro: {fileID: 0}
+      main: {fileID: 0}
+      outro: {fileID: 0}
+    holdSeconds: {x: 0, y: 0}
+    maxSeconds: 2
+    needsSpace: 0
+    prop: {fileID: 0}
+    propHand: 18
+    propPosition: {x: 0, y: 0, z: 0}
+    propEuler: {x: 0, y: 0, z: 0}
+    propScale: 1
+  thanks:
+  - name: Quick Formal Bow
+    weight: 1
+    clips:
+      intro: {fileID: 0}
+      main: {fileID: -203655887218126122, guid: 89efc5941b132d34391f170dc6688c9f, type: 3}
+      outro: {fileID: 0}
+    femaleClips:
+      intro: {fileID: 0}
+      main: {fileID: 0}
+      outro: {fileID: 0}
+    holdSeconds: {x: 0, y: 0}
+    maxSeconds: 0
+    needsSpace: 0
+    prop: {fileID: 0}
+    propHand: 18
+    propPosition: {x: 0, y: 0, z: 0}
+    propEuler: {x: 0, y: 0, z: 0}
+    propScale: 1
+  angry:
+  - name: HeadShake02
+    weight: 1
+    clips:
+      intro: {fileID: 0}
+      main: {fileID: 3094330708855449807, guid: ddbde77d15ccd5d42864ee5474f49d51, type: 3}
+      outro: {fileID: 0}
+    femaleClips:
+      intro: {fileID: 0}
+      main: {fileID: 3094330708855449807, guid: 29f2cacf29814944dab7d2fe765538b9, type: 3}
+      outro: {fileID: 0}
+    holdSeconds: {x: 0, y: 0}
+    maxSeconds: 3
+    needsSpace: 0
+    prop: {fileID: 0}
+    propHand: 18
+    propPosition: {x: 0, y: 0, z: 0}
+    propEuler: {x: 0, y: 0, z: 0}
+    propScale: 1
+  - name: Angry01
+    weight: 1
+    clips:
+      intro: {fileID: 0}
+      main: {fileID: 3094330708855449807, guid: 752e273b7999f7e4eaa4390978480df9, type: 3}
+      outro: {fileID: 0}
+    femaleClips:
+      intro: {fileID: 0}
+      main: {fileID: 3094330708855449807, guid: abb4fa69f941f9a4487a3a2f8d3ff75d, type: 3}
+      outro: {fileID: 0}
+    holdSeconds: {x: 0, y: 0}
+    maxSeconds: 3
+    needsSpace: 0
+    prop: {fileID: 0}
+    propHand: 18
+    propPosition: {x: 0, y: 0, z: 0}
+    propEuler: {x: 0, y: 0, z: 0}
+    propScale: 1
+  - name: Angry02
+    weight: 1
+    clips:
+      intro: {fileID: 0}
+      main: {fileID: 3094330708855449807, guid: ffc8dd687a3364d4c900549526afc6da, type: 3}
+      outro: {fileID: 0}
+    femaleClips:
+      intro: {fileID: 0}
+      main: {fileID: 3094330708855449807, guid: 9f46661454a24124bbdfeb785fa0d361, type: 3}
+      outro: {fileID: 0}
+    holdSeconds: {x: 0, y: 0}
+    maxSeconds: 3
+    needsSpace: 0
+    prop: {fileID: 0}
+    propHand: 18
+    propPosition: {x: 0, y: 0, z: 0}
+    propEuler: {x: 0, y: 0, z: 0}
+    propScale: 1
+  fidgetInterval: {x: 3, y: 12}
+  impatientInterval: {x: 1, y: 4}
+  impatientBelow: 0.4
+  spaceRadius: 1.3

@@ -15,6 +15,7 @@ namespace CinemaRush.Customers
     {
         [SerializeField] private BalanceTable balance;
         [SerializeField] private CustomerSettings settings;
+        [SerializeField] private CustomerAnimationSet animations;
         [SerializeField] private GameManager gameManager;
         [SerializeField] private TimeManager timeManager;
         [SerializeField] private OrderManager orders;
@@ -29,6 +30,8 @@ namespace CinemaRush.Customers
         private readonly List<Customer> active = new List<Customer>();
         private ObjectPool<Customer>[] pools;
         private float untilNext;
+        // 주문이 빠진 직후 수령·만료 이벤트가 이어지므로, 그 손님을 기억해 둔다.
+        private (Order order, Customer customer) removed;
 
         private void Awake()
         {
@@ -42,6 +45,8 @@ namespace CinemaRush.Customers
             orders.Created += HandleCreated;
             orders.Called += HandleCalled;
             orders.Removed += HandleRemoved;
+            orders.OnOrderCompleted += HandleCompleted;
+            orders.OnOrderExpired += HandleExpired;
         }
 
         private void OnDisable()
@@ -50,6 +55,8 @@ namespace CinemaRush.Customers
             orders.Created -= HandleCreated;
             orders.Called -= HandleCalled;
             orders.Removed -= HandleRemoved;
+            orders.OnOrderCompleted -= HandleCompleted;
+            orders.OnOrderExpired -= HandleExpired;
         }
 
         private void Update()
@@ -82,12 +89,12 @@ namespace CinemaRush.Customers
         private void HandleCreated(Order order)
         {
             var customer = pools[Random.Range(0, pools.Length)].Get();
-            customer.Spawn(settings, spawnPoint.position, spawnPoint.rotation);
+            customer.Spawn(settings, animations, crowd, spawnPoint.position, spawnPoint.rotation);
             active.Add(customer);
             customers[order] = customer;
 
             Vector3 spot = crowd.Join(customer);
-            customer.Enter(spot, crowd.FacingFrom);
+            customer.Enter(spot, from => crowd.FacingFrom(customer, from), () => order.Remaining / order.Patience);
         }
 
         private void HandleCalled(Order order)
@@ -106,6 +113,17 @@ namespace CinemaRush.Customers
             if (!customers.Remove(order, out var customer)) return;
             crowd.Leave(customer);
             customer.Leave(exitPoint.position, Release);
+            removed = (order, customer);
+        }
+
+        private void HandleCompleted(Order order, JudgeResult result)
+        {
+            if (removed.order == order) removed.customer.Farewell(result.Success);
+        }
+
+        private void HandleExpired(Order order)
+        {
+            if (removed.order == order) removed.customer.Farewell(false);
         }
 
         private void Release(Customer customer)
@@ -126,6 +144,7 @@ namespace CinemaRush.Customers
                 Release(active[i]);
             }
             customers.Clear();
+            removed = default;
         }
     }
 }

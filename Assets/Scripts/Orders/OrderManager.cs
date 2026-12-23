@@ -68,7 +68,8 @@ namespace CinemaRush.Orders
             foreach (var candidate in balance.Candidates)
             {
                 if (candidate.item == null || candidate.item.Category != MenuCategory.Drink) continue;
-                var order = new Order(nextNumber++, new[] { new OrderLine(candidate.item, 1) }, balance.PatienceSeconds);
+                var line = new OrderLine(candidate.item, 1);
+                var order = new Order(nextNumber++, new[] { line }, balance.PatienceFor(line.Price));
                 Add(order);
                 return order;
             }
@@ -168,7 +169,8 @@ namespace CinemaRush.Orders
             {
                 var order = orders[i];
                 if (order.State == OrderState.Called) continue;
-                order.Remaining = Mathf.Max(0f, order.Remaining - delta);
+                float rate = order.State == OrderState.Waiting ? balance.UnacceptedPatienceRate : 1f;
+                order.Remaining = Mathf.Max(0f, order.Remaining - delta * rate);
                 if (order.Remaining <= 0f) Expire(order);
             }
         }

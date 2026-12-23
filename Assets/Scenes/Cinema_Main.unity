@@ -52258,6 +52258,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Customers.CustomerSpawner
   balance: {fileID: 11400000, guid: 7fe52f9be4bff11409f17c18dbf543ab, type: 2}
   settings: {fileID: 11400000, guid: 50788b83f3424d3448762c7f264f22ad, type: 2}
+  animations: {fileID: 11400000, guid: c7402eb9985b8784092615129e416743, type: 2}
   gameManager: {fileID: 719593162}
   timeManager: {fileID: 719593161}
   orders: {fileID: 1713541594}
