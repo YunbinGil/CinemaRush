@@ -31,6 +31,8 @@ namespace CinemaRush.Orders
         public event Action<Order> Created;
         /// <summary>주문을 접수했을 때. 영수증 출력이 듣는다.</summary>
         public event Action<Order> Accepted;
+        /// <summary>영수증을 다시 뽑아 달라고 했을 때.</summary>
+        public event Action<Order> ReprintRequested;
         /// <summary>손님을 호출했을 때.</summary>
         public event Action<Order> Called;
         /// <summary>주문의 픽업존 할당이 생기거나 풀렸을 때.</summary>
@@ -90,6 +92,18 @@ namespace CinemaRush.Orders
             order.State = OrderState.Accepted;
             Accepted?.Invoke(order);
             Changed?.Invoke();
+            return true;
+        }
+
+        /// <summary>접수했고 영수증이 아직 픽업존에 붙지 않은 주문인지.</summary>
+        public bool CanReprint(Order order) =>
+            order != null && order.State == OrderState.Accepted && !zones.ContainsKey(order);
+
+        /// <summary>버렸거나 잃어버린 영수증을 다시 뽑는다.</summary>
+        public bool Reprint(Order order)
+        {
+            if (!CanReprint(order)) return false;
+            ReprintRequested?.Invoke(order);
             return true;
         }
 
