@@ -611,10 +611,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Kitchen.Popper
   displayName: "\uD31D\uD37C\uAE30"
   timerAnchorOffset: {x: 0, y: 0, z: 0}
+  boardOrder: 0
   settings: {fileID: 11400000, guid: 893a3c9a8eb3833449d4b7cb022ca7dc, type: 2}
   ready: {fileID: 878077362600229}
   pool: {fileID: 2048030480295902342}
-  popcornMaterial: {fileID: 2100000, guid: b45e3afb93d7f1245a4c78cf2999acb8, type: 2}
+  popcornMaterial: {fileID: 2100000, guid: 23d1f7bf50a764f4b93109a77fe0e1a6, type: 2}
   burntMaterial: {fileID: 2100000, guid: e57ccf19c3d40374b8ed07e13f3e834a, type: 2}
   pot: {fileID: 8202411662353537612}
   moundArea: {fileID: 2443763222680420873}
@@ -637,6 +638,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Kitchen.MachineReadyState
   settings: {fileID: 11400000, guid: e5f7d7f01259f044189f5b5c77aa9b02, type: 2}
   alwaysWarmUp: 0
+  warmupLabel: "\uC608\uC5F4 \uC911"
+  requiredToOpen: 0
 --- !u!114 &2392059533797801624
 MonoBehaviour:
   m_ObjectHideFlags: 0

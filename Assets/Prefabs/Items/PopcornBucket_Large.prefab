@@ -178,6 +178,9 @@ MonoBehaviour:
   rimHeight: 0.298
   domeHeight: 0.07
   fillFilter: {fileID: 8690445186746051903}
+  piecePrefab: {fileID: 6785368424620299881, guid: 2cdc2af9a33336441ab4a1888ecd5e83, type: 3}
+  pieceCount: 100
+  pieceSize: {x: 0.05, y: 0.065}
   approachSeconds: 0.3
   dipSeconds: 0.35
   returnSeconds: 0.3
