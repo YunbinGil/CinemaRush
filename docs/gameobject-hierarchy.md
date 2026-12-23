@@ -85,9 +85,11 @@ The diagram above is the target design. This is what `Cinema_Main` holds now.
 Systems/Orders
 Player
 Environment/
-  GrayboxGeometry/{Perimeter, InteriorWalls}/<wall group>/Visual/{Wall_NN, Door_NN}
-  Lighting/{Directional Light, Global Volume, Light_Counter, Light_Kitchen_West,
-            Light_Kitchen_East, Light_Pickup, Light_Storage, Light_Office}
+  GrayboxGeometry/{Perimeter, InteriorWalls}/<wall group>/Visual/{Wall_NN, Door_NN, Upper_*}
+  GrayboxGeometry/Ceiling/Visual/Ceiling_01
+  Lighting/{Directional Light, Global Volume}
+  Lighting/Lamps/{Kitchen/Pendant_NN, <area>/Industrial{1,2}_NN}  (area: Hall, ScreenRooms,
+            Corridor, West, Storage, Office, East)
   Grid, NavMesh
 Lobby/
   EntryGate/TicketCheckPoint
