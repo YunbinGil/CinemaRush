@@ -1,17 +1,19 @@
 using System.Collections;
 using CinemaRush.Player;
-using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace CinemaRush.UI
 {
     /// <summary>
-    /// 메인·서브 슬롯 상태를 텍스트로 보여준다. 레이아웃과 스타일은 씬에서 조정한다.
+    /// 메인·서브 슬롯의 물건을 그림으로 보여주고, 손에 든 물건이 바뀌면 이름을 잠깐 알려준다. 레이아웃과 스타일은 씬에서 조정한다.
     /// </summary>
     public class HandsHUD : MonoBehaviour
     {
-        [SerializeField] private TMP_Text mainText;
-        [SerializeField] private TMP_Text subText;
+        [SerializeField] private Image mainIcon;
+        [SerializeField] private Image subIcon;
+        [Tooltip("메인 물건이 바뀔 때 슬롯 위에 잠깐 뜨는 이름")]
+        [SerializeField] private HintPopup itemName;
         [Tooltip("자세히 보기 중일 때만 켜지는 안내")]
         [SerializeField] private GameObject inspectLabel;
 
@@ -26,6 +28,7 @@ namespace CinemaRush.UI
         private PlayerHands bound;
         private Coroutine busyRoutine;
         private Vector2 busyRestPosition;
+        private ItemInstance shownMain;
 
         private void Awake()
         {
@@ -38,6 +41,7 @@ namespace CinemaRush.UI
         {
             Unbind();
             bound = hands;
+            shownMain = bound.Inventory.MainSlot;   // 처음 연결할 때는 이름을 알리지 않는다.
             bound.Inventory.Changed += Refresh;
             bound.InspectChanged += SetInspecting;
             bound.HandsBusy += ShowBusyMessage;
@@ -93,18 +97,33 @@ namespace CinemaRush.UI
         private void SetInspecting(bool inspecting)
         {
             if (inspectLabel != null) inspectLabel.SetActive(inspecting);
+            if (inspecting && itemName != null) itemName.Hide();   // 자세히 보기 안내와 겹치지 않게
         }
 
         private void Refresh()
         {
-            mainText.text = Describe("메인 [R]", bound.Inventory.MainSlot);
-            subText.text = Describe("서브 [R]", bound.Inventory.SubSlot);
+            ItemInstance main = bound.Inventory.MainSlot;
+            SetIcon(mainIcon, main);
+            SetIcon(subIcon, bound.Inventory.SubSlot);
+            Announce(main);
         }
 
-        private static string Describe(string label, ItemInstance item)
+        private static void SetIcon(Image image, ItemInstance item)
         {
-            string name = item == null ? "-" : item.Data.DisplayName;
-            return $"{label}\n{name}";
+            Sprite sprite = item?.Data.Icon;
+            image.sprite = sprite;
+            image.enabled = sprite != null;
+        }
+
+        /// <summary>메인 물건이 달라졌을 때만 이름을 띄운다. 빈 손이 되면 바로 지운다.</summary>
+        private void Announce(ItemInstance main)
+        {
+            if (main == shownMain) return;
+            shownMain = main;
+            if (itemName == null) return;
+
+            if (main == null) itemName.Hide();
+            else itemName.Show(main.Data.DisplayName);
         }
     }
 }

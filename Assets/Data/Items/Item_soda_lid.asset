@@ -17,3 +17,4 @@ MonoBehaviour:
   kind: 1
   canInspect: 0
   prefab: {fileID: 5647731896537035531, guid: 57c9dea31c1d51e429d9632d13cad717, type: 3}
+  icon: {fileID: 21300000, guid: e8db1db2e328e77428ace0256a0b8258, type: 3}

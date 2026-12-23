@@ -22,10 +22,13 @@ namespace CinemaRush.UI
         private void Awake() => Group.alpha = 0f;
 
         /// <summary>"[키] 설명"을 띄운다. 이미 떠 있으면 처음부터 다시 띄운다.</summary>
-        public void Show(string key, string description)
+        public void Show(string key, string description) => Show($"<color=#FFD10D>[{key}]</color> {description}");
+
+        /// <summary>문구를 그대로 띄운다. 이미 떠 있으면 처음부터 다시 띄운다.</summary>
+        public void Show(string message)
         {
             Hide();
-            text.text = $"<color=#FFD10D>[{key}]</color> {description}";
+            text.text = message;
             routine = StartCoroutine(Play());
         }
 

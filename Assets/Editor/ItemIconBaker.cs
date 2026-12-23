@@ -1,0 +1,192 @@
+using System.Collections.Generic;
+using System.IO;
+using CinemaRush.Data;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.SceneManagement;
+
+namespace CinemaRush.EditorTools
+{
+    /// <summary>
+    /// <see cref="LowPolyIconModels"/>의 아이콘 전용 모델을 low poly 아이콘 팩과 비슷한 조명으로 찍어 투명 PNG로 저장하고 ItemData.icon에 연결한다.
+    /// 직접 지정한 그림은 건드리지 않는다. 비어 있거나 이 도구가 만든 그림(<see cref="OutputFolder"/>)만 다시 굽는다.
+    /// </summary>
+    public static class ItemIconBaker
+    {
+        private const string ItemFolder = "Assets/Data/Items";
+        private const string OutputFolder = "Assets/Imported/0Selected/UI/Inventory/Generated";
+        private const int Size = 512;
+        private const float Margin = 1.08f;
+
+        [MenuItem("CinemaRush/아이템 아이콘 굽기")]
+        public static void Bake()
+        {
+            Directory.CreateDirectory(OutputFolder);
+            int count = 0;
+            foreach (string guid in AssetDatabase.FindAssets("t:ItemData", new[] { ItemFolder }))
+            {
+                var item = AssetDatabase.LoadAssetAtPath<ItemData>(AssetDatabase.GUIDToAssetPath(guid));
+                if (item.Icon != null && !AssetDatabase.GetAssetPath(item.Icon).StartsWith(OutputFolder)) continue;
+
+                LowPolyModel model = LowPolyIconModels.Create(item.name);
+                if (model == null) continue;
+
+                string path = $"{OutputFolder}/Icon_{item.name}.png";
+                File.WriteAllBytes(path, Render(model));
+                Import(path);
+                Assign(item, AssetDatabase.LoadAssetAtPath<Sprite>(path));
+                count++;
+            }
+            AssetDatabase.SaveAssets();
+            Debug.Log($"ItemIconBaker: 아이콘 {count}개를 {OutputFolder}에 저장했습니다.");
+        }
+
+        private static void Import(string path)
+        {
+            AssetDatabase.ImportAsset(path);
+            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+            importer.textureType = TextureImporterType.Sprite;
+            importer.spriteImportMode = SpriteImportMode.Single;
+            importer.alphaIsTransparency = true;
+            importer.mipmapEnabled = true;   // 작은 슬롯에 줄여 그릴 때 계단이 지지 않게
+            importer.SaveAndReimport();
+        }
+
+        private static void Assign(ItemData item, Sprite sprite)
+        {
+            var serialized = new SerializedObject(item);
+            serialized.FindProperty("icon").objectReferenceValue = sprite;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static byte[] Render(LowPolyModel model)
+        {
+            Scene scene = EditorSceneManager.NewPreviewScene();
+            var target = new RenderTexture(Size, Size, 24, RenderTextureFormat.ARGB32) { antiAliasing = 8 };
+            var created = new List<Object> { target };
+            try
+            {
+                List<Vector3> points = Spawn(scene, model, created);
+                Camera camera = CreateCamera(scene);
+                camera.targetTexture = target;
+                CreateLight(scene, new Vector3(42f, 38f, 0f), 1.15f, new Color(1f, 0.95f, 0.86f));
+                CreateLight(scene, new Vector3(5f, -65f, 0f), 0.3f, new Color(0.8f, 0.85f, 1f));
+                Frame(camera, points);
+
+                // 검은 배경과 흰 배경의 차이로 투명도를 구한다. 렌더 파이프라인이 알파를 남기지 않아도 된다.
+                Color[] onBlack = Capture(camera, Color.black);
+                Color[] onWhite = Capture(camera, Color.white);
+                return Encode(onBlack, onWhite);
+            }
+            finally
+            {
+                RenderTexture.active = null;
+                EditorSceneManager.ClosePreviewScene(scene);
+                foreach (Object asset in created) Object.DestroyImmediate(asset);
+            }
+        }
+
+        // 색마다 메시 하나. 꼭짓점을 공유하지 않으므로 법선이 면 단위가 된다.
+        private static List<Vector3> Spawn(Scene scene, LowPolyModel model, List<Object> created)
+        {
+            var points = new List<Vector3>();
+            foreach (var (color, vertices) in model.Parts)
+            {
+                var mesh = new Mesh { indexFormat = IndexFormat.UInt32 };
+                mesh.SetVertices(vertices);
+                var triangles = new int[vertices.Count];
+                for (int i = 0; i < triangles.Length; i++) triangles[i] = i;
+                mesh.SetTriangles(triangles, 0);
+                mesh.RecalculateNormals();
+                mesh.RecalculateBounds();
+
+                var material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+                material.SetColor("_BaseColor", color);
+                material.SetFloat("_Smoothness", 0f);
+                material.SetFloat("_SpecularHighlights", 0f);
+                material.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
+
+                var go = new GameObject("IconPart");
+                SceneManager.MoveGameObjectToScene(go, scene);
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                go.AddComponent<MeshRenderer>().sharedMaterial = material;
+
+                created.Add(mesh);
+                created.Add(material);
+                points.AddRange(vertices);
+            }
+            return points;
+        }
+
+        private static Camera CreateCamera(Scene scene)
+        {
+            var go = new GameObject("IconCamera");
+            SceneManager.MoveGameObjectToScene(go, scene);
+            var camera = go.AddComponent<Camera>();
+            camera.scene = scene;
+            camera.orthographic = true;
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.nearClipPlane = 0.01f;
+            camera.farClipPlane = 100f;
+            return camera;
+        }
+
+        private static void CreateLight(Scene scene, Vector3 euler, float intensity, Color color)
+        {
+            var go = new GameObject("IconLight");
+            SceneManager.MoveGameObjectToScene(go, scene);
+            go.transform.rotation = Quaternion.Euler(euler);
+            var light = go.AddComponent<Light>();
+            light.type = LightType.Directional;
+            light.intensity = intensity;
+            light.color = color;
+        }
+
+        // 화면에 보이는 정점 범위에 딱 맞춰 카메라를 놓는다. 카메라는 +Z를 본다.
+        private static void Frame(Camera camera, List<Vector3> points)
+        {
+            var bounds = new Bounds(points[0], Vector3.zero);
+            foreach (Vector3 point in points) bounds.Encapsulate(point);
+
+            camera.orthographicSize = Mathf.Max(bounds.extents.x, bounds.extents.y) * Margin;
+            camera.transform.position = new Vector3(bounds.center.x, bounds.center.y, bounds.min.z - 1f);
+        }
+
+        private static Color[] Capture(Camera camera, Color background)
+        {
+            camera.backgroundColor = background;
+            camera.Render();
+
+            RenderTexture.active = camera.targetTexture;
+            var texture = new Texture2D(Size, Size, TextureFormat.RGBA32, false);
+            texture.ReadPixels(new Rect(0, 0, Size, Size), 0, 0);
+            Color[] pixels = texture.GetPixels();
+            Object.DestroyImmediate(texture);
+            return pixels;
+        }
+
+        private static byte[] Encode(Color[] onBlack, Color[] onWhite)
+        {
+            var pixels = new Color[onBlack.Length];
+            for (int i = 0; i < pixels.Length; i++)
+            {
+                Color black = onBlack[i].linear;
+                Color white = onWhite[i].linear;
+                float alpha = Mathf.Clamp01(1f - (white.g - black.g));
+                if (alpha < 0.004f) continue;
+
+                Color color = new Color(black.r / alpha, black.g / alpha, black.b / alpha).gamma;
+                color.a = alpha;
+                pixels[i] = color;
+            }
+
+            var texture = new Texture2D(Size, Size, TextureFormat.RGBA32, false);
+            texture.SetPixels(pixels);
+            byte[] png = texture.EncodeToPNG();
+            Object.DestroyImmediate(texture);
+            return png;
+        }
+    }
+}
