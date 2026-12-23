@@ -37,6 +37,8 @@ namespace CinemaRush.Data
         [SerializeField] private Vector3 pointEuler = new Vector3(8.9f, 340.2f, 248.5f);
         [Tooltip("검지가 닿지 않을 때 상체를 화면 쪽으로 숙이는 최대 거리(m)")]
         [SerializeField, Min(0f)] private float pointLean = 0.25f;
+        [Tooltip("선반의 상자를 당길 때 허리 위를 앞으로 굽히는 최대 각도(도)")]
+        [SerializeField, Range(0f, 60f)] private float pullBendDegrees = 25f;
 
         [Tooltip("퍼담기·붓기처럼 물건이 멀리 갈 때 어깨를 낮추는 최대 거리(m). 팔이 눈앞을 가로지르지 않게 한다")]
         [SerializeField, Min(0f)] private float maxShoulderDrop = 0.3f;
@@ -61,6 +63,7 @@ namespace CinemaRush.Data
         public float ArmReach => armReach;
         public Vector3 PointEuler => pointEuler;
         public float PointLean => pointLean;
+        public float PullBendDegrees => pullBendDegrees;
         public float MaxShoulderDrop => maxShoulderDrop;
         public float ReceiveTime => receiveTime;
         public float GiveTime => giveTime;

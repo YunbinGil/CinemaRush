@@ -2221,6 +2221,7 @@ GameObject:
   - component: {fileID: 6513401881669787527}
   - component: {fileID: 3279418159805270909}
   - component: {fileID: 950458639275521758}
+  - component: {fileID: 3526749392024534672}
   m_Layer: 0
   m_Name: Front
   m_TagString: Untagged
@@ -2300,6 +2301,27 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &3526749392024534672
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6458469048357918980}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 3.9166667}
+  m_Center: {x: 0, y: 0, z: -1.4583334}
 --- !u!1 &6825903370921529305
 GameObject:
   m_ObjectHideFlags: 0
@@ -3504,6 +3526,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7104174144121045272}
+  - component: {fileID: 5748204452682807107}
+  - component: {fileID: 2850191565888805510}
   m_Layer: 0
   m_Name: SauceBox
   m_TagString: Untagged
@@ -3536,6 +3560,44 @@ Transform:
   - {fileID: 4653893257576613821}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5748204452682807107
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8888621738600914113}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea67a82bb869b11468137f4c39d89f75, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Interaction.HighlightEffect
+  renderers:
+  - {fileID: 309156571629567956}
+  - {fileID: 950458639275521758}
+  - {fileID: 1896690423340713848}
+  - {fileID: 2015744002517102634}
+  - {fileID: 6310594038977870144}
+  - {fileID: 943085948036599659}
+  - {fileID: 3995782420614975900}
+  settings: {fileID: 0}
+  widthScale: 0.6
+  cornerSmoothing: -1
+--- !u!114 &2850191565888805510
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8888621738600914113}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 624110b57a4df0340999d4f68da49526, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Kitchen.DrawerBox
+  slideOffset: {x: 0, y: 0, z: -0.22}
+  delaySeconds: 0.12
+  moveSeconds: 0.25
 --- !u!1 &9095359295600724308
 GameObject:
   m_ObjectHideFlags: 0

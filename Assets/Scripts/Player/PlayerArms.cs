@@ -53,6 +53,9 @@ namespace CinemaRush.Player
         private Transform rightShoulder;
         private Transform leftShoulder;
         private bool touchWithFinger;
+        private bool touchPull;          // 왼손으로 당기는 조작. 팔이 닿게 허리 위도 굽힌다
+        private Transform spine;
+        private float bend;              // 허리를 굽힌 각도(도)
         private float pointing;          // 검지를 편 정도. 손을 뻗은 만큼
         private Vector3 lean;            // 팔이 모자란 만큼 상체를 옮기는 값
         private Finger rightIndex;
@@ -103,6 +106,7 @@ namespace CinemaRush.Player
             neck = animator.GetBoneTransform(HumanBodyBones.Neck);
             rightShoulder = animator.GetBoneTransform(HumanBodyBones.RightUpperArm);
             leftShoulder = animator.GetBoneTransform(HumanBodyBones.LeftUpperArm);
+            spine = animator.GetBoneTransform(HumanBodyBones.Spine);
             if (interactor == null) interactor = GetComponentInChildren<PlayerInteractor>();
             if (settings == null || anchor == null)
             {
@@ -129,6 +133,7 @@ namespace CinemaRush.Player
             var action = touched.GetComponentInParent<IHeldItemAction>();
             if (heldView != null && action != null && action.UsesHeldItem(key)) return;
             touchWithFinger = touched.GetComponentInParent<IFingerTouch>() != null;
+            touchPull = key == InteractKey.F && touched.GetComponentInParent<ILeftHandPull>() != null;
             touchTarget = touched.transform;
             touchPoint = touchTarget.InverseTransformPoint(point);
             touchPending = true;
@@ -142,7 +147,7 @@ namespace CinemaRush.Player
                 touchPending = false;
                 if (hands.Inventory.MainSlot?.View == heldView && !slotsChanged)
                 {
-                    touchSide = heldView != null ? -1f : 1f;
+                    touchSide = heldView != null || touchPull ? -1f : 1f;
                     touchProgress = 0f;
                 }
             }
@@ -259,6 +264,9 @@ namespace CinemaRush.Player
         // 쥐기 레이어가 오므린 손에서 검지만 다시 편다. 손끝 위치는 다음 프레임의 손목 위치를 정하는 데 쓴다.
         private void LateUpdate()
         {
+            // 다리와 골반은 두고 허리 위만 굽힌다. 애니메이터가 매 프레임 뼈를 다시 쓰므로 누적되지 않는다.
+            if (bend > 0f && spine != null) spine.rotation = Quaternion.AngleAxis(bend, transform.right) * spine.rotation;
+
             if (pointing <= 0f || anchor == null) return;
             Finger finger = touchSide > 0f ? rightIndex : leftIndex;
             if (finger == null) return;
@@ -291,15 +299,32 @@ namespace CinemaRush.Player
             ik.Left = Pose(-1f, leftWeight);
 
             Vector3 previousLean = lean;
+            float previousBend = bend;
             pointing = 0f;
             lean = Vector3.zero;
+            bend = 0f;
             if (!visible || touchProgress >= 1f || touchTarget == null) return;
-            if (touchSide > 0f) ik.Right = Touch(ik.Right, rightShoulder, 1f, previousLean);
-            else ik.Left = Touch(ik.Left, leftShoulder, -1f, previousLean);
+            if (touchSide > 0f) ik.Right = Touch(ik.Right, rightShoulder, 1f, previousLean, previousBend);
+            else ik.Left = Touch(ik.Left, leftShoulder, -1f, previousLean, previousBend);
+
+            // 손 IK는 굽히기 전의 몸에서 풀리므로, 굽힌 뒤 제자리에 오도록 목표를 거꾸로 돌려 둔다.
+            if (bend <= 0f) return;
+            ik.Right = Unbend(ik.Right);
+            ik.Left = Unbend(ik.Left);
+        }
+
+        private HandIK.Target Unbend(HandIK.Target target)
+        {
+            Quaternion back = Quaternion.AngleAxis(-bend, transform.right);
+            Vector3 pivot = spine.position;
+            target.Position = pivot + back * (target.Position - pivot);
+            target.ElbowHint = pivot + back * (target.ElbowHint - pivot);
+            target.Rotation = back * target.Rotation;
+            return target;
         }
 
         /// <summary>들고 있던 자세에서 누르는 지점까지 갔다가 돌아온다. 팔보다 먼 곳은 그 방향으로만 뻗는다.</summary>
-        private HandIK.Target Touch(HandIK.Target from, Transform shoulder, float side, Vector3 previousLean)
+        private HandIK.Target Touch(HandIK.Target from, Transform shoulder, float side, Vector3 previousLean, float previousBend)
         {
             // 잠깐 머물도록 사인 곡선의 꼭대기를 눌러 편다.
             float amount = Mathf.Clamp01(Mathf.Sin(touchProgress * Mathf.PI) * 1.4f);
@@ -318,7 +343,15 @@ namespace CinemaRush.Player
                 lean = toWrist.normalized * (Mathf.Min(shortfall, settings.PointLean) * amount);
             }
 
+
             Vector3 reachFrom = shoulder.position - previousLean + lean;
+            if (touchPull && spine != null)
+            {
+                // 어깨 뼈 위치에는 지난 프레임에 굽힌 만큼이 이미 들어 있다.
+                bend = settings.PullBendDegrees * amount;
+                Quaternion turn = Quaternion.AngleAxis(bend - previousBend, transform.right);
+                reachFrom = spine.position + turn * (shoulder.position - spine.position);
+            }
             point = reachFrom + Vector3.ClampMagnitude(point - reachFrom, settings.ArmReach);
 
             var mirror = new Vector3(side, 1f, 1f);
