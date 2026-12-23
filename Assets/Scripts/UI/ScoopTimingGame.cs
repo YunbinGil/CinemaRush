@@ -76,7 +76,7 @@ namespace CinemaRush.UI
 
         private void Update()
         {
-            if (!running) return;
+            if (!running || SettingsMenuUI.IsOpen) return;
 
             var keyboard = Keyboard.current;
             if (!stopped)

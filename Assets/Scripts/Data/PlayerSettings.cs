@@ -20,6 +20,9 @@ namespace CinemaRush.Data
         [Header("시점")]
         [Tooltip("마우스 델타 1픽셀당 회전 각도(도)")]
         [SerializeField, Min(0.001f)] private float lookSensitivity = 0.1f;
+        [Tooltip("설정 창 감도 슬라이더의 범위. 위 값은 저장한 설정이 없을 때의 기본값")]
+        [SerializeField, Min(0.001f)] private float minLookSensitivity = 0.02f;
+        [SerializeField, Min(0.001f)] private float maxLookSensitivity = 0.3f;
         [SerializeField, Range(0f, 89f)] private float maxPitch = 85f;
 
         public float WalkSpeed => walkSpeed;
@@ -28,6 +31,8 @@ namespace CinemaRush.Data
         public float Gravity => gravity;
         public float GroundedStickSpeed => groundedStickSpeed;
         public float LookSensitivity => lookSensitivity;
+        public float MinLookSensitivity => minLookSensitivity;
+        public float MaxLookSensitivity => maxLookSensitivity;
         public float MaxPitch => maxPitch;
     }
 }

@@ -50,7 +50,7 @@ namespace CinemaRush.UI
 
         private void Update()
         {
-            if (!panel.activeSelf) return;
+            if (!panel.activeSelf || SettingsMenuUI.IsOpen) return;
             if (!cancelAction.WasPressedThisFrame()) return;
             if (zone == null) hands.EndInspect();
             else Close();
