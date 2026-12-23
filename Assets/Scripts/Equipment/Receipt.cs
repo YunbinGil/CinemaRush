@@ -8,7 +8,7 @@ namespace CinemaRush.Kitchen
     /// <summary>
     /// 출력된 영수증(빌지). 표면에 주문 내역을 적고, 손에 들면 읽을 수 있게 세운다.
     /// </summary>
-    public class Receipt : MonoBehaviour, ICarryable, IClickable
+    public class Receipt : MonoBehaviour, ICarryable, IClickable, IHandOffset
     {
         [SerializeField] private TMP_Text numberText;
         [SerializeField] private TMP_Text linesText;
@@ -16,7 +16,11 @@ namespace CinemaRush.Kitchen
         [SerializeField] private Vector3 heldPosition = new Vector3(-0.04f, 0.05f, -0.05f);
         [SerializeField] private Vector3 heldEuler = new Vector3(-72f, 0f, 0f);
 
+        [Tooltip("손을 옮기는 값(손 위치 기준). 아래·뒤로 두면 영수증이 손가락보다 앞에 보인다")]
+        [SerializeField] private Vector3 handOffset = new Vector3(0.025f, -0.04f, 0.14f);
+
         public Order Order { get; private set; }
+        public Vector3 HandOffset => handOffset;
 
         public void Print(Order order)
         {

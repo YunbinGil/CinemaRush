@@ -560,8 +560,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Kitchen.Receipt
   numberText: {fileID: 2267580420521243782}
   linesText: {fileID: 6808597230669470612}
-  heldPosition: {x: -0.04, y: 0.05, z: -0.05}
+  heldPosition: {x: -0.04, y: 0.09, z: -0.06}
   heldEuler: {x: -72, y: 0, z: 0}
+  handOffset: {x: 0.025, y: -0.04, z: 0.14}
 --- !u!1 &8670016812079868464
 GameObject:
   m_ObjectHideFlags: 0

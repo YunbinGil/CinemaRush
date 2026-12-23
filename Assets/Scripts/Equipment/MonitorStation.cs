@@ -11,7 +11,7 @@ namespace CinemaRush.Kitchen
     /// 버튼이 아닌 곳을 누르면 주문 화면을 크게 본다.
     /// </summary>
     [RequireComponent(typeof(HighlightEffect))]
-    public class MonitorStation : MonoBehaviour, IInteractable
+    public class MonitorStation : MonoBehaviour, IInteractable, IFingerTouch
     {
         [SerializeField] private MachineReadyState state;
         [SerializeField] private ScreenTouch touch;
