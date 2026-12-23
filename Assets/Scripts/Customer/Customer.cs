@@ -1,5 +1,6 @@
 using System;
 using CinemaRush.Data;
+using CinemaRush.UI;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -35,6 +36,7 @@ namespace CinemaRush.Customers
         [SerializeField] private NavMeshAgent agent;
         [SerializeField] private CustomerAppearance appearance;
         [SerializeField] private CustomerAnimator animator;
+        [SerializeField] private ServeResultPopup resultPopup;
 
         private CustomerSettings settings;
         private CustomerAnimationSet animations;
@@ -69,6 +71,7 @@ namespace CinemaRush.Customers
             farewell = null;
             State = CustomerState.Entering;
 
+            resultPopup.Hide();
             appearance.Randomize();
             transform.SetPositionAndRotation(position, rotation);
             gameObject.SetActive(true);
@@ -116,6 +119,9 @@ namespace CinemaRush.Customers
 
         /// <summary>떠나기 전에 할 반응을 정한다. <see cref="Leave"/>와 같은 프레임에 부른다.</summary>
         public void Farewell(bool satisfied) => farewell = satisfied ? animations.Thanks : animations.Angry;
+
+        /// <summary>트레이를 받은 결과를 머리 위에 띄운다.</summary>
+        public void ShowResult(bool success) => resultPopup.Show(success);
 
         private void StartLeaving()
         {
