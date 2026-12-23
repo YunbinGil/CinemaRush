@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed32bf6e935764b4a9f551fd4d9cd143, type: 3}
+  m_Name: Step_10_09-1
+  m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Tutorial.TutorialStep
+  id: 09-1
+  instruction: "\uC1A5\uC744 \uBC14\uB77C\uBCF4\uACE0 [F]\uB85C \uC625\uC218\uC218\uB97C \uB123\uC73C\uC138\uC694."
+  values: []
+  highlights:
+  - popper_pot
+  condition: {fileID: 11400000, guid: dad7ec14b85d4a6419cb7543fe55b6e5, type: 2}
+  createOrder: 0
+  lockPopperSwitch: 0

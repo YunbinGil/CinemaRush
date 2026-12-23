@@ -1,10 +1,11 @@
+using CinemaRush.Interaction;
 using UnityEngine;
 
 namespace CinemaRush.Player
 {
     /// <summary>
     /// 손에 든 물건을 내려놓을 위치에 반투명 미리보기를 띄운다.
-    /// 놓을 수 있으면 초록, 없으면 빨강. 판정은 표면 기울기와 다른 물체와의 겹침으로 한다.
+    /// 놓을 수 있으면 초록, 없으면 빨강. 판정은 표면 기울기, 금지 영역(<see cref="NoPlacementZone"/>), 다른 물체와의 겹침으로 한다.
     /// </summary>
     public class PlacementPreview : MonoBehaviour
     {
@@ -35,7 +36,7 @@ namespace CinemaRush.Player
             root.transform.SetPositionAndRotation(position, rotation);
             root.SetActive(true);
 
-            bool valid = normal.y >= minUpDot && !Overlaps(bounds, mask, hands);
+            bool valid = normal.y >= minUpDot && !NoPlacementZone.Blocks(point) && !Overlaps(bounds, mask, hands);
             SetColor(valid);
             return valid;
         }

@@ -76,6 +76,15 @@ namespace CinemaRush.Orders
             return order;
         }
 
+        /// <summary>정해진 콤보로 주문을 만든다(튜토리얼).</summary>
+        public Order CreateFixed(ComboData combo, int count)
+        {
+            var line = new OrderLine(combo, count);
+            var order = new Order(nextNumber++, new[] { line }, balance.PatienceFor(line.Price));
+            Add(order);
+            return order;
+        }
+
         /// <summary>주문 후보 중 음료 단품으로 한 잔짜리 주문을 만든다(디버그용). 음료 후보가 없으면 null.</summary>
         public Order CreateDrink()
         {

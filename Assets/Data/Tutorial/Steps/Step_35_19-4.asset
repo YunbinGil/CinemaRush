@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed32bf6e935764b4a9f551fd4d9cd143, type: 3}
+  m_Name: Step_35_19-4
+  m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Tutorial.TutorialStep
+  id: 19-4
+  instruction: "\uC804\uC790\uB808\uC778\uC9C0 \uBB38\uC744 [F]\uB85C \uC5F4\uACE0, [F]\uB85C \uBE75\uC744 \uB123\uC740 \uB4A4 \uBB38\uC744 \uB2EB\uC73C\uC138\uC694."
+  values: []
+  highlights:
+  - mw_door
+  condition: {fileID: 11400000, guid: 473054d2bb7c63d49a94b5f2dfd7959b, type: 2}
+  createOrder: 0
+  lockPopperSwitch: 0

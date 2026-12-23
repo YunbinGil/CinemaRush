@@ -1,0 +1,83 @@
+using System;
+using CinemaRush.Data;
+using UnityEngine;
+
+namespace CinemaRush.Tutorial
+{
+    /// <summary>
+    /// 튜토리얼 한 단계. 안내 문구의 {0}, {1}…에는 <see cref="values"/>가 가리키는 데이터 값이 들어가므로
+    /// 밸런스를 바꿔도 문구를 고칠 필요가 없다.
+    /// </summary>
+    [CreateAssetMenu(fileName = "Step_", menuName = "CinemaRush/Tutorial/Step")]
+    public class TutorialStep : ScriptableObject
+    {
+        public enum ValueKind
+        {
+            ItemName,
+            ShelfLife,
+            CookSeconds,
+            BurnGraceSeconds,
+            PopperCookSeconds,
+            PopperBurnGraceSeconds,
+        }
+
+        [Serializable]
+        public struct TextValue
+        {
+            public ValueKind kind;
+            [Tooltip("ItemData, CookRecipe, PopperSettings 중 kind에 맞는 것")]
+            public ScriptableObject source;
+        }
+
+        [SerializeField] private string id;
+        [SerializeField, TextArea(2, 5)] private string instruction;
+        [SerializeField] private TextValue[] values = Array.Empty<TextValue>();
+        [Tooltip("노란색으로 강조할 TutorialTarget id")]
+        [SerializeField] private string[] highlights = Array.Empty<string>();
+        [SerializeField] private StepCondition condition;
+        [Tooltip("이 단계가 시작될 때 튜토리얼 주문을 만든다")]
+        [SerializeField] private bool createOrder;
+        [Tooltip("조리가 끝난 팝퍼기의 전원을 끄지 못하게 한다(첫 팝콘을 태우는 구간)")]
+        [SerializeField] private bool lockPopperSwitch;
+
+        public string Id => id;
+        public string[] Highlights => highlights;
+        public StepCondition Condition => condition;
+        public bool CreateOrder => createOrder;
+        public bool LockPopperSwitch => lockPopperSwitch;
+
+        /// <summary>데이터 값을 채운 안내 문구. 문장이 중간에서 끊기지 않게 문장마다 줄을 바꾼다.</summary>
+        public string BuildInstruction()
+        {
+            string text = values.Length == 0 ? instruction : string.Format(instruction, ReadValues());
+            return text.Replace(". ", ".\n").Replace("! ", "!\n").Replace("… ", "…\n");
+        }
+
+        private object[] ReadValues()
+        {
+            var args = new object[values.Length];
+            for (int i = 0; i < values.Length; i++) args[i] = Read(values[i]);
+            return args;
+        }
+
+        private static string Read(TextValue value) => value.kind switch
+        {
+            ValueKind.ItemName => ((ItemData)value.source).DisplayName,
+            ValueKind.ShelfLife => Duration(((ItemData)value.source).ShelfLifeSeconds),
+            ValueKind.CookSeconds => Duration(((CookRecipe)value.source).CookSeconds),
+            ValueKind.BurnGraceSeconds => Duration(((CookRecipe)value.source).BurnGraceSeconds),
+            ValueKind.PopperCookSeconds => Duration(((PopperSettings)value.source).CookSeconds),
+            ValueKind.PopperBurnGraceSeconds => Duration(((PopperSettings)value.source).BurnGraceSeconds),
+            _ => string.Empty,
+        };
+
+        private static string Duration(float seconds)
+        {
+            int total = Mathf.CeilToInt(seconds);
+            int minutes = total / 60;
+            int rest = total % 60;
+            if (minutes == 0) return $"{rest}초";
+            return rest == 0 ? $"{minutes}분" : $"{minutes}분 {rest}초";
+        }
+    }
+}

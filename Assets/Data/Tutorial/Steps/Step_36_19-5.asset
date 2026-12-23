@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed32bf6e935764b4a9f551fd4d9cd143, type: 3}
+  m_Name: Step_36_19-5
+  m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Tutorial.TutorialStep
+  id: 19-5
+  instruction: "\uBC84\uD2BC\uC744 [\uC88C\uD074\uB9AD]\uD574 \uBE75\uC744 \uB370\uC6B0\uC138\uC694. \uC18C\uC2DC\uC9C0\uC640 \uBE75\uC740 \uB3D9\uC2DC\uC5D0 \uC870\uB9AC\uD560 \uC218 \uC788\uC5B4\uC694."
+  values: []
+  highlights:
+  - mw_button
+  condition: {fileID: 11400000, guid: 225a3d4901b3ea44c89065baf8c2d2d6, type: 2}
+  createOrder: 0
+  lockPopperSwitch: 0
