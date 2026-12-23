@@ -201,6 +201,12 @@ namespace CinemaRush.Player
                     : anchor.position + anchor.forward * settings.MaxReach;
                 StartReach(target, give: true);
             }
+            // 손의 물건이 그대로이고 품목만 바뀐 경우(통이 가득 참 등)는 퍼담는 중일 수 있어, 든 자세를 새로 읽지 않는다.
+            if (next != null && next != heldView)
+            {
+                heldLocalPosition = next.transform.localPosition;
+                heldLocalRotation = next.transform.localRotation;
+            }
             heldView = next;
             targetDrop = 0f;
             if (heldView != null) Measure(heldView);
@@ -234,9 +240,10 @@ namespace CinemaRush.Player
             anchor.localPosition = HeldPosition + reach * amount;
         }
 
-        /// <summary>물건의 메시 경계를 손 위치 기준으로 잰다.</summary>
+        /// <summary>물건의 메시 경계를 손 위치 기준으로 잰다. 움직이는 중이어도 든 자세에 있는 것처럼 잰다.</summary>
         private void Measure(GameObject view)
         {
+            Transform item = view.transform;
             var bounds = new Bounds();
             bool any = false;
             foreach (var r in view.GetComponentsInChildren<MeshRenderer>())
@@ -246,7 +253,8 @@ namespace CinemaRush.Player
                 {
                     Vector3 corner = local.center + Vector3.Scale(local.extents,
                         new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1));
-                    Vector3 point = anchor.InverseTransformPoint(r.transform.TransformPoint(corner));
+                    Vector3 inItem = item.InverseTransformPoint(r.transform.TransformPoint(corner));
+                    Vector3 point = heldLocalPosition + heldLocalRotation * Vector3.Scale(item.localScale, inItem);
                     if (any) bounds.Encapsulate(point);
                     else bounds = new Bounds(point, Vector3.zero);
                     any = true;
@@ -254,8 +262,6 @@ namespace CinemaRush.Player
             }
             itemCenter = bounds.center;
             handOffset = view.TryGetComponent(out IHandOffset shift) ? shift.HandOffset : Vector3.zero;
-            heldLocalPosition = view.transform.localPosition;
-            heldLocalRotation = view.transform.localRotation;
             targetDrop = Mathf.Max(0f, bounds.max.y - settings.MaxItemTop);
             itemHalfWidth = bounds.extents.x;
             twoHanded = bounds.size.x >= settings.TwoHandWidth;

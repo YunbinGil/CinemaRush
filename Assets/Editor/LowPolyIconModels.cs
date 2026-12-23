@@ -38,6 +38,7 @@ namespace CinemaRush.EditorTools
                 case "Item_popcorn_bucket_regular": Bucket(m, 0.62f, 0.45f, 1.45f, 12, false); break;
                 case "Item_popcorn_bucket_large": Bucket(m, 0.82f, 0.58f, 1.55f, 16, false); break;
                 case "Menu_popcorn_regular": Bucket(m, 0.62f, 0.45f, 1.45f, 12, true); break;
+                case "Menu_popcorn_large": Bucket(m, 0.82f, 0.58f, 1.55f, 16, true); break;
                 case "popcorn_burnt": Bucket(m, 0.62f, 0.45f, 1.45f, 12, true, BurntCorn); break;
                 case "Item_corn_cup": CornCup(m); break;
                 case "Item_soda_cup": SodaCup(m); break;
