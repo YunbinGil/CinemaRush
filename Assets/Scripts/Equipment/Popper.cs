@@ -459,50 +459,92 @@ namespace CinemaRush.Kitchen
 
         // ─── 보관 영역 채우기(물리 없이 겹치지 않는 격자 칸을 아래층부터 차례로 채운다) ───
 
-        private int packCellsX, packCellsZ, packPerLayer;
+        private int packCellsX, packCellsZ;
         private float packSpacing;
         private int packNext;               // 이번 스폰에서 지금까지 배정한 칸 수
-        private int[] packOrder;            // 현재 층의 칸 순서(무작위)
-        private int packOrderLayer = -1;
+        private readonly List<Vector2Int> packSlots = new List<Vector2Int>();   // 채울 순서대로의 (칸 번호, 층)
 
-        // 이번 스폰 개수가 영역에 다 들어가도록 칸 간격을 정한다. 알갱이 수가 많으면 간격을 줄인다.
+        // 정해 둔 봉우리 높이를 넘지 않게 칸 간격을 정하고, 자리마다 쌓일 높이를 나눈다.
         private void PreparePacking(int total)
         {
             Vector3 box = containerArea.lossyScale;
+            float unevenness = settings.SurfaceUnevenness;
+            Vector2 noiseOffset = new Vector2(UnityEngine.Random.Range(0f, 100f), UnityEngine.Random.Range(0f, 100f));
             packSpacing = Mathf.Max(0.01f, settings.PackSpacing);
             while (true)
             {
                 packCellsX = Mathf.Max(1, Mathf.FloorToInt(box.x / packSpacing));
                 packCellsZ = Mathf.Max(1, Mathf.FloorToInt(box.z / packSpacing));
-                packPerLayer = packCellsX * packCellsZ;
-                int layers = Mathf.Max(1, Mathf.FloorToInt(box.y / (packSpacing * LayerRatio)));
-                if (packPerLayer * layers >= total || packSpacing <= 0.011f) break;
-                packSpacing *= 0.95f;
+                int[] counts = ColumnCounts(total, unevenness, noiseOffset);
+                float highest = Mathf.Max(counts) * packSpacing * LayerRatio;
+                if (highest <= settings.BackRightHeight * (1f + unevenness * 0.5f) || packSpacing <= 0.011f)
+                {
+                    BuildSlots(counts);
+                    break;
+                }
+                packSpacing *= 0.97f;
             }
             packNext = 0;
-            packOrder = new int[packPerLayer];
-            packOrderLayer = -1;
+        }
+
+        // 칸 기둥마다 쌓을 개수. 냄비가 없는 오른쪽 안쪽 모서리가 가장 높고, 오른쪽 바깥 모서리가 그다음이며,
+        // 왼쪽으로 갈수록 최저 높이까지 낮아진다. 영역의 -X가 플레이어의 오른쪽, -Z가 안쪽이다.
+        private int[] ColumnCounts(int total, float unevenness, Vector2 noiseOffset)
+        {
+            int cells = packCellsX * packCellsZ;
+            var weights = new float[cells];
+            float sum = 0f;
+            for (int i = 0; i < cells; i++)
+            {
+                int cx = i % packCellsX;
+                int cz = i / packCellsX;
+                float right = 1f - (cx + 0.5f) / packCellsX;
+                float front = (cz + 0.5f) / packCellsZ;
+                float peak = Mathf.Lerp(settings.BackRightHeight, settings.FrontRightHeight, front);
+                float height = Mathf.Lerp(settings.LowHeight, peak, Mathf.SmoothStep(0f, 1f, right));
+
+                float noise = Mathf.PerlinNoise(noiseOffset.x + cx * packSpacing * SurfaceFrequency,
+                    noiseOffset.y + cz * packSpacing * SurfaceFrequency);
+                // 펄린 값은 0.5 근처에 몰리므로 차이를 키운 뒤 쓴다.
+                weights[i] = height * (1f + unevenness * Mathf.Clamp((noise - 0.5f) * 3f, -1f, 1f));
+                sum += weights[i];
+            }
+
+            // 누적값을 반올림해 나누면 칸별 개수의 합이 정확히 total 이 된다.
+            var counts = new int[cells];
+            float accumulated = 0f;
+            int assigned = 0;
+            for (int i = 0; i < cells; i++)
+            {
+                accumulated += weights[i];
+                int upTo = i == cells - 1 ? total : Mathf.RoundToInt(total * accumulated / sum);
+                counts[i] = upTo - assigned;
+                assigned = upTo;
+            }
+            return counts;
+        }
+
+        // 모든 기둥이 같은 비율로 차오르게 순서를 정한다. 퍼낼 때는 거꾸로 빠지므로 능선 모양이 유지된 채 낮아진다.
+        private void BuildSlots(int[] counts)
+        {
+            var ordered = new List<(float level, Vector2Int slot)>();
+            for (int i = 0; i < counts.Length; i++)
+                for (int layer = 0; layer < counts[i]; layer++)
+                    ordered.Add(((layer + UnityEngine.Random.value) / counts[i], new Vector2Int(i, layer)));
+            ordered.Sort((a, b) => a.level.CompareTo(b.level));
+
+            packSlots.Clear();
+            foreach (var entry in ordered) packSlots.Add(entry.slot);
         }
 
         private const float LayerRatio = 0.8f;   // 층 높이 = 칸 간격 × 이 값(알갱이가 윗층 틈에 살짝 파고든다)
+        private const float SurfaceFrequency = 5f;   // 윗면 굴곡의 촘촘함(1m당 노이즈 주기 수)
 
         private Vector3 NextSlot()
         {
-            int layer = packNext / packPerLayer;
-            if (layer != packOrderLayer)
-            {
-                // 새 층으로 올라갈 때 칸 순서를 섞는다.
-                for (int i = 0; i < packOrder.Length; i++) packOrder[i] = i;
-                for (int i = packOrder.Length - 1; i > 0; i--)
-                {
-                    int j = UnityEngine.Random.Range(0, i + 1);
-                    (packOrder[i], packOrder[j]) = (packOrder[j], packOrder[i]);
-                }
-                packOrderLayer = layer;
-            }
-
-            int cell = packOrder[packNext % packPerLayer];
-            packNext++;
+            Vector2Int slot = packSlots[packNext++];
+            int cell = slot.x;
+            int layer = slot.y;
 
             int cx = cell % packCellsX;
             int cz = cell / packCellsX;

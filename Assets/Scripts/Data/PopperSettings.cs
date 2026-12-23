@@ -46,6 +46,14 @@ namespace CinemaRush.Data
         [SerializeField] private Vector2 peakHeight = new Vector2(0.1f, 0.25f);
         [Tooltip("팝콘이 쌓이는 격자 한 칸의 크기(m). 알갱이는 칸마다 하나씩이라 서로 겹치지 않는다. 알갱이 수가 많아 영역에 다 안 들어가면 자동으로 줄어든다")]
         [SerializeField, Min(0.01f)] private float packSpacing = 0.06f;
+        [Tooltip("쌓인 팝콘 윗면의 울퉁불퉁한 정도. 0이면 평평하고, 클수록 자리마다 쌓이는 높이 차가 커진다")]
+        [SerializeField, Range(0f, 0.9f)] private float surfaceUnevenness = 0.15f;
+        [Tooltip("보관 영역 오른쪽 안쪽 모서리(가장 높은 곳)에 쌓이는 높이(m)")]
+        [SerializeField, Min(0.01f)] private float backRightHeight = 0.52f;
+        [Tooltip("보관 영역 오른쪽 바깥 모서리에 쌓이는 높이(m)")]
+        [SerializeField, Min(0.01f)] private float frontRightHeight = 0.42f;
+        [Tooltip("왼쪽 끝에 보장하는 최소 높이(m)")]
+        [SerializeField, Min(0.01f)] private float lowHeight = 0.2f;
         [Tooltip("알갱이가 나타나며 커지는 시간(초)")]
         [SerializeField, Min(0.01f)] private float popDuration = 0.15f;
 
@@ -64,6 +72,10 @@ namespace CinemaRush.Data
         public Vector2 FlightSeconds => flightSeconds;
         public Vector2 PeakHeight => peakHeight;
         public float PackSpacing => packSpacing;
+        public float SurfaceUnevenness => surfaceUnevenness;
+        public float BackRightHeight => backRightHeight;
+        public float FrontRightHeight => frontRightHeight;
+        public float LowHeight => lowHeight;
         public float PopDuration => popDuration;
     }
 }

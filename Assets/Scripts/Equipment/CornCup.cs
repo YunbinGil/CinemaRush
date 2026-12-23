@@ -11,8 +11,12 @@ namespace CinemaRush.Kitchen
     /// </summary>
     public class CornCup : MonoBehaviour, ICarryable
     {
-        [Tooltip("옥수수가 담겼을 때만 보이는 컵 안의 옥수수 모양. 담긴 양에 따라 높이가 커진다")]
+        [Tooltip("옥수수가 담겼을 때만 보이는 컵 안의 옥수수 윗면. 가득 찼을 때의 자리에 두면 담긴 양에 따라 아래로 내려간다")]
         [SerializeField] private GameObject cornVisual;
+        [Tooltip("컵이 비었을 때 기준으로 윗면이 가득 찬 자리에서 내려가는 깊이(m)")]
+        [SerializeField, Min(0f)] private float emptyDepth = 0.11f;
+        [Tooltip("컵 바닥 쪽 너비 ÷ 가득 찬 높이의 너비. 컵이 아래로 좁아지는 만큼 윗면도 좁힌다")]
+        [SerializeField, Range(0.1f, 1f)] private float bottomWidthRatio = 0.75f;
 
         [Header("동작 연출(손에 든 채로 상자·솥 쪽으로 기울여 내밀었다가 돌아온다)")]
         [Tooltip("목표 지점까지 다가가는 시간(초). 도착하는 순간 담기·붓기가 실제로 적용된다")]
@@ -33,7 +37,8 @@ namespace CinemaRush.Kitchen
         [SerializeField, Min(0f)] private float sweepHeight = 0.1f;
 
         private bool sweepLeft;
-        private Vector3 visualBaseScale = Vector3.one;
+        private Vector3 visualFullPosition;
+        private Vector3 visualFullScale = Vector3.one;
         private Coroutine motion;
         private Action pendingCommit;
 
@@ -51,7 +56,11 @@ namespace CinemaRush.Kitchen
 
         private void Awake()
         {
-            if (cornVisual != null) visualBaseScale = cornVisual.transform.localScale;
+            if (cornVisual != null)
+            {
+                visualFullPosition = cornVisual.transform.localPosition;
+                visualFullScale = cornVisual.transform.localScale;
+            }
             Refresh();
         }
 
@@ -201,10 +210,11 @@ namespace CinemaRush.Kitchen
             cornVisual.SetActive(Points > 0);
             if (Points <= 0) return;
 
-            // 담긴 양에 비례해 높이를 키운다(절반 담기면 절반 높이).
+            // 알갱이가 눌려 보이지 않게 높이 스케일은 두고 윗면의 위치만 옮긴다.
             float ratio = Mathf.Clamp01((float)Points / Capacity);
-            cornVisual.transform.localScale = new Vector3(
-                visualBaseScale.x, visualBaseScale.y * ratio, visualBaseScale.z);
+            float width = Mathf.Lerp(bottomWidthRatio, 1f, ratio);
+            cornVisual.transform.localPosition = visualFullPosition + Vector3.down * (emptyDepth * (1f - ratio));
+            cornVisual.transform.localScale = Vector3.Scale(visualFullScale, new Vector3(width, 1f, width));
         }
     }
 }

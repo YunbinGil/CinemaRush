@@ -30,6 +30,9 @@ namespace CinemaRush.Kitchen
             enabled = false;
         }
 
+        /// <summary>알갱이의 가장 긴 변이 <paramref name="size"/>(m)가 되는 스케일.</summary>
+        public float ScaleFor(float size) => size / nativeSize;
+
         /// <summary>
         /// <paramref name="from"/>에서 솟아 <paramref name="to"/>에 떨어지는 비행을 시작한다.
         /// <paramref name="peakHeight"/>는 두 지점을 잇는 직선 위로 솟는 높이(m).
@@ -42,7 +45,7 @@ namespace CinemaRush.Kitchen
             peak = Mathf.Max(0f, peakHeight);
             duration = Mathf.Max(0.05f, flightSeconds);
             popDuration = Mathf.Max(0.01f, popSeconds);
-            scale = size / nativeSize;
+            scale = ScaleFor(size);
             elapsed = 0f;
 
             startRotation = Random.rotation;
