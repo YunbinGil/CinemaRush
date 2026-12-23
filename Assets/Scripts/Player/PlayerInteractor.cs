@@ -261,7 +261,11 @@ namespace CinemaRush.Player
 
             Bounds bounds = targetCollider.bounds;
             if (bounds.size.magnitude > settings.LargeObjectSize)
-                return new Vector3(lastHitPoint.x, bounds.max.y, lastHitPoint.z);
+            {
+                // 윗면이 눈높이보다 높으면(냉장고 문 등) 화면 위로 치우치므로 조준한 지점에 붙인다.
+                float height = bounds.max.y < viewCamera.transform.position.y ? bounds.max.y : lastHitPoint.y;
+                return new Vector3(lastHitPoint.x, height, lastHitPoint.z);
+            }
 
             return new Vector3(bounds.center.x, bounds.max.y, bounds.center.z);
         }
