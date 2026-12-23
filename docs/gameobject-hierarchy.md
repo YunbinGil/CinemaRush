@@ -77,6 +77,33 @@ flowchart TD
     UI --> TableUI["TimetableEditorUI"]
 ```
 
+## Current scene (M1, #77)
+
+The diagram above is the target design. This is what `Cinema_Main` holds now.
+
+```text
+Systems/Orders
+Player
+Environment/
+  GrayboxGeometry/{Perimeter, InteriorWalls}/<wall group>/Visual/{Wall_NN, Door_NN}
+  Lighting/{Directional Light, Global Volume, Light_Counter, Light_Kitchen_West,
+            Light_Kitchen_East, Light_Pickup, Light_Storage, Light_Office}
+  Grid, NavMesh
+Lobby/
+  EntryGate/TicketCheckPoint
+  Counter/{DrawerUnit, CounterTop, OrderMonitor, Items, payment terminals, monitor, computer setup}
+  Kitchen/{Fryer, Microwave, PopperSet, SodaDispenser_Main, SodaDispenser_West, Fridge_Single,
+           Fridge_Double, KitchenCabinet_01..06, tables, griller, props and stock piles}
+  PickupArea/{PickupZone_1..5, PickupCustomerZone, PickupCrowdArea}
+  Storage/{Shelf_1..3, SmallStorage_Shelf, WestShelf_01..03}
+  Office/{Desk, Door_Office_Tutorial, Door_Office}
+  Customers/{SpawnPoint, ExitPoint}
+UI
+_Debug
+```
+
+`Kitchen/Dispenser_Graybox` and `Kitchen/Fridge` are kept, disabled.
+
 ## Notes
 - Scene roots are `Systems`, `Player`, `Environment`, `Lobby`, `UI` (canvases and `EventSystem`) and `_Debug`. Loose items on the counter go under `Lobby/Counter/Items`.
 - Prefab candidates: `Equipment` (one prefab per type), `PickupZone`, `Seat`, `ScreenRoom`, `Customer`.

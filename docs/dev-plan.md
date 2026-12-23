@@ -353,6 +353,8 @@ classDiagram
 
 ### 4.5 오브젝트(GameObject) 계층 다이어그램
 
+> 아래는 목표 설계다. 현재 `Cinema_Main`의 실제 계층은 [gameobject-hierarchy.md](gameobject-hierarchy.md)의 "Current scene"을 본다.
+
 메인 씬 `Cinema_Main`의 구조입니다. M1에서는 회색 박스(Primitive 또는 ProBuilder)로 맵을 만들고, 에셋 교체는 각 오브젝트의 `Visual` 자식만 바꾸도록 해서 로직 스크립트는 루트에 둡니다. 같은 내용이 `docs/gameobject-hierarchy.md`에도 있습니다.
 
 ```mermaid
