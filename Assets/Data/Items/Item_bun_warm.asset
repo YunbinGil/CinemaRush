@@ -18,3 +18,4 @@ MonoBehaviour:
   canInspect: 0
   prefab: {fileID: 5631246545298375729, guid: b310311d2d7b4e34caf347edd18099f4, type: 3}
   icon: {fileID: 21300000, guid: 4a5b2cb2b1b0c044b9607d5de7926097, type: 3}
+  shelfLifeSeconds: 120

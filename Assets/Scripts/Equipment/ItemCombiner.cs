@@ -23,6 +23,7 @@ namespace CinemaRush.Kitchen
         {
             ItemInstance main = hands != null ? hands.Inventory.MainSlot : null;
             if (main == null || recipe == null || recipe.Result == null || recipe.Result.Prefab == null) return false;
+            if (Perishable.IsSpoiledFood(gameObject) || Perishable.IsSpoiledFood(main.View)) return false;
 
             ItemData mine = Pickup.Item;
             return (mine == recipe.BaseItem && main.Data == recipe.Addition)
@@ -31,7 +32,10 @@ namespace CinemaRush.Kitchen
 
         public void Combine(PlayerHands hands)
         {
+            // 재료를 없애기 전에 제한 시간을 읽는다. 결과물은 짧은 쪽의 원래 시간을 새로 시작한다.
+            float shelfLife = Shorter(ShelfLifeOf(gameObject), ShelfLifeOf(hands.Inventory.MainSlot.View));
             GameObject result = Instantiate(recipe.Result.Prefab);
+            if (shelfLife > 0f) result.GetComponent<ItemPickup>().StartFreshness(shelfLife);
 
             if (Pickup.Item == recipe.BaseItem)
             {
@@ -52,6 +56,13 @@ namespace CinemaRush.Kitchen
             transform.SetParent(null, true);   // 트레이에서 바로 빠지게 한다.
             Destroy(gameObject);
         }
+
+        private static float ShelfLifeOf(GameObject item) =>
+            item.TryGetComponent(out Perishable food) ? food.ShelfLife : 0f;
+
+        // 0은 제한이 없다는 뜻이므로 비교에서 뺀다.
+        private static float Shorter(float a, float b) =>
+            a <= 0f ? b : b <= 0f ? a : Mathf.Min(a, b);
 
         /// <summary>물건 렌더러 전체의 바닥 중앙(월드). 물건을 표면에 맞춰 놓을 때 쓴다.</summary>
         public static Vector3 BottomCenter(GameObject item)

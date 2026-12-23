@@ -11,7 +11,7 @@ namespace CinemaRush.Kitchen
     /// 조명이 켜지고 원판이 돌며, 레시피의 시간이 지나면 결과물이 된다. 타지 않는다.
     /// 조리 중에는 문이 잠긴다. 문·버튼·내부는 각각 <see cref="MicrowavePart"/>가 조준을 받아 전달한다.
     /// </summary>
-    public class Microwave : Equipment
+    public class Microwave : Equipment, IFoodHolder
     {
         [SerializeField] private MicrowaveSettings settings;
         [Tooltip("경첩 위치에 피벗이 있는 문")]
@@ -121,7 +121,11 @@ namespace CinemaRush.Kitchen
         }
 
         /// <summary>안의 음식을 없애고 대기 상태로 되돌린다.</summary>
-        public void DebugClear()
+        public void DebugClear() => DiscardFood();
+
+        public Perishable HeldFood => food != null && food.TryGetComponent(out Perishable held) ? held : null;
+
+        public void DiscardFood()
         {
             if (!enabled) return;
             if (food != null)
@@ -197,16 +201,18 @@ namespace CinemaRush.Kitchen
             MicrowavePartRole.Door => doorOpen ? "문 닫기" : "문 열기",
             MicrowavePartRole.Button => "전자레인지 돌리기",
             _ => food == null ? "전자레인지에 넣기"
-                : food.Item != null ? $"{food.Item.DisplayName} 꺼내기" : "꺼내기",
+                : food.Item != null ? $"{food.DisplayName} 꺼내기" : "꺼내기",
         };
 
         private static CookRecipe RecipeOf(ItemPickup pickup) =>
-            pickup != null && pickup.TryGetComponent(out IMicrowavable item) ? item.MicrowaveRecipe : null;
+            pickup != null && !Perishable.IsSpoiledFood(pickup.gameObject) && pickup.TryGetComponent(out IMicrowavable item)
+                ? item.MicrowaveRecipe : null;
 
         private static CookRecipe HeldRecipe(PlayerHands hands)
         {
             ItemInstance main = hands != null ? hands.Inventory.MainSlot : null;
-            return main != null && main.View.TryGetComponent(out IMicrowavable item) ? item.MicrowaveRecipe : null;
+            return main != null && !Perishable.IsSpoiledFood(main.View) && main.View.TryGetComponent(out IMicrowavable item)
+                ? item.MicrowaveRecipe : null;
         }
 
         private bool TryLoad(PlayerHands hands)
