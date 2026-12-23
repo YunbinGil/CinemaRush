@@ -66,6 +66,18 @@ namespace CinemaRush.Orders
             Remaining = patience;
         }
 
+        /// <summary>음료가 든 주문인지. 음료는 디스펜서가 켜져 있어야 내줄 수 있다.</summary>
+        public bool HasDrink
+        {
+            get
+            {
+                foreach (var line in Lines)
+                foreach (var (item, _) in line.Menus())
+                    if (item.Category == MenuCategory.Drink) return true;
+                return false;
+            }
+        }
+
         /// <summary>정상 수령 때 받는 주문 금액.</summary>
         public int Price
         {

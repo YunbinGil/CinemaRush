@@ -80,11 +80,7 @@ namespace CinemaRush.UI
             Bind(microwaveStartButton, () => microwave.DebugStartCooking(microwaveIngredient));
             Bind(microwaveFinishButton, () => microwave.DebugFinish(microwaveIngredient));
             Bind(microwaveClearButton, () => microwave.DebugClear());
-            Bind(sodaOrderButton, () =>
-            {
-                orderManager.CreateDrink();
-                SodaTower.SetPendingSodaOrders(SodaTower.PendingSodaOrders + 1);
-            });
+            Bind(sodaOrderButton, () => orderManager.CreateDrink());
             Bind(sodaClearButton, () => SodaTower.SetPendingSodaOrders(0));
             Bind(addOrderButton, () => orderManager.Create());
             if (panel != null) panel.SetActive(false);
