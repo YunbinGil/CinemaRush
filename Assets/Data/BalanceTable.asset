@@ -67,7 +67,7 @@ MonoBehaviour:
   intervalJitter: 0.2
   maxActiveOrders: 12
   candidates:
-  - combo: {fileID: 11400000, guid: 089c68c46a6febf4bad4510ac6ffe4a8, type: 2}
+  - combo: {fileID: 11400000, guid: b199fd50f07ed0a4382c8e8cb4f427c9, type: 2}
     item: {fileID: 0}
     weight: 2
     minCount: 1
@@ -76,10 +76,20 @@ MonoBehaviour:
     item: {fileID: 0}
     weight: 2
     minCount: 1
+    maxCount: 1
+  - combo: {fileID: 11400000, guid: 089c68c46a6febf4bad4510ac6ffe4a8, type: 2}
+    item: {fileID: 0}
+    weight: 2
+    minCount: 1
     maxCount: 2
   - combo: {fileID: 0}
     item: {fileID: 11400000, guid: c731b66498efe044eb6c0316a85b4820, type: 2}
     weight: 3
+    minCount: 1
+    maxCount: 2
+  - combo: {fileID: 0}
+    item: {fileID: 11400000, guid: 7e64067006704d34b90f411580913338, type: 2}
+    weight: 2
     minCount: 1
     maxCount: 2
   - combo: {fileID: 0}
