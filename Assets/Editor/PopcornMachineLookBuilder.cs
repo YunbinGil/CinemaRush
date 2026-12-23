@@ -21,7 +21,7 @@ namespace CinemaRush.EditorTools
         private const string Generated = "Assets/Imported/0Selected/props/Generated";
         private const string PopperPrefab = "Assets/Prefabs/Equipment/Popper.prefab";
         private const string ProbeFolder = "Assets/Textures/ReflectionProbes";
-        private const float GlassMinAlpha = 0.24f;
+        private const float GlassMinAlpha = 0.1f;
 
         [MenuItem("CinemaRush/팝콘 머신 재질 적용")]
         public static void BuildMaterials()
