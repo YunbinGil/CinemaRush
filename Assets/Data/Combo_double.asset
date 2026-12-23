@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Data.ComboData
   id: combo_double
   displayName: "\uB354\uBE14\uCF64\uBCF4"
-  price: 13000
+  price: 16900
   parts:
   - item: {fileID: 11400000, guid: c731b66498efe044eb6c0316a85b4820, type: 2}
     count: 2
