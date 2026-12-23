@@ -38,6 +38,9 @@ namespace CinemaRush.Kitchen
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics() => IsOpen = false;
 
+        /// <summary>카메라가 화면 앞으로 가거나 돌아오는 중.</summary>
+        public bool IsMoving => moving;
+
         private void Awake()
         {
             cancelAction = inputActions.FindAction("Player/Cancel", true);
@@ -46,7 +49,7 @@ namespace CinemaRush.Kitchen
 
         private void Update()
         {
-            if (IsOpen && !moving && cancelAction.WasPressedThisFrame()) Close();
+            if (IsOpen && !moving && !SettingsMenuUI.IsOpen && cancelAction.WasPressedThisFrame()) Close();
         }
 
         public void Open()

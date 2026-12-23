@@ -1,3 +1,4 @@
+using CinemaRush.Core;
 using CinemaRush.Data;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -86,11 +87,11 @@ namespace CinemaRush.Player
         private void Look()
         {
             // 마우스 델타는 프레임 간 이동량이므로 deltaTime을 곱하지 않는다.
-            Vector2 delta = lookAction.ReadValue<Vector2>() * settings.LookSensitivity;
+            Vector2 delta = lookAction.ReadValue<Vector2>() * UserPrefs.LookSensitivity(settings);
 
             transform.Rotate(0f, delta.x, 0f, Space.Self);
 
-            pitch = Mathf.Clamp(pitch - delta.y, -settings.MaxPitch, settings.MaxPitch);
+            pitch = Mathf.Clamp(pitch - (UserPrefs.InvertY ? -delta.y : delta.y), -settings.MaxPitch, settings.MaxPitch);
             cameraPivot.localRotation = Quaternion.Euler(pitch, 0f, 0f);
         }
 
