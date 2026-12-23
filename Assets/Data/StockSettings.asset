@@ -34,3 +34,15 @@ MonoBehaviour:
   - item: {fileID: 11400000, guid: d2b7683ac9c5a6c47af4294bcf9ef6ec, type: 2}
     purchaseUnit: 10
     initialStock: 10
+  - item: {fileID: 11400000, guid: b1ad471263fd7e949acf20f604ac1d42, type: 2}
+    purchaseUnit: 10
+    initialStock: 30
+  - item: {fileID: 11400000, guid: d05a0a4a1fc264549b2b2d3dd8fa6459, type: 2}
+    purchaseUnit: 10
+    initialStock: 30
+  - item: {fileID: 11400000, guid: f7faa5fd8c3fb824c99244b8a3e8da77, type: 2}
+    purchaseUnit: 10
+    initialStock: 30
+  - item: {fileID: 11400000, guid: c8f987b14e5d51d4fb8f0d061f30132e, type: 2}
+    purchaseUnit: 10
+    initialStock: 30
