@@ -61740,7 +61740,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "[Space] \uCE68 \uBA48\uCD94\uAE30  \xB7  [Q] \uCDE8\uC18C"
+  m_text: "[F] \uB204\uB974\uB294 \uB3D9\uC548 \uCE68\uC774 \uB3CC\uACE0, \uB5BC\uBA74 \uBA48\uCDB0\uC694  \xB7  [Q] \uCDE8\uC18C"
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: 730243b564306b3448d43dd44fe0c562, type: 2}
   m_sharedMaterial: {fileID: 1621844611987661493, guid: 730243b564306b3448d43dd44fe0c562, type: 2}

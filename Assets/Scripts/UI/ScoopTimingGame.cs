@@ -9,7 +9,7 @@ using UnityEngine.InputSystem;
 namespace CinemaRush.UI
 {
     /// <summary>
-    /// 퍼담기 타이밍 미니게임. 원형 바 위를 침이 빠르게 돌고, [Space]로 멈춘 위치가 빨간 구간 안이면 성공(한 번에 가득),
+    /// 퍼담기 타이밍 미니게임. [F]를 누르고 있는 동안 원형 바 위를 침이 돌고, 떼서 멈춘 위치가 빨간 구간 안이면 성공(한 번에 가득),
     /// 밖이면 반만 담긴다. 링·구간·침의 모양은 씬에 있고, 여기서는 구간 위치(각도)·침 회전·결과 문구만 갱신한다.
     /// 진행 중에는 이동·상호작용을 잠그고 시점은 유지한다.
     /// </summary>
@@ -81,12 +81,23 @@ namespace CinemaRush.UI
             var keyboard = Keyboard.current;
             if (!stopped)
             {
-                // 시간 배속(디버그)에 영향받지 않게 unscaled 시간을 쓴다.
-                needleAngle = Mathf.Repeat(needleAngle + 360f / settings.SecondsPerRevolution * Time.unscaledDeltaTime, 360f);
-                ApplyNeedle();
+                if (keyboard != null && keyboard.qKey.wasPressedThisFrame)
+                {
+                    End(cancelled: true);
+                    return;
+                }
 
-                if (keyboard != null && keyboard.qKey.wasPressedThisFrame) End(cancelled: true);
-                else if (keyboard != null && keyboard.spaceKey.wasPressedThisFrame) Stop();
+                bool held = keyboard != null && keyboard.fKey.isPressed;
+                if (held)
+                {
+                    // 시간 배속(디버그)에 영향받지 않게 unscaled 시간을 쓴다. 누르고 있는 동안만 돈다.
+                    needleAngle = Mathf.Repeat(needleAngle + 360f / settings.SecondsPerRevolution * Time.unscaledDeltaTime, 360f);
+                    ApplyNeedle();
+                }
+                else
+                {
+                    Stop();
+                }
                 return;
             }
 
