@@ -118,7 +118,9 @@ namespace CinemaRush.Customers
 
         private void HandleCompleted(Order order, JudgeResult result)
         {
-            if (removed.order == order) removed.customer.Farewell(result.Success);
+            if (removed.order != order) return;
+            removed.customer.Farewell(result.Success);
+            removed.customer.ShowResult(result.Success);
         }
 
         private void HandleExpired(Order order)
