@@ -15,7 +15,8 @@ namespace CinemaRush.EditorTools
     /// </summary>
     public static class IngredientSupplyBuilder
     {
-        private const string Kitchen = "Assets/Prefabs/Kitchen";
+        private const string ItemPrefabs = "Assets/Prefabs/Items";
+        private const string SupplyPrefabs = "Assets/Prefabs/Supplies";
         private const string Items = "Assets/Data/Items";
         private const string Meshes = "Assets/Meshes";
 
@@ -49,7 +50,7 @@ namespace CinemaRush.EditorTools
             }
 
             // 손에 드는 포장빵
-            var packedPrefab = Prefab($"{Kitchen}/Item_Bun_Packed.prefab", "Item_Bun_Packed", root =>
+            var packedPrefab = Prefab($"{ItemPrefabs}/Item_Bun_Packed.prefab", "Item_Bun_Packed", root =>
             {
                 var group = PackedVisual(root);
                 Collider(root, new Vector3(0f, 0f, 0f), new Vector3(0.19f, 0.095f, 0.44f));
@@ -58,7 +59,7 @@ namespace CinemaRush.EditorTools
                 Set(root.gameObject.AddComponent<ItemPickup>(), ("item", packed));
                 Set(root.gameObject.AddComponent<Packaged>(), ("contents", bun), ("wrapper", wrapper));
             });
-            var wrapperPrefab = Prefab($"{Kitchen}/Item_Bun_Wrapper.prefab", "Item_Bun_Wrapper", root =>
+            var wrapperPrefab = Prefab($"{ItemPrefabs}/Item_Bun_Wrapper.prefab", "Item_Bun_Wrapper", root =>
             {
                 var sheet = Part(root, "Visual", crumpledMesh, crumpled, Vector3.zero);
                 Collider(root, Vector3.zero, new Vector3(0.17f, 0.045f, 0.13f));
@@ -84,7 +85,7 @@ namespace CinemaRush.EditorTools
             Mesh edge = Save(RingMesh(0.28f, 0.36f, 0.035f, 0.009f, 0.106f, 0.12f), "SideDishContainer_Rim_Mesh");
             Transform source = sausage.Prefab.transform.Find("Visual");
 
-            Prefab($"{Kitchen}/Pile_Sausage_Container.prefab", "Pile_Sausage_Container", root =>
+            Prefab($"{SupplyPrefabs}/Pile_Sausage_Container.prefab", "Pile_Sausage_Container", root =>
             {
                 var pieces = new List<GameObject>();
                 for (int layer = 0; layer < 2; layer++)
@@ -103,7 +104,7 @@ namespace CinemaRush.EditorTools
         // 열린 상자 안에 2줄 × 5단(원점은 상자 바닥 중앙). 상자는 외부 에셋 프리팹을 그대로 중첩해 쓴다.
         private static void BunBox(ItemData packed, StockPileSettings settings, System.Func<Transform, Transform> visual)
         {
-            Prefab($"{Kitchen}/Pile_Bun_Box.prefab", "Pile_Bun_Box", root =>
+            Prefab($"{SupplyPrefabs}/Pile_Bun_Box.prefab", "Pile_Bun_Box", root =>
             {
                 var box = (GameObject)PrefabUtility.InstantiatePrefab(
                     AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Imported/Burger_shop/Prefabs/props/SM_box2.prefab"), root);

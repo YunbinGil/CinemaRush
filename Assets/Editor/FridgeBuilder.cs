@@ -13,7 +13,7 @@ namespace CinemaRush.EditorTools
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public static class FridgeBuilder
     {
-        private const string PrefabFolder = "Assets/Prefabs/Props";
+        private const string PrefabFolder = "Assets/Prefabs/Furniture";
         private const string DoubleSource = "Assets/Imported/Low_poly_shop/Prefabs/ready-made_shelving/jarst_drinks_holder.prefab";
 
         private const float Depth = 0.78f;
