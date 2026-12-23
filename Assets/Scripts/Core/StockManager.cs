@@ -10,7 +10,7 @@ namespace CinemaRush.Core
     /// 구매 단위와 초기 재고는 StockSettings에서 읽는다. 재고는 일차가 바뀌어도 유지된다.
     /// </summary>
     [Unity.Scripting.LifecycleManagement.AutoStaticsCleanup]
-    public class StockManager : MonoBehaviour
+    public partial class StockManager : MonoBehaviour
     {
         public static StockManager Instance { get; private set; }
 
