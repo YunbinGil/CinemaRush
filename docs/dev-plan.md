@@ -643,3 +643,28 @@ classDiagram
 - **M1:** `StateMachine`, `EventBus`, `PoolService`, `OrderFactory`, `ItemFactory`, `IJudgeRule`, 빌지·주문 모니터 MVP + 더티 플래그, 싱글턴 매니저 5개 뼈대
 - **M2:** `CustomerFactory`와 손님 풀, 상영 세션 상태, 정산 MVP
 - **M3:** 시간표 편성 MVP, 재고 구매 MVP, 평판 전략(유입 곡선 포함)
+
+## 8. 참고: 새 물체를 스테인리스로 표현하기
+
+코드: `Assets/Editor/KitchenSteelBuilder.cs`. 외부 에셋은 색 팔레트 텍스처를 함께 쓰므로, 팔레트의 회색 칸만 금속으로 바꾼 재질(`Steel_Pandazole`, `Steel_Office`, `Steel_BurgerShop`)을 씬의 설비에 입힌다. `Assets/Imported/`의 원본은 바꾸지 않는다.
+
+### 8.1 위 세 팔레트를 쓰는 물체 (원본 재질이 `Panda Mat`, `PandaMat_URP`, `PolygonOffice_01_A`, `T_`)
+
+1. 플레이 모드가 아닌 상태에서 `Cinema_Main` 씬에 물체를 배치한다.
+2. `KitchenSteelBuilder`의 `Targets`에 계층 경로를 추가한다. 예: `"Lobby/Kitchen/새설비"`
+3. 컵·거름망처럼 스테인리스가 아닌 자식이 있으면 `Excluded`에 이름 일부를 추가한다.
+4. 메뉴 `CinemaRush/주방 설비 스테인리스 적용`을 실행한다.
+5. 메뉴 `CinemaRush/주방 반사 프로브 배치`를 실행한다. 금속은 반사 프로브를 비추므로 배치가 바뀌면 다시 굽는다.
+
+한두 개만 바꿀 때는 Inspector에서 `Assets/Materials/Steel_*.mat` 중 원본 팔레트에 맞는 것을 직접 지정해도 된다. 팔레트가 다른 `Steel_*` 재질을 넣으면 색이 깨진다.
+
+### 8.2 다른 재질을 쓰는 물체
+
+- **색 팔레트 텍스처:** `Sources`에 `{ "원본 재질 이름", "Steel_새이름" }`을 추가하면 재질과 텍스처가 만들어진다.
+- **단색 재질:** 텍스처 없이 URP Lit 재질을 `Metallic 1`, `Smoothness 0.62`, 밝은 회색으로 둔다(`Dispenser_Steel` 참고).
+
+### 8.3 주의
+
+- 회색 판정은 채도 0.18 미만, 명도 0.24~0.76이다. 흰색과 검정은 바뀌지 않는다.
+- 광택은 `SteelSmoothness`, 밝기는 `BuildMaterial`의 `light` 식으로 조절한다.
+- 생성된 텍스처는 `Assets/Imported/0Selected/props/Generated/`에 저장된다. 에셋 저장소(`CinemaRush-Assets`)에도 커밋한다.

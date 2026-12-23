@@ -188,7 +188,7 @@ namespace CinemaRush.EditorTools
             material.SetFloat("_Metallic", 0f);
             // 상자 안쪽 그늘에서도 노란색이 탁해지지 않게 약하게 스스로 빛난다.
             material.EnableKeyword("_EMISSION");
-            material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.BakedEmissive;
             material.SetTexture("_EmissionMap", texture);
             material.SetColor("_EmissionColor", new Color(0.22f, 0.22f, 0.22f));
             EditorUtility.SetDirty(material);
