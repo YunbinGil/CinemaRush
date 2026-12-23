@@ -1,4 +1,5 @@
 using System.Collections;
+using CinemaRush.Kitchen;
 using CinemaRush.Player;
 using UnityEngine;
 using UnityEngine.UI;
@@ -123,6 +124,8 @@ namespace CinemaRush.UI
             if (itemName == null) return;
 
             if (main == null) itemName.Hide();
+            else if (main.View.TryGetComponent(out Packaged _))
+                itemName.Show($"{main.Data.DisplayName}  <color=#FFD10D>[F]</color> 봉지 뜯기");
             else itemName.Show(main.Data.DisplayName);
         }
     }

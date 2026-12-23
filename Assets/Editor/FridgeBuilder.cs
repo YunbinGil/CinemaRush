@@ -33,7 +33,7 @@ namespace CinemaRush.EditorTools
         {
             body = Opaque("Fridge_Body", new Color(0.135f, 0.145f, 0.16f), 0.35f, Color.black);
             liner = Opaque("Fridge_Liner", new Color(0.86f, 0.89f, 0.92f), 0.2f, new Color(0.12f, 0.13f, 0.14f));
-            glass = Glass("Fridge_Glass", new Color(0.8f, 0.92f, 1f, 0.1f));
+            glass = Transparent("Fridge_Glass", new Color(0.8f, 0.92f, 1f, 0.1f), 0.92f);
 
             // 선반 값은 윗면 높이
             Create("Fridge_Single", 0.902f, 1, 0.49f, new[] { 1.3f, 1.62f }, false);
@@ -73,6 +73,19 @@ namespace CinemaRush.EditorTools
                 for (int i = 0; i < shelfTops.Length; i++)
                     Box(t, $"Shelf_{i}", new Vector3(-inner, shelfTops[i] - ShelfThickness, innerBack),
                         new Vector3(inner, shelfTops[i], DoorZ - 0.025f), liner, true);
+
+                // 안이 그늘지지 않게 천장 앞쪽에 작은 실내등(그림자 없음)
+                for (int i = 0; i < doorCount; i++)
+                {
+                    var lamp = new GameObject(doorCount == 1 ? "Lamp" : $"Lamp_{i}").AddComponent<Light>();
+                    lamp.transform.SetParent(t, false);
+                    lamp.transform.localPosition = new Vector3((i - (doorCount - 1) * 0.5f) * inner, CavityTop - 0.12f, DoorZ - 0.08f);
+                    lamp.type = LightType.Point;
+                    lamp.color = new Color(0.92f, 0.96f, 1f);
+                    lamp.intensity = 0.45f;
+                    lamp.range = 1.6f;
+                    lamp.shadows = LightShadows.None;
+                }
 
                 var pivots = new Transform[doorCount];
                 var angles = new float[doorCount];
@@ -237,7 +250,7 @@ namespace CinemaRush.EditorTools
             }
         }
 
-        private static Material Load(string name)
+        internal static Material Load(string name)
         {
             string path = $"Assets/Materials/{name}.mat";
             var material = AssetDatabase.LoadAssetAtPath<Material>(path);
@@ -264,11 +277,11 @@ namespace CinemaRush.EditorTools
             return material;
         }
 
-        private static Material Glass(string name, Color color)
+        internal static Material Transparent(string name, Color color, float smoothness)
         {
             var material = Load(name);
             material.SetColor("_BaseColor", color);
-            material.SetFloat("_Smoothness", 0.92f);
+            material.SetFloat("_Smoothness", smoothness);
             material.SetFloat("_Surface", 1f);
             material.SetFloat("_Blend", 0f);
             material.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);

@@ -1,5 +1,6 @@
 using CinemaRush.Data;
 using CinemaRush.Interaction;
+using CinemaRush.Kitchen;
 using CinemaRush.UI;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -203,6 +204,10 @@ namespace CinemaRush.Player
             {
                 // 대상이 처리하지 않은 키의 기본 동작.
                 if (key == InteractKey.V) handled = hands.BeginInspect();
+                // [F]: 손에 든 포장 뜯기.
+                else if (key == InteractKey.F && hands.HasMainItem
+                         && hands.Inventory.MainSlot.View.TryGetComponent(out Packaged packaged))
+                    handled = packaged.UnwrapInHands(hands);
             }
 
             if (handled)

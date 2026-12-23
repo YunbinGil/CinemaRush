@@ -26,6 +26,8 @@ namespace CinemaRush.EditorTools
             {
                 case "Item_bun_raw": Bun(m, RawBun); break;
                 case "Item_bun_warm": Bun(m, WarmBun); break;
+                case "Item_bun_packed": PackedBun(m); break;
+                case "Item_bun_wrapper": Wrapper(m); break;
                 case "Menu_hotdog": Hotdog(m); break;
                 case "Item_sausage_raw": Sausage(m, Hex("D9665C"), Hex("D9665C")); break;
                 case "Item_sausage_cooked": Sausage(m, Hex("A8502C"), Hex("5E2A1B")); break;
@@ -93,6 +95,82 @@ namespace CinemaRush.EditorTools
         {
             BunShell(m, colors);
             TiltBun(m);
+        }
+
+        // 비닐 봉지 안의 빵: 빵 전체를 반투명 비닐이 덮고, 양 끝은 톱니 모양으로 눌러 붙였다. 상표 띠는 비닐 겉면에 붙는다.
+        private static void PackedBun(LowPolyModel m)
+        {
+            Color film = new(0.8f, 0.92f, 1f, 0.16f), gloss = new(1f, 1f, 1f, 0.5f), seal = new(0.62f, 0.78f, 0.9f, 0.8f);
+            const float centerY = -0.04f;
+            const int sides = 16;
+            // (z, 반폭, 반높이)
+            Vector3[] rings =
+            {
+                new(-1.85f, 1.08f, 0.02f), new(-1.55f, 1.0f, 0.3f), new(-1.25f, 1.08f, 0.66f), new(-0.5f, 1.18f, 0.72f),
+                new(0.5f, 1.18f, 0.72f), new(1.25f, 1.08f, 0.66f), new(1.55f, 1.0f, 0.3f), new(1.85f, 1.08f, 0.02f),
+            };
+
+            // 모서리가 둥근 납작한 단면 위의 점. grow 는 겉에 덧붙일 때 살짝 띄우는 배율.
+            Vector3 Surface(Vector3 ring, float angle, float grow = 1f)
+            {
+                float cos = Mathf.Cos(angle), sin = Mathf.Sin(angle);
+                return new Vector3(Mathf.Sign(cos) * Mathf.Pow(Mathf.Abs(cos), 0.6f) * ring.y * grow,
+                    centerY + Mathf.Sign(sin) * Mathf.Pow(Mathf.Abs(sin), 0.7f) * ring.z * grow, ring.x);
+            }
+            void Skin(Vector3 from, Vector3 to, int first, int last, Color color, float grow)
+            {
+                for (int i = first; i < last; i++)
+                {
+                    float a = i * Mathf.PI * 2f / sides, b = (i + 1) * Mathf.PI * 2f / sides, mid = (a + b) * 0.5f;
+                    m.Quad(Surface(from, a, grow), Surface(from, b, grow), Surface(to, b, grow), Surface(to, a, grow),
+                        color, new Vector3(Mathf.Cos(mid), Mathf.Sin(mid), 0f));
+                }
+            }
+
+            BunShell(m, RawBun);
+            for (int i = 0; i < rings.Length - 1; i++) Skin(rings[i], rings[i + 1], 0, sides, film, 1f);
+
+            // 비닐의 반사광 두 줄
+            for (int i = 2; i < 5; i++)
+            {
+                Skin(rings[i], rings[i + 1], 5, 6, gloss, 1.01f);
+                Skin(rings[i], rings[i + 1], 1, 2, gloss, 1.01f);
+            }
+
+            // 양 끝 접합부
+            const int teeth = 5;
+            foreach (float z in new[] { -1f, 1f })
+            {
+                float inner = z * 1.85f, outer = z * 2.05f, half = 1.08f;
+                m.Quad(new Vector3(-half, centerY, inner), new Vector3(half, centerY, inner),
+                    new Vector3(half, centerY, outer), new Vector3(-half, centerY, outer), seal, Vector3.up);
+                for (int i = 0; i < teeth; i++)
+                {
+                    float width = half * 2f / teeth, x = -half + i * width;
+                    m.Triangle(new Vector3(x, centerY, outer), new Vector3(x + width, centerY, outer),
+                        new Vector3(x + width * 0.5f, centerY, z * 2.22f), seal, Vector3.up);
+                }
+            }
+
+            // 비닐 윗면의 상표 띠와 글자 네 칸
+            Vector3 back = new(-0.42f, 1.18f, 0.72f), front = new(0.42f, 1.18f, 0.72f);
+            Skin(back, front, 2, 6, Hex("A8372B"), 1.03f);
+            float top = centerY + 0.72f * 1.03f + 0.02f;
+            for (int i = 0; i < 4; i++)
+            {
+                float x = -0.62f + i * 0.33f;
+                m.Quad(new Vector3(x, top, -0.17f), new Vector3(x + 0.24f, top, -0.17f),
+                    new Vector3(x + 0.24f, top, 0.17f), new Vector3(x, top, 0.17f), White, Vector3.up);
+            }
+            TiltBun(m);
+        }
+
+        // 구겨진 비닐
+        private static void Wrapper(LowPolyModel m)
+        {
+            var random = new System.Random(72);
+            m.Rock(Vector3.zero, new Vector3(1.1f, 0.45f, 0.8f), Hex("DCE8EE"), random, 0.35f);
+            m.Rock(new Vector3(0.7f, 0.1f, 0.35f), new Vector3(0.6f, 0.3f, 0.5f), Hex("C4D6E0"), random, 0.4f);
         }
 
         // 우리 핫도그에는 채소가 없다: 빵, 소시지, 머스타드.
