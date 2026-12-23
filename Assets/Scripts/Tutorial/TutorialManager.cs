@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using CinemaRush.Core;
 using CinemaRush.Data;
@@ -105,10 +106,20 @@ namespace CinemaRush.Tutorial
             Advance();
         }
 
-        /// <summary>남은 단계를 건너뛰고 일반 플레이로 돌아간다.</summary>
+        /// <summary>남은 단계에서 할 일을 모두 대신 해서, 튜토리얼을 마친 상태로 일반 플레이에 돌아간다.</summary>
         public void Skip()
         {
-            if (IsRunning) End();
+            if (IsRunning) StartCoroutine(CompleteRemaining());
+        }
+
+        // 없앤 물건이 실제로 사라진 뒤 다음 조건을 확인하도록 한 프레임에 한 단계씩 처리한다.
+        private IEnumerator CompleteRemaining()
+        {
+            while (IsRunning)
+            {
+                CompleteAndAdvance();
+                yield return null;
+            }
         }
 
         private void Update()
