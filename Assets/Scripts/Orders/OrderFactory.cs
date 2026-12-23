@@ -22,7 +22,9 @@ namespace CinemaRush.Orders
                 int count = Random.Range(picked.minCount, Mathf.Max(picked.minCount, picked.maxCount) + 1);
                 lines.Add(picked.combo != null ? new OrderLine(picked.combo, count) : new OrderLine(picked.item, count));
             }
-            return new Order(number, lines, balance.PatienceSeconds);
+            int price = 0;
+            foreach (var line in lines) price += line.Price;
+            return new Order(number, lines, balance.PatienceFor(price));
         }
 
         private static BalanceTable.OrderCandidate Take(List<BalanceTable.OrderCandidate> pool)

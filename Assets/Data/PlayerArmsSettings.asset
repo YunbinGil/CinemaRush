@@ -19,6 +19,12 @@ MonoBehaviour:
   twoHandWidth: 0.3
   maxItemTop: 0.17
   blendTime: 0.15
+  maxNeckForward: -0.06
+  touchTime: 0.45
+  armReach: 0.55
+  pointEuler: {x: 326.9695, y: 336.56693, z: 11.9944515}
+  pointLean: 0.25
+  maxShoulderDrop: 0.3
   receiveTime: 0.22
   giveTime: 0.35
   maxReach: 0.2

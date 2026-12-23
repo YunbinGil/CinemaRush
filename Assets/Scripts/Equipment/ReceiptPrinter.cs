@@ -47,6 +47,7 @@ namespace CinemaRush.Kitchen
         private void OnEnable()
         {
             orders.Accepted += Print;
+            orders.ReprintRequested += Reprint;
             orders.Removed += Discard;
             gameManager.OnStateChanged += HandleState;
         }
@@ -54,6 +55,7 @@ namespace CinemaRush.Kitchen
         private void OnDisable()
         {
             orders.Accepted -= Print;
+            orders.ReprintRequested -= Reprint;
             orders.Removed -= Discard;
             gameManager.OnStateChanged -= HandleState;
         }
@@ -68,6 +70,13 @@ namespace CinemaRush.Kitchen
             printed.Add(receipt);
             atSlot = receipt;
             feeding = StartCoroutine(Feed(receipt));
+        }
+
+        // 주문 하나에 영수증은 한 장이다. 남아 있는 것은 치우고 새로 뽑는다.
+        private void Reprint(Order order)
+        {
+            Discard(order);
+            Print(order);
         }
 
         private void Discard(Order order)

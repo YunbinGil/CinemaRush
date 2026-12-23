@@ -21,6 +21,7 @@ namespace CinemaRush.UI
         [SerializeField] private GameObject emptyLabel;
         [SerializeField] private Button acceptButton;
         [SerializeField] private Button callButton;
+        [SerializeField] private Button reprintButton;
 
         [Header("모아보기")]
         [SerializeField] private Button summaryButton;
@@ -36,6 +37,7 @@ namespace CinemaRush.UI
             foreach (var card in cards) card.Clicked += Select;
             acceptButton.onClick.AddListener(() => orders.Accept(selected));
             callButton.onClick.AddListener(() => orders.Call(selected));
+            reprintButton.onClick.AddListener(() => orders.Reprint(selected));
             summaryButton.onClick.AddListener(() =>
             {
                 summarizing = !summarizing;
@@ -99,6 +101,7 @@ namespace CinemaRush.UI
             emptyLabel.SetActive(!summarizing && list.Count == 0);
             acceptButton.interactable = !summarizing && selected != null && selected.State == OrderState.Waiting;
             callButton.interactable = !summarizing && orders.CanCall(selected);
+            reprintButton.interactable = !summarizing && orders.CanReprint(selected);
         }
     }
 }

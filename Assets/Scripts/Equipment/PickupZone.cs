@@ -18,11 +18,14 @@ namespace CinemaRush.Kitchen
         [Tooltip("할당한 영수증이 놓일 자리와 방향")]
         [SerializeField] private Transform billPoint;
         [SerializeField] private BillUI billUI;
+        [Tooltip("호출된 손님이 와서 서는 자리와 바라보는 방향")]
+        [SerializeField] private Transform customerPoint;
 
         private Receipt bill;
 
         public Tray Tray => tray;
         public Receipt Bill => bill;
+        public Transform CustomerPoint => customerPoint;
         public Order Order => bill != null ? bill.Order : null;
 
         /// <summary>할당이나 트레이 내용이 바뀌었을 때.</summary>

@@ -56,8 +56,6 @@ namespace CinemaRush.Orders
         public float Patience { get; }
         /// <summary>남은 인내심(초). 호출하면 더 줄지 않는다.</summary>
         public float Remaining { get; internal set; }
-        /// <summary>호출한 뒤 수령까지 남은 시간(초).</summary>
-        internal float PickupIn { get; set; }
         public OrderState State { get; internal set; }
 
         public Order(int number, IReadOnlyList<OrderLine> lines, float patience)
