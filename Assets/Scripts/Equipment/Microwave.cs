@@ -49,6 +49,10 @@ namespace CinemaRush.Kitchen
         public override float TimerFill => Cooking ? Mathf.Clamp01(timer / recipe.CookSeconds) : 0f;
         public override int TimerSeconds => Cooking && timer > 0f ? Mathf.CeilToInt(timer) : -1;
 
+        public override Sprite ResultIcon =>
+            Cooking ? (recipe.Result != null ? recipe.Result.Icon : null)
+            : finished && food != null && food.Item != null ? food.Item.Icon : null;
+
         private void Awake()
         {
             if (settings == null || door == null || turntable == null || foodAnchor == null)

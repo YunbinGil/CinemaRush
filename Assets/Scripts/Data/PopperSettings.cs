@@ -17,6 +17,12 @@ namespace CinemaRush.Data
         [Tooltip("탄 팝콘 내부 청소에 걸리는 시간(초)")]
         [SerializeField, Min(0.1f)] private float cleanSeconds = 3f;
 
+        [Header("타이머 링 그림")]
+        [Tooltip("조리 중·완성일 때 링 가운데에 띄울 그림")]
+        [SerializeField] private Sprite popcornIcon;
+        [Tooltip("탔을 때 띄울 그림")]
+        [SerializeField] private Sprite burntIcon;
+
         [Header("조리 중 솥 흔들림")]
         [Tooltip("시소처럼 좌우로 기우는 최대 각도(도). 0이면 흔들지 않는다")]
         [SerializeField, Min(0f)] private float potRockAngle = 6f;
@@ -46,6 +52,8 @@ namespace CinemaRush.Data
         public float CookSeconds => cookSeconds;
         public float BurnGraceSeconds => burnGraceSeconds;
         public float CleanSeconds => cleanSeconds;
+        public Sprite PopcornIcon => popcornIcon;
+        public Sprite BurntIcon => burntIcon;
         public float PotRockAngle => potRockAngle;
         public float PotRockCyclesPerSecond => potRockCyclesPerSecond;
         public float PotRockBlendSeconds => potRockBlendSeconds;

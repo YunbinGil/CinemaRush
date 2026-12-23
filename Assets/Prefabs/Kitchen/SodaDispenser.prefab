@@ -299,6 +299,7 @@ MonoBehaviour:
   settings: {fileID: 11400000, guid: e5f7d7f01259f044189f5b5c77aa9b02, type: 2}
   alwaysWarmUp: 0
   warmupLabel: "\uC900\uBE44\uC911"
+  requiredToOpen: 0
 --- !u!114 &1104823541363564184
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -374,6 +375,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Kitchen.WarmupBoardEntry
   displayName: "\uC74C\uB8CC \uB514\uC2A4\uD39C\uC11C"
   timerAnchorOffset: {x: 0, y: 0, z: 0}
+  boardOrder: 30
   state: {fileID: 3391917696443122364}
 --- !u!1 &319536702925694961
 GameObject:

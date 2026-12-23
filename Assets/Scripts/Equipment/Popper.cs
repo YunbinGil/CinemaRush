@@ -99,6 +99,15 @@ namespace CinemaRush.Kitchen
 
         public override bool TimerWarning => phase == PopperPhase.Ready || phase == PopperPhase.Burnt;
 
+        public override BoardColumn Column => BoardColumn.Left;
+
+        public override Sprite ResultIcon => phase switch
+        {
+            PopperPhase.Cooking or PopperPhase.Ready or PopperPhase.Popped => settings.PopcornIcon,
+            PopperPhase.Burnt or PopperPhase.Cleaning => settings.BurntIcon,
+            _ => null,
+        };
+
         /// <summary>조리가 완료되어 전원을 꺼야 하는 시점(완료 알림음 연결 지점).</summary>
         public event Action CookingCompleted;
         /// <summary>제때 전원을 꺼서 팝콘 스폰이 시작된 시점.</summary>

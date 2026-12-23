@@ -13,7 +13,6 @@ GameObject:
   - component: {fileID: 6436874999922535036}
   - component: {fileID: 8519062578463311950}
   - component: {fileID: 248640366588049728}
-  - component: {fileID: 8055641235661142113}
   m_Layer: 0
   m_Name: OrderMonitor
   m_TagString: Untagged
@@ -102,21 +101,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Kitchen.MonitorStation
   state: {fileID: 6291251605614815748}
---- !u!114 &8055641235661142113
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5190171725630563198}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4b1ff660d1c06a142bafe1de96f984f5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Kitchen.WarmupBoardEntry
-  displayName: "\uC8FC\uBB38 \uBAA8\uB2C8\uD130"
-  timerAnchorOffset: {x: 0, y: 0, z: 0}
-  state: {fileID: 6291251605614815748}
+  touch: {fileID: 0}
 --- !u!1 &5358968972463748695
 GameObject:
   m_ObjectHideFlags: 0

@@ -73,6 +73,13 @@ namespace CinemaRush.Kitchen
 
         public override bool TimerWarning => phase == Phase.Ready || phase == Phase.Burnt;
 
+        // 튀기는 중에는 완성될 음식을, 그 뒤로는 바구니에 든 음식(익은 것·탄 것)을 보여 준다.
+        public override Sprite ResultIcon =>
+            phase == Phase.Cooking ? IconOf(recipe.Result)
+            : food != null ? IconOf(food.Item) : null;
+
+        private static Sprite IconOf(ItemData item) => item != null ? item.Icon : null;
+
         /// <summary>투입과 동시에 조리가 시작되므로 별도의 시작 스위치가 없다.</summary>
         public override bool StartWork() => false;
 

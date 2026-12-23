@@ -4,9 +4,16 @@ using UnityEngine;
 
 namespace CinemaRush.Kitchen
 {
+    /// <summary>[F3] 현황판에서 설비가 놓이는 열.</summary>
+    public enum BoardColumn
+    {
+        Left,
+        Right,
+    }
+
     /// <summary>
     /// 모든 설비(팝퍼기, 튀김기, 전자레인지 등)의 베이스. 상태·진행 게이지·남은 시간을 공통으로 노출해
-    /// 설비별 타이머 링과 [F1] 통합 현황판이 설비 종류를 몰라도 읽을 수 있게 한다.
+    /// 설비별 타이머 링과 [F3] 통합 현황판이 설비 종류를 몰라도 읽을 수 있게 한다.
     /// 설비별 세부 단계는 파생 클래스가 따로 갖고, 여기에는 공통 상태와 표시용 값으로만 반영한다.
     /// </summary>
     public abstract class Equipment : MonoBehaviour
@@ -15,7 +22,11 @@ namespace CinemaRush.Kitchen
         [Tooltip("조준 타이머를 설비 중앙에서 띄울 거리(월드, m). 작은 설비는 키 안내와 겹치지 않게 위로 올린다")]
         [SerializeField] private Vector3 timerAnchorOffset;
 
+        [Tooltip("[F3] 현황판의 같은 열 안에서 위에서부터 놓는 순서(작을수록 위). 같으면 씬의 x, z 위치 순")]
+        [SerializeField] private int boardOrder;
+
         public Vector3 TimerAnchorOffset => timerAnchorOffset;
+        public int BoardOrder => boardOrder;
 
         private static readonly List<Equipment> instances = new List<Equipment>();
 
@@ -52,6 +63,10 @@ namespace CinemaRush.Kitchen
 
         /// <summary>[F3] 현황판에 올릴지. 조리 설비가 아니면 false(조준 타이머는 그대로 나온다).</summary>
         public virtual bool ShowOnBoard => true;
+        /// <summary>[F3] 현황판에서 놓일 열. 왼쪽은 팝퍼기, 음료 디스펜서, 추가 예정인 grill(오징어 굽기)이고, 나머지는 오른쪽이다.</summary>
+        public virtual BoardColumn Column => BoardColumn.Right;
+        /// <summary>타이머 링 가운데에 보여 줄 만들어지는 음식 그림. 탄 뒤에는 탄 그림. 음식이 없으면 null.</summary>
+        public virtual Sprite ResultIcon => null;
         public EquipState State { get; private set; } = EquipState.Idle;
 
         /// <summary>작동 중 진행률 0~1. 대기 중에는 0, 완료 후에는 1.</summary>
