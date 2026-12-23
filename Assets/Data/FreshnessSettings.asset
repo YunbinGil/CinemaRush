@@ -1,0 +1,16 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cce306e6a7ccafd42bfb17716d9cae0b, type: 3}
+  m_Name: FreshnessSettings
+  m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Data.FreshnessSettings
+  threePipRatio: 0.5
+  twoPipRatio: 0.16666667

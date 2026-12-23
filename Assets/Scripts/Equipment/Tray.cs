@@ -55,7 +55,8 @@ namespace CinemaRush.Kitchen
                 // 잠근 뒤에 올린 물건도 고정한다.
                 if (Locked && child.TryGetComponent(out Rigidbody body)) body.isKinematic = true;
                 ItemData item = pickup.Item;
-                if (item == null || item.Kind == ItemKind.Receipt) continue;
+                // 상한 음식은 올려 둬도 판매할 수 없으므로 세지 않는다.
+                if (item == null || item.Kind == ItemKind.Receipt || Perishable.IsSpoiledFood(child.gameObject)) continue;
                 contents.TryGetValue(item, out int count);
                 contents[item] = count + 1;
             }

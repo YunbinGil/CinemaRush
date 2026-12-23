@@ -13,6 +13,8 @@ namespace CinemaRush.UI
     {
         [SerializeField] private Image mainIcon;
         [SerializeField] private Image subIcon;
+        [SerializeField] private FreshnessPips mainFreshness;
+        [SerializeField] private FreshnessPips subFreshness;
         [Tooltip("메인 물건이 바뀔 때 슬롯 위에 잠깐 뜨는 이름")]
         [SerializeField] private HintPopup itemName;
         [Tooltip("자세히 보기 중일 때만 켜지는 안내")]
@@ -50,7 +52,19 @@ namespace CinemaRush.UI
             SetInspecting(bound.IsInspecting);
         }
 
+        private void OnEnable() => Perishable.Spoiled += AnnounceSpoiled;
+
+        private void OnDisable() => Perishable.Spoiled -= AnnounceSpoiled;
+
         private void OnDestroy() => Unbind();
+
+        // 손에 든 음식은 조준할 수 없으므로 상하는 순간 이름으로 알린다.
+        private void AnnounceSpoiled(Perishable food)
+        {
+            ItemInstance main = bound?.Inventory.MainSlot;
+            if (itemName == null || main == null || main.View != food.gameObject || bound.IsInspecting) return;
+            itemName.Show($"상한 {main.Data.DisplayName}");
+        }
 
         private void Unbind()
         {
@@ -106,7 +120,14 @@ namespace CinemaRush.UI
             ItemInstance main = bound.Inventory.MainSlot;
             SetIcon(mainIcon, main);
             SetIcon(subIcon, bound.Inventory.SubSlot);
+            SetFreshness(mainFreshness, main);
+            SetFreshness(subFreshness, bound.Inventory.SubSlot);
             Announce(main);
+        }
+
+        private static void SetFreshness(FreshnessPips pips, ItemInstance item)
+        {
+            if (pips != null) pips.SetFood(item != null ? item.View.GetComponent<Perishable>() : null);
         }
 
         private static void SetIcon(Image image, ItemInstance item)
@@ -126,6 +147,7 @@ namespace CinemaRush.UI
             if (main == null) itemName.Hide();
             else if (main.View.TryGetComponent(out Packaged _))
                 itemName.Show($"{main.Data.DisplayName}  <color=#FFD10D>[F]</color> 봉지 뜯기");
+            else if (Perishable.IsSpoiledFood(main.View)) itemName.Show($"상한 {main.Data.DisplayName}");
             else itemName.Show(main.Data.DisplayName);
         }
     }

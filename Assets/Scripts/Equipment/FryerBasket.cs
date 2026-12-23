@@ -12,7 +12,7 @@ namespace CinemaRush.Kitchen
     /// 완료 후 유예 시간 안에 건지지 않으면 탄 결과물이 된다. 조리 중에는 건질 수 없다.
     /// </summary>
     [RequireComponent(typeof(HighlightEffect))]
-    public class FryerBasket : Equipment, IInteractable
+    public class FryerBasket : Equipment, IInteractable, IFoodHolder
     {
         private enum Phase
         {
@@ -48,7 +48,7 @@ namespace CinemaRush.Kitchen
         public string Description => phase switch
         {
             Phase.Empty => "튀기기",
-            Phase.Lifted => food != null && food.Item != null ? $"{food.Item.DisplayName} 꺼내기" : "꺼내기",
+            Phase.Lifted => food != null && food.Item != null ? $"{food.DisplayName} 꺼내기" : "꺼내기",
             _ => "바구니 건지기",
         };
 
@@ -167,7 +167,11 @@ namespace CinemaRush.Kitchen
         }
 
         /// <summary>바구니의 음식을 없애고 비운다.</summary>
-        public void DebugClear()
+        public void DebugClear() => DiscardFood();
+
+        public Perishable HeldFood => food != null && food.TryGetComponent(out Perishable held) ? held : null;
+
+        public void DiscardFood()
         {
             if (!enabled) return;
             if (food != null)
@@ -203,7 +207,8 @@ namespace CinemaRush.Kitchen
         private static CookRecipe HeldRecipe(PlayerHands hands)
         {
             ItemInstance main = hands != null ? hands.Inventory.MainSlot : null;
-            return main != null && main.View.TryGetComponent(out IFryable fryable) ? fryable.FryRecipe : null;
+            return main != null && !Perishable.IsSpoiledFood(main.View) && main.View.TryGetComponent(out IFryable fryable)
+                ? fryable.FryRecipe : null;
         }
 
         private bool TryLoad(PlayerHands hands)

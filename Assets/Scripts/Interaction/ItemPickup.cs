@@ -28,13 +28,37 @@ namespace CinemaRush.Interaction
         private bool clickOrPick;          // 좌클릭과 [E]를 두 줄로 함께 안내한다
         private string clickOrPickSource;
         private string clickOrPickDescription;
+        private string spoiledName;
+        private string pickUpName;
+        private string pickUpDescription;
 
         public ItemData Item => item;
         public string KeyHint => combineReady ? "F" : unwrapReady ? "F\nE" : clickOrPick ? "좌클릭\nE"
             : clickDescription != null ? "좌클릭" : "E";
         public string Description => combineReady ? combinable.CombineDescription
             : unwrapReady ? unwrapDescription
-            : clickOrPick ? clickOrPickDescription : clickDescription ?? (item != null ? $"{item.DisplayName} 줍기" : "줍기");
+            : clickOrPick ? clickOrPickDescription : clickDescription ?? PickUpDescription;
+
+        /// <summary>화면에 보여 줄 이름. 상한 음식은 앞에 표시한다.</summary>
+        public string DisplayName => item == null ? string.Empty
+            : !Perishable.IsSpoiledFood(gameObject) ? item.DisplayName
+            : spoiledName ??= $"상한 {item.DisplayName}";
+
+        private string PickUpDescription
+        {
+            get
+            {
+                if (item == null) return "줍기";
+                string name = DisplayName;
+                if (pickUpName != name)
+                {
+                    pickUpName = name;
+                    pickUpDescription = $"{name} 줍기";
+                }
+                return pickUpDescription;
+            }
+        }
+
         public HighlightEffect Highlight => highlight != null ? highlight : (highlight = GetComponent<HighlightEffect>());
 
         private void Awake()
@@ -43,6 +67,7 @@ namespace CinemaRush.Interaction
             packaged = GetComponent<Packaged>();
             clickable = GetComponent<IClickable>();
             colliders = GetComponentsInChildren<Collider>(true);   // 나중에 켜지는 부품(뚜껑 등)도 포함
+            if (item != null && item.ShelfLifeSeconds > 0f) StartFreshness(item.ShelfLifeSeconds);
         }
 
         public bool CanInteract(PlayerHands hands)
@@ -98,8 +123,16 @@ namespace CinemaRush.Interaction
         public void SetItem(ItemData next)
         {
             item = next;
+            spoiledName = null;
             // 트레이에 올려 둔 채로 바뀌면 수량을 다시 센다.
             if (transform.parent != null && transform.parent.TryGetComponent(out Tray tray)) tray.Refresh();
+        }
+
+        /// <summary>신선도를 새로 시작한다. 조합 결과물은 재료의 제한 시간을 여기로 넘겨받는다.</summary>
+        public void StartFreshness(float shelfLife)
+        {
+            if (!TryGetComponent(out Perishable food)) food = gameObject.AddComponent<Perishable>();
+            food.Begin(shelfLife);
         }
 
         public void OnPicked() => SetPhysical(false);

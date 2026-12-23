@@ -40,6 +40,8 @@ namespace CinemaRush.Player
         private Vector3 lastHitPoint;
         private string shownKey;
         private string shownDescription;
+        private Perishable targetFood;
+        private IFoodHolder targetHolder;
 
         /// <summary>
         /// 대상이 조작을 처리했을 때(버튼 누르기, 문 여닫기 등). 조준했던 콜라이더와 지점, 누른 키를 함께 넘긴다.
@@ -285,6 +287,7 @@ namespace CinemaRush.Player
                 target.Highlight.ClearHover();
 
             target = next;
+            FindFood(next as Component);
             shownKey = null;
             shownDescription = null;
 
@@ -301,9 +304,18 @@ namespace CinemaRush.Player
             }
         }
 
+        private void FindFood(Component component)
+        {
+            targetFood = component != null ? component.GetComponent<Perishable>() : null;
+            targetHolder = component != null ? component.GetComponentInParent<IFoodHolder>() : null;
+        }
+
         private void RefreshHover()
         {
             if (hoverUI == null) return;
+
+            // 설비 안의 음식은 조준을 유지한 채로도 바뀌므로 매번 넘긴다.
+            hoverUI.SetFood(targetHolder != null ? targetHolder.HeldFood : targetFood);
 
             string key = target.KeyHint;
             string description = target.Description;

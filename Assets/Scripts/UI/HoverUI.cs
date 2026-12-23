@@ -1,3 +1,4 @@
+using CinemaRush.Kitchen;
 using TMPro;
 using UnityEngine;
 
@@ -12,6 +13,8 @@ namespace CinemaRush.UI
     {
         [SerializeField] private TMP_Text keyText;
         [SerializeField] private TMP_Text descriptionText;
+        [Tooltip("조준한 음식의 남은 신선도")]
+        [SerializeField] private FreshnessPips freshness;
 
         [Header("위치")]
         [Tooltip("대상 기준점에서 화면상으로 얼마나 띄울지(캔버스 단위). 패널은 기준점 위쪽에 놓인다")]
@@ -49,6 +52,12 @@ namespace CinemaRush.UI
             else slideUntil = Time.unscaledTime + slideDuration;   // 대상이 바뀌어 다시 Show 된 경우
             visible = true;
             group.alpha = 1f;
+        }
+
+        /// <summary>조준한 대상에 든 음식. 없으면 null.</summary>
+        public void SetFood(Perishable food)
+        {
+            if (freshness != null) freshness.SetFood(food);
         }
 
         public void Hide()
