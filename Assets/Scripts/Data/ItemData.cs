@@ -15,11 +15,14 @@ namespace CinemaRush.Data
         [Tooltip("true면 손에 든 채 검사(살펴보기)할 수 있다.")]
         [SerializeField] private bool canInspect;
         [SerializeField] private GameObject prefab;
+        [Tooltip("인벤토리 슬롯에 띄우는 그림")]
+        [SerializeField] private Sprite icon;
 
         public string Id => id;
         public string DisplayName => displayName;
         public ItemKind Kind => kind;
         public bool CanInspect => canInspect;
         public GameObject Prefab => prefab;
+        public Sprite Icon => icon;
     }
 }

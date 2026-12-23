@@ -17,6 +17,7 @@ MonoBehaviour:
   kind: 6
   canInspect: 0
   prefab: {fileID: 3571762601217364994, guid: 6a161b726b984f249b6c6ad47994e2d9, type: 3}
+  icon: {fileID: 21300000, guid: 939e9a7be84dd074db9a8b4003eb8230, type: 3}
   category: 0
   price: 5000
   cookRecipes: []
