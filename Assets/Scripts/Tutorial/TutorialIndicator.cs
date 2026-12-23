@@ -8,7 +8,7 @@ namespace CinemaRush.Tutorial
 {
     /// <summary>
     /// 노란 강조 대상을 화살표로 가리킨다. 화면 안이면 대상 위에서 아래를 가리키고, 화면 밖이면 가장자리에서 방향을 가리킨다.
-    /// 가까이 있는 대상은 화살표 하나로 묶는다. 화살표 오브젝트는 씬에 미리 두며, 원본 그림은 오른쪽(&gt;)을 향한다.
+    /// 가까이 있는 대상은 화살표 하나로 묶고, 멀어서 화면에서만 겹치는 화살표는 좌우로 벌린다. 화살표 오브젝트는 씬에 미리 두며, 원본 그림은 오른쪽(&gt;)을 향한다.
     /// </summary>
     public class TutorialIndicator : MonoBehaviour
     {
@@ -22,24 +22,42 @@ namespace CinemaRush.Tutorial
         [SerializeField, Min(0f)] private float mergeDistance = 1.2f;
         [Tooltip("대상 윗면에서 화살표까지의 화면 거리(캔버스 단위)")]
         [SerializeField, Min(0f)] private float lift = 70f;
+        [Tooltip("화면 안 화살표끼리 이보다 가까우면 좌우로 벌린다(캔버스 단위)")]
+        [SerializeField, Min(0f)] private float arrowSpacing = 84f;
         [Tooltip("화면 밖 대상을 가리킬 때 가장자리에서 띄우는 거리(캔버스 단위)")]
         [SerializeField, Min(0f)] private float edgeMargin = 90f;
         [SerializeField, Min(0f)] private float bobDistance = 14f;
         [SerializeField, Min(0f)] private float bobPerSecond = 1.6f;
 
+        private const int SpreadIterations = 20;
+
         private readonly List<Bounds> clusters = new List<Bounds>();
+        private Vector2[] positions;
+        private Vector2[] directions;
+        private bool[] onScreens;
+
+        private void Awake()
+        {
+            positions = new Vector2[arrows.Length];
+            directions = new Vector2[arrows.Length];
+            onScreens = new bool[arrows.Length];
+        }
 
         private void LateUpdate()
         {
             clusters.Clear();
             if (tutorial.IsRunning && !MonitorZoomView.IsOpen && !SettingsMenuUI.IsOpen) Collect();
 
+            int count = Mathf.Min(clusters.Count, arrows.Length);
+            for (int i = 0; i < count; i++) Project(i, clusters[i]);
+            Spread(count);
+
             float bob = Mathf.Sin(Time.unscaledTime * bobPerSecond * Mathf.PI * 2f) * bobDistance;
             for (int i = 0; i < arrows.Length; i++)
             {
-                bool used = i < clusters.Count;
+                bool used = i < count;
                 if (arrows[i].gameObject.activeSelf != used) arrows[i].gameObject.SetActive(used);
-                if (used) Place(arrows[i], clusters[i], bob);
+                if (used) Place(arrows[i], positions[i], directions[i], bob);
             }
         }
 
@@ -68,7 +86,7 @@ namespace CinemaRush.Tutorial
             }
         }
 
-        private void Place(RectTransform arrow, Bounds bounds, float bob)
+        private void Project(int index, Bounds bounds)
         {
             var top = new Vector3(bounds.center.x, bounds.max.y, bounds.center.z);
             Vector3 local = viewCamera.transform.InverseTransformPoint(top);
@@ -100,6 +118,37 @@ namespace CinemaRush.Tutorial
                 position = direction * reach;
             }
 
+            positions[index] = position;
+            directions[index] = direction;
+            onScreens[index] = onScreen;
+        }
+
+        // 겹친 두 화살표를 겹친 만큼의 절반씩 밀어내기를 되풀이한다. 가장자리의 방향 화살표는 옮기지 않는다.
+        private void Spread(int count)
+        {
+            float limit = area.rect.width * 0.5f - edgeMargin;
+            for (int pass = 0; pass < SpreadIterations; pass++)
+            {
+                bool moved = false;
+                for (int i = 0; i < count; i++)
+                for (int j = i + 1; j < count; j++)
+                {
+                    if (!onScreens[i] || !onScreens[j]) continue;
+                    Vector2 gap = positions[j] - positions[i];
+                    float overlap = arrowSpacing - Mathf.Abs(gap.x);
+                    if (overlap <= 0.5f || Mathf.Abs(gap.y) >= arrowSpacing) continue;
+
+                    float push = (gap.x >= 0f ? overlap : -overlap) * 0.5f;
+                    positions[i].x = Mathf.Clamp(positions[i].x - push, -limit, limit);
+                    positions[j].x = Mathf.Clamp(positions[j].x + push, -limit, limit);
+                    moved = true;
+                }
+                if (!moved) return;
+            }
+        }
+
+        private void Place(RectTransform arrow, Vector2 position, Vector2 direction, float bob)
+        {
             arrow.anchoredPosition = position + direction * bob;
             arrow.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg);
         }
