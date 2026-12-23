@@ -36,6 +36,7 @@ namespace CinemaRush.EditorTools
                 case "Item_popcorn_bucket_regular": Bucket(m, 0.62f, 0.45f, 1.45f, 12, false); break;
                 case "Item_popcorn_bucket_large": Bucket(m, 0.82f, 0.58f, 1.55f, 16, false); break;
                 case "Menu_popcorn_regular": Bucket(m, 0.62f, 0.45f, 1.45f, 12, true); break;
+                case "popcorn_burnt": Bucket(m, 0.62f, 0.45f, 1.45f, 12, true, BurntCorn); break;
                 case "Item_corn_cup": CornCup(m); break;
                 case "Item_soda_cup": SodaCup(m); break;
                 case "Item_soda_lid": Lid(m); break;
@@ -127,7 +128,10 @@ namespace CinemaRush.EditorTools
             m.Rotate(Quaternion.Euler(0f, 0f, 38f) * Quaternion.Euler(-30f, 0f, 0f));
         }
 
-        private static void Bucket(LowPolyModel m, float top, float bottom, float height, int sides, bool filled)
+        private static readonly Color[] PoppedCorn = { Hex("F6E7B4"), Hex("FBF0CC"), Hex("EBC866") };
+        private static readonly Color[] BurntCorn = { Hex("46302C"), Hex("2A1D1C"), Hex("6B4A32") };
+
+        private static void Bucket(LowPolyModel m, float top, float bottom, float height, int sides, bool filled, Color[] corn = null)
         {
             float inner = 0.06f;
             m.Lathe(new[]
@@ -141,7 +145,7 @@ namespace CinemaRush.EditorTools
             if (filled)
             {
                 var random = new Random(7);
-                Color[] corn = { Hex("F6E7B4"), Hex("FBF0CC"), Hex("EBC866") };
+                corn ??= PoppedCorn;
                 for (int layer = 0; layer < 3; layer++)
                 {
                     float radius = (top - 0.14f) * (1f - layer * 0.3f);

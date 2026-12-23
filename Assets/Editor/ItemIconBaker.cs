@@ -18,6 +18,8 @@ namespace CinemaRush.EditorTools
         private const string ItemFolder = "Assets/Data/Items";
         private const string OutputFolder = "Assets/Imported/0Selected/UI/Inventory/Generated";
         private const int Size = 512;
+        // 품목(ItemData)이 없는 그림. 파일만 굽고, 쓰는 쪽(PopperSettings 등)에서 직접 지정한다.
+        private static readonly string[] LooseIcons = { "popcorn_burnt" };
         private const float Margin = 1.08f;
 
         [MenuItem("CinemaRush/아이템 아이콘 굽기")]
@@ -37,6 +39,13 @@ namespace CinemaRush.EditorTools
                 File.WriteAllBytes(path, Render(model));
                 Import(path);
                 Assign(item, AssetDatabase.LoadAssetAtPath<Sprite>(path));
+                count++;
+            }
+            foreach (string name in LooseIcons)
+            {
+                string path = $"{OutputFolder}/Icon_{name}.png";
+                File.WriteAllBytes(path, Render(LowPolyIconModels.Create(name)));
+                Import(path);
                 count++;
             }
             AssetDatabase.SaveAssets();

@@ -1472,6 +1472,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Kitchen.Microwave
   displayName: "\uC804\uC790\uB808\uC778\uC9C0"
   timerAnchorOffset: {x: 0, y: 0.3, z: 0}
+  boardOrder: 20
   settings: {fileID: 11400000, guid: 042b300411ed3234b9aac867369cb471, type: 2}
   door: {fileID: 5948728677414003953}
   turntable: {fileID: 1253498650898267538}

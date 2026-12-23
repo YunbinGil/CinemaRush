@@ -611,6 +611,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Kitchen.MachineReadyState
   settings: {fileID: 11400000, guid: e5f7d7f01259f044189f5b5c77aa9b02, type: 2}
   alwaysWarmUp: 1
+  warmupLabel: "\uC608\uC5F4 \uC911"
+  requiredToOpen: 0
 --- !u!114 &4439912609533409521
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1261,6 +1263,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Kitchen.FryerBasket
   displayName: "\uD280\uAE40\uAE30(\uC88C)"
   timerAnchorOffset: {x: 0, y: 0.25, z: 0}
+  boardOrder: 10
   settings: {fileID: 11400000, guid: 8259f37ac86274a4aadf1e894942b702, type: 2}
   oil: {fileID: 5740864925726970375}
   oilSlot: 0
@@ -1327,6 +1330,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Kitchen.FryerBasket
   displayName: "\uD280\uAE40\uAE30(\uC6B0)"
   timerAnchorOffset: {x: 0, y: 0.25, z: 0}
+  boardOrder: 11
   settings: {fileID: 11400000, guid: 8259f37ac86274a4aadf1e894942b702, type: 2}
   oil: {fileID: 5740864925726970375}
   oilSlot: 1
