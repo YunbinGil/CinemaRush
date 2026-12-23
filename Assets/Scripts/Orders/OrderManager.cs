@@ -46,9 +46,19 @@ namespace CinemaRush.Orders
         /// <summary>어떤 이유로든 주문이 목록에서 빠질 때. 영수증을 치우는 쪽이 듣는다.</summary>
         public event Action<Order> Removed;
 
-        private void OnEnable() => gameManager.OnStateChanged += HandleState;
+        private void OnEnable()
+        {
+            gameManager.OnStateChanged += HandleState;
+            SodaTower.AvailabilityChanged += HandleSodaAvailability;
+            Changed += UpdateSodaDemand;
+        }
 
-        private void OnDisable() => gameManager.OnStateChanged -= HandleState;
+        private void OnDisable()
+        {
+            gameManager.OnStateChanged -= HandleState;
+            SodaTower.AvailabilityChanged -= HandleSodaAvailability;
+            Changed -= UpdateSodaDemand;
+        }
 
         private void Update()
         {
@@ -108,9 +118,10 @@ namespace CinemaRush.Orders
             return true;
         }
 
-        /// <summary>접수해 픽업존에 할당한 주문인지.</summary>
+        /// <summary>접수해 픽업존에 할당한 주문인지. 음료가 든 주문은 디스펜서가 한 대라도 켜져 있어야 한다.</summary>
         public bool CanCall(Order order) =>
-            order != null && order.State == OrderState.Accepted && zones.ContainsKey(order);
+            order != null && order.State == OrderState.Accepted && zones.ContainsKey(order)
+            && (!order.HasDrink || SodaTower.CanFulfillSoda);
 
         /// <summary>할당한 주문의 손님을 부른다. 누락 품목이 있어도 부를 수 있다.</summary>
         public bool Call(Order order)
@@ -215,6 +226,18 @@ namespace CinemaRush.Orders
                 order.Remaining = Mathf.Max(0f, order.Remaining - delta * rate);
                 if (order.Remaining <= 0f) Expire(order);
             }
+        }
+
+        // 디스펜서를 켜거나 끄면 호출할 수 있는 주문이 달라지므로 화면이 다시 읽게 한다.
+        private void HandleSodaAvailability() => Changed?.Invoke();
+
+        // 아직 호출하지 않은 음료 주문 수. 디스펜서가 모두 꺼져 있으면 이 수에 따라 느낌표가 뜬다.
+        private void UpdateSodaDemand()
+        {
+            int count = 0;
+            foreach (var order in orders)
+                if (order.State != OrderState.Called && order.HasDrink) count++;
+            SodaTower.SetPendingSodaOrders(count);
         }
 
         // 마감 때 호출한 주문은 바로 판정하고, 나머지는 벌점 없이 지운다.
