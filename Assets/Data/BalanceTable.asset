@@ -105,9 +105,9 @@ MonoBehaviour:
   minLines: 1
   maxLines: 2
   patienceSeconds: 90
-  patiencePerThousand: 3
+  patiencePerThousand: 10
   unacceptedPatienceRate: 0.5
   startingStars: 3
-  successStars: 0.05
+  successStars: 0.1
   missingStars: -0.2
   leaveStars: -0.2
