@@ -1,0 +1,14 @@
+﻿id,이름,구매단위,초기재고,구매가격
+test_cup,테스트 컵,10,10,0
+test_food,테스트 핫도그(검사 가능),10,10,0
+test_sauce,테스트 소스,10,10,0
+corn,옥수수,25,25,12000
+sauce_ketchup,케찹,10,10,1000
+sauce_mustard,머스타드,10,10,1000
+sauce_pickle,피클,10,10,1500
+popcorn_bucket_large,팝콘통(L),10,30,1500
+popcorn_bucket_regular,팝콘통(R),10,30,1000
+soda_cup,소다 컵,10,30,800
+soda_lid,뚜껑,10,30,300
+sausage_raw,생소시지,10,10,10000
+bun_packed,포장 핫도그빵,10,10,5000

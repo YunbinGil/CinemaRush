@@ -1,0 +1,8 @@
+﻿구분,id,이름,가격
+단품,hotdog,핫도그,5900
+단품,popcorn_large,오리지널 팝콘(L),6500
+단품,popcorn_regular,오리지널 팝콘(R),5500
+단품,soda,탄산,3900
+콤보,combo_double,더블콤보,16900
+콤보,combo_hotdog,핫도그콤보,15900
+콤보,love,러브콤보,13400
