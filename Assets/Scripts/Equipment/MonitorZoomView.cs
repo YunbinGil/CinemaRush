@@ -80,6 +80,17 @@ namespace CinemaRush.Kitchen
             if (exitHint != null) exitHint.Show("Q", "나가기");
         }
 
+        /// <summary>돌아오는 연출 없이 바로 닫는다. 열려 있는 화면이 없으면 아무것도 하지 않는다.</summary>
+        public static void CloseImmediately()
+        {
+            var view = current;
+            if (view == null) return;
+            view.StopAllCoroutines();
+            view.moving = false;
+            if (view.exitHint != null) view.exitHint.Hide();
+            view.Restore();
+        }
+
         public void Close()
         {
             if (current != this) return;

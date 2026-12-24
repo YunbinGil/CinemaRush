@@ -87,6 +87,13 @@ namespace CinemaRush.UI
             if (closeHint != null) closeHint.Show("Q", "닫기");
         }
 
+        /// <summary>보고 있던 빌지나 영수증을 연출 없이 바로 닫는다.</summary>
+        public void ForceClose()
+        {
+            hands.EndInspect();
+            Close();
+        }
+
         private void Close()
         {
             if (zone != null) zone.Changed -= Refresh;

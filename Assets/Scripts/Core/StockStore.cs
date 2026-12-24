@@ -46,7 +46,7 @@ namespace CinemaRush.Core
         /// <summary>담은 것을 한 번에 산다. 영업 중이거나 잔고가 모자라면 아무것도 사지 않고 false.</summary>
         public bool TryBuy(IReadOnlyDictionary<ItemData, int> order)
         {
-            if (!IsOpenForPurchase || !economy.TrySpend(PriceOf(order))) return false;
+            if (!IsOpenForPurchase || !economy.TrySpend(MoneySource.Supplies, PriceOf(order))) return false;
             foreach (var line in order) stock.Buy(line.Key, line.Value);
             return true;
         }

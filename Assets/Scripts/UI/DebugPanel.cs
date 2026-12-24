@@ -107,8 +107,14 @@ namespace CinemaRush.UI
         private void Update()
         {
             var keyboard = Keyboard.current;
-            // 모니터 확대 중에 열고 닫으면 플레이어 조작이 먼저 켜지므로 막는다.
-            if (keyboard != null && keyboard.backquoteKey.wasPressedThisFrame && !MonitorZoomView.IsOpen && !SettingsMenuUI.IsOpen) SetOpen(!IsOpen);
+            // 모니터 확대나 정산 중에 열고 닫으면 플레이어 조작이 먼저 켜지므로 막는다.
+            if (keyboard != null && keyboard.backquoteKey.wasPressedThisFrame && !MonitorZoomView.IsOpen && !SettingsMenuUI.IsOpen && !SettlementUI.IsOpen) SetOpen(!IsOpen);
+        }
+
+        /// <summary>열려 있으면 닫는다.</summary>
+        public void Close()
+        {
+            if (IsOpen) SetOpen(false);
         }
 
         private void SetOpen(bool open)

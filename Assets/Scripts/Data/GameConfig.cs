@@ -21,6 +21,12 @@ namespace CinemaRush.Data
         [SerializeField, Min(0)] private int targetRevenue = 1000000;
         [SerializeField, Range(0f, 5f)] private float targetStars = 4f;
 
+        [Header("정산")]
+        [Tooltip("정산 때 잔고에서 빠지는 하루 고정비(원). 지금은 두지 않아 0")]
+        [SerializeField, Min(0)] private int dailyFixedCost;
+        [Tooltip("잔고가 이 일수만큼 연속으로 마이너스이면 폐업")]
+        [SerializeField, Min(1)] private int bankruptNegativeDays = 3;
+
         public int OpenHour => openHour;
         public int CloseHour => closeHour;
         public float SecondsPerGameHour => secondsPerGameHour;
@@ -28,6 +34,8 @@ namespace CinemaRush.Data
         public int StartingMoney => startingMoney;
         public int TargetRevenue => targetRevenue;
         public float TargetStars => targetStars;
+        public int DailyFixedCost => dailyFixedCost;
+        public int BankruptNegativeDays => bankruptNegativeDays;
 
         private void OnValidate()
         {

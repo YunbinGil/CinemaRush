@@ -71,7 +71,7 @@ namespace CinemaRush.EditorTools
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        private static byte[] Render(LowPolyModel model)
+        internal static byte[] Render(LowPolyModel model)
         {
             Scene scene = EditorSceneManager.NewPreviewScene();
             var target = new RenderTexture(Size, Size, 24, RenderTextureFormat.ARGB32) { antiAliasing = 8 };
@@ -99,7 +99,7 @@ namespace CinemaRush.EditorTools
         }
 
         // 색마다 메시 하나. 꼭짓점을 공유하지 않으므로 법선이 면 단위가 된다.
-        private static List<Vector3> Spawn(Scene scene, LowPolyModel model, List<Object> created)
+        internal static List<Vector3> Spawn(Scene scene, LowPolyModel model, List<Object> created)
         {
             var points = new List<Vector3>();
             foreach (var (color, vertices) in model.Parts)
@@ -141,7 +141,7 @@ namespace CinemaRush.EditorTools
             return points;
         }
 
-        private static Camera CreateCamera(Scene scene)
+        internal static Camera CreateCamera(Scene scene)
         {
             var go = new GameObject("IconCamera");
             SceneManager.MoveGameObjectToScene(go, scene);
@@ -154,7 +154,7 @@ namespace CinemaRush.EditorTools
             return camera;
         }
 
-        private static void CreateLight(Scene scene, Vector3 euler, float intensity, Color color)
+        internal static void CreateLight(Scene scene, Vector3 euler, float intensity, Color color)
         {
             var go = new GameObject("IconLight");
             SceneManager.MoveGameObjectToScene(go, scene);
@@ -175,20 +175,21 @@ namespace CinemaRush.EditorTools
             camera.transform.position = new Vector3(bounds.center.x, bounds.center.y, bounds.min.z - 1f);
         }
 
-        private static Color[] Capture(Camera camera, Color background)
+        internal static Color[] Capture(Camera camera, Color background)
         {
             camera.backgroundColor = background;
             camera.Render();
 
-            RenderTexture.active = camera.targetTexture;
-            var texture = new Texture2D(Size, Size, TextureFormat.RGBA32, false);
-            texture.ReadPixels(new Rect(0, 0, Size, Size), 0, 0);
+            RenderTexture target = camera.targetTexture;
+            RenderTexture.active = target;
+            var texture = new Texture2D(target.width, target.height, TextureFormat.RGBA32, false);
+            texture.ReadPixels(new Rect(0, 0, target.width, target.height), 0, 0);
             Color[] pixels = texture.GetPixels();
             Object.DestroyImmediate(texture);
             return pixels;
         }
 
-        private static byte[] Encode(Color[] onBlack, Color[] onWhite)
+        internal static byte[] Encode(Color[] onBlack, Color[] onWhite, int width = Size, int height = Size)
         {
             var pixels = new Color[onBlack.Length];
             for (int i = 0; i < pixels.Length; i++)
@@ -203,7 +204,7 @@ namespace CinemaRush.EditorTools
                 pixels[i] = color;
             }
 
-            var texture = new Texture2D(Size, Size, TextureFormat.RGBA32, false);
+            var texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
             texture.SetPixels(pixels);
             byte[] png = texture.EncodeToPNG();
             Object.DestroyImmediate(texture);
