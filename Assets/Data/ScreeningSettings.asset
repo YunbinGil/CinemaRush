@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 690352a002a5a994c9efeb65474e5a89, type: 3}
+  m_Name: ScreeningSettings
+  m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Data.ScreeningSettings
+  dimSeconds: 2
+  adaptSeconds: 0.5
+  doorLightNear: 0.2
+  doorLightFar: 1.5
+  houseLampScale: 0.7
+  houseAmbientScale: 0.7
+  houseSpillScale: 0
+  darkAmbient: {r: 0.035, g: 0.04, b: 0.06, a: 1}
+  darkReflection: 0.03
+  wallLampEmission: {r: 0.07, g: 0.05, b: 0.04, a: 1}
+  screenLightIntensity: 9

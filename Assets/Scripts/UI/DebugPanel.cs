@@ -2,6 +2,7 @@ using CinemaRush.Data;
 using CinemaRush.Kitchen;
 using CinemaRush.Orders;
 using CinemaRush.Player;
+using CinemaRush.Screening;
 using CinemaRush.Tutorial;
 using TMPro;
 using UnityEngine;
@@ -60,6 +61,11 @@ namespace CinemaRush.UI
         [SerializeField] private Button tutorialNextButton;
         [SerializeField] private Button tutorialSkipButton;
 
+        [Header("상영관 (시간표가 생기기 전까지 손으로 켜고 끈다)")]
+        [Tooltip("관 번호 순서. 같은 자리의 버튼이 그 관을 켜고 끈다")]
+        [SerializeField] private ScreenRoom[] screenRooms;
+        [SerializeField] private Button[] screeningButtons;
+
         [Header("패널이 열린 동안 멈출 플레이어 조작")]
         [SerializeField] private PlayerController playerController;
         [SerializeField] private PlayerInteractor playerInteractor;
@@ -91,6 +97,11 @@ namespace CinemaRush.UI
             Bind(addOrderButton, () => orderManager.Create());
             Bind(tutorialNextButton, () => tutorial.CompleteAndAdvance());
             Bind(tutorialSkipButton, () => tutorial.Skip());
+            for (int i = 0; i < screeningButtons.Length; i++)
+            {
+                int room = i;
+                Bind(screeningButtons[i], () => ToggleScreening(room));
+            }
             if (panel != null) panel.SetActive(false);
         }
 
@@ -131,6 +142,13 @@ namespace CinemaRush.UI
         private void OnPhaseChanged(PopperPhase phase)
         {
             if (statusLabel != null && IsOpen) statusLabel.text = $"팝퍼기: {phase}";
+        }
+
+        private void ToggleScreening(int index)
+        {
+            var room = screenRooms[index];
+            room.SetScreening(!room.IsScreening);
+            if (statusLabel != null) statusLabel.text = $"{index + 1}관: 상영 {(room.IsScreening ? "시작" : "끝")}";
         }
 
         private void ForEachBasket(System.Action<FryerBasket> action)
