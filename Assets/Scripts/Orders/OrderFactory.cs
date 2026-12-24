@@ -4,14 +4,16 @@ using UnityEngine;
 
 namespace CinemaRush.Orders
 {
-    /// <summary><see cref="BalanceTable"/>의 후보에서 가중치대로 골라 주문을 만든다.</summary>
+    /// <summary><see cref="BalanceTable"/>의 후보에서 가중치대로 골라 주문을 만든다. 주문을 막은 메뉴와 콤보는 뺀다.</summary>
     public static class OrderFactory
     {
-        public static Order Create(int number, BalanceTable balance)
+        /// <summary>주문을 받을 수 있는 메뉴가 하나도 없으면 null.</summary>
+        public static Order Create(int number, BalanceTable balance, SalesBlock block)
         {
             var pool = new List<BalanceTable.OrderCandidate>();
             foreach (var candidate in balance.Candidates)
-                if (candidate.weight > 0f && (candidate.combo != null || candidate.item != null)) pool.Add(candidate);
+                if (candidate.weight > 0f && IsOnSale(candidate, block)) pool.Add(candidate);
+            if (pool.Count == 0) return null;
 
             var lines = new List<OrderLine>();
             int wanted = Random.Range(balance.MinLines, balance.MaxLines + 1);
@@ -25,6 +27,12 @@ namespace CinemaRush.Orders
             int price = 0;
             foreach (var line in lines) price += line.Price;
             return new Order(number, lines, balance.PatienceFor(price));
+        }
+
+        private static bool IsOnSale(BalanceTable.OrderCandidate candidate, SalesBlock block)
+        {
+            if (candidate.combo != null) return block == null || block.BlockerOf(candidate.combo) == null;
+            return candidate.item != null && (block == null || block.BlockerOf(candidate.item) == null);
         }
 
         private static BalanceTable.OrderCandidate Take(List<BalanceTable.OrderCandidate> pool)

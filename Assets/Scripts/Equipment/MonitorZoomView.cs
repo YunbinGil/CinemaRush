@@ -8,6 +8,7 @@ namespace CinemaRush.Kitchen
 {
     /// <summary>
     /// 모니터를 크게 보는 화면. 카메라를 화면 앞으로 옮기고 커서를 풀어 버튼을 누를 수 있게 한다. [Q]로 돌아온다.
+    /// 화면(주문 모니터, 관리 컴퓨터)마다 하나씩 두며, 한 번에 하나만 열린다.
     /// </summary>
     public class MonitorZoomView : MonoBehaviour
     {
@@ -32,14 +33,16 @@ namespace CinemaRush.Kitchen
         private Quaternion restLocalRotation;
         private bool moving;
 
-        /// <summary>확대 중(이동하는 동안 포함).</summary>
-        public static bool IsOpen { get; private set; }
+        private static MonitorZoomView current;
+
+        /// <summary>어느 화면이든 확대 중(이동하는 동안 포함).</summary>
+        public static bool IsOpen => current != null;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStatics() => IsOpen = false;
+        private static void ResetStatics() => current = null;
 
         /// <summary>카메라가 화면 앞으로 가거나 돌아오는 중.</summary>
-        public bool IsMoving => moving;
+        public static bool IsMoving => current != null && current.moving;
 
         private void Awake()
         {
@@ -49,13 +52,13 @@ namespace CinemaRush.Kitchen
 
         private void Update()
         {
-            if (IsOpen && !moving && !SettingsMenuUI.IsOpen && cancelAction.WasPressedThisFrame()) Close();
+            if (current == this && !moving && !SettingsMenuUI.IsOpen && cancelAction.WasPressedThisFrame()) Close();
         }
 
         public void Open()
         {
             if (IsOpen) return;
-            IsOpen = true;
+            current = this;
 
             // 플레이어 스크립트를 끄면 이동·시점이 멈추고 커서가 풀린다.
             playerController.enabled = false;
@@ -79,7 +82,7 @@ namespace CinemaRush.Kitchen
 
         public void Close()
         {
-            if (!IsOpen) return;
+            if (current != this) return;
             if (exitHint != null) exitHint.Hide();
             Transform parent = viewCamera.transform.parent;
             StartCoroutine(Move(parent.TransformPoint(restLocalPosition), parent.rotation * restLocalRotation, Restore));
@@ -93,7 +96,7 @@ namespace CinemaRush.Kitchen
             hands.SetHandsVisible(true);
             playerController.enabled = true;
             playerInteractor.enabled = true;
-            IsOpen = false;
+            current = null;
         }
 
         private IEnumerator Move(Vector3 position, Quaternion rotation, System.Action done)
