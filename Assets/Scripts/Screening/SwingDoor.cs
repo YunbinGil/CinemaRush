@@ -34,6 +34,9 @@ namespace CinemaRush.Screening
         private float emptySeconds;
         private float nextScan;
 
+        /// <summary>켜면 +Z 쪽에서 다가오는 손님(NavMeshAgent)에게는 열지 않는다. 플레이어에게는 늘 열린다.</summary>
+        public bool BlocksFrontAgents { get; set; }
+
         private void Update()
         {
             nextScan -= Time.deltaTime;
@@ -56,12 +59,16 @@ namespace CinemaRush.Screening
         private void Scan()
         {
             Vector3 center = transform.TransformPoint(0f, sensorSize.y * 0.5f, 0f);
-            int count = Physics.OverlapBoxNonAlloc(center, sensorSize * 0.5f, hits, transform.rotation, ~0, QueryTriggerInteraction.Ignore);
+            int count = Physics.OverlapBoxNonAlloc(center, sensorSize * 0.5f, hits, transform.rotation, ~0, QueryTriggerInteraction.Collide);
 
             occupied = false;
             for (int i = 0; i < count; i++)
             {
-                if (!(hits[i] is CharacterController) && hits[i].GetComponentInParent<NavMeshAgent>() == null) continue;
+                if (!(hits[i] is CharacterController))
+                {
+                    if (hits[i].GetComponentInParent<NavMeshAgent>() == null) continue;
+                    if (BlocksFrontAgents && transform.InverseTransformPoint(hits[i].bounds.center).z > 0f) continue;
+                }
 
                 occupied = true;
                 // 닫혀 있을 때 다가온 쪽의 반대로 연다. 열려 있는 동안에는 방향을 바꾸지 않는다.

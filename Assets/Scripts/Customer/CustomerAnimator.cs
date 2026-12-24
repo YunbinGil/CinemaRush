@@ -203,18 +203,32 @@ namespace CinemaRush.Customers
                 return;
             }
 
-            int next = 1 - current;
-            if (slots[next].IsValid())
+            // 섞는 도중에 다시 바뀔 수 있다. 두 칸의 가중치 합이 1이 아니면 기본 자세가 섞여 몸이 깨져 보인다.
+            int other = 1 - current;
+            if (slots[other].IsValid() && slots[other].GetAnimationClip() == clip)
             {
-                graph.Disconnect(mixer, next);
-                slots[next].Destroy();
+                // 방금까지의 클립으로 돌아가면 섞던 것을 거꾸로 이어 간다.
+                current = other;
+                fade = 1f - fade;
             }
-            slots[next] = AnimationClipPlayable.Create(graph, clip);
-            slots[next].SetSpeed(speed);
-            graph.Connect(slots[next], 0, mixer, next);
-            fade = slots[current].IsValid() ? 0f : 1f;
-            current = next;
+            else
+            {
+                // 더 많이 보이는 쪽을 남기고 나머지 칸에 새 클립을 넣는다.
+                int keep = fade >= 0.5f || !slots[other].IsValid() ? current : other;
+                int next = 1 - keep;
+                if (slots[next].IsValid())
+                {
+                    graph.Disconnect(mixer, next);
+                    slots[next].Destroy();
+                }
+                slots[next] = AnimationClipPlayable.Create(graph, clip);
+                slots[next].SetSpeed(speed);
+                graph.Connect(slots[next], 0, mixer, next);
+                fade = slots[keep].IsValid() ? 0f : 1f;
+                current = next;
+            }
             mixer.SetInputWeight(current, fade);
+            if (slots[1 - current].IsValid()) mixer.SetInputWeight(1 - current, 1f - fade);
         }
 
         private void Build()

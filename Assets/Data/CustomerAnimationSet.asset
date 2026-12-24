@@ -733,6 +733,25 @@ MonoBehaviour:
     propPosition: {x: 0, y: 0, z: 0}
     propEuler: {x: 0, y: 0, z: 0}
     propScale: 1
+  sit:
+    name: Sit
+    weight: 1
+    clips:
+      intro: {fileID: 3094330708855449807, guid: 0cfacedf0cbf5c141bc5014585e25fce, type: 3}
+      main: {fileID: 3094330708855449807, guid: 3b4a867ff369674489690238e4644dca, type: 3}
+      outro: {fileID: 3094330708855449807, guid: 34a7428c6a9988444b5e3f6d9968d984, type: 3}
+    femaleClips:
+      intro: {fileID: 3094330708855449807, guid: fe73a6fbf50f1b54a998e8e27fa625f0, type: 3}
+      main: {fileID: 3094330708855449807, guid: cc7c6862519ec3647bf99eddd4741a23, type: 3}
+      outro: {fileID: 3094330708855449807, guid: 30ded729c7d016c4ab0394f538ba2f52, type: 3}
+    holdSeconds: {x: 100000, y: 100000}
+    maxSeconds: 0
+    needsSpace: 0
+    prop: {fileID: 0}
+    propHand: 18
+    propPosition: {x: 0, y: 0, z: 0}
+    propEuler: {x: 0, y: 0, z: 0}
+    propScale: 1
   fidgetInterval: {x: 3, y: 12}
   impatientInterval: {x: 1, y: 4}
   impatientBelow: 0.4

@@ -1,5 +1,8 @@
 using System;
+using System.Collections;
 using CinemaRush.Data;
+using CinemaRush.Interaction;
+using CinemaRush.Player;
 using CinemaRush.UI;
 using UnityEngine;
 using UnityEngine.AI;
@@ -20,14 +23,18 @@ namespace CinemaRush.Customers
         Receiving,
         /// <summary>출구로 걸어간다.</summary>
         Leaving,
+        /// <summary>정해 준 곳으로 걸어간다(검표, 게이트, 좌석).</summary>
+        Walking,
+        /// <summary>좌석에 앉아 있거나 앉고 일어서는 중.</summary>
+        Seated,
     }
 
     /// <summary>
     /// 손님 한 명의 상태. 어디로 갈지는 <see cref="CustomerSpawner"/>가 정하고,
     /// 외형은 <see cref="CustomerAppearance"/>, 클립 재생은 <see cref="CustomerAnimator"/>가 맡는다.
     /// </summary>
-    [RequireComponent(typeof(NavMeshAgent))]
-    public class Customer : MonoBehaviour
+    [RequireComponent(typeof(NavMeshAgent), typeof(CapsuleCollider))]
+    public class Customer : MonoBehaviour, IInteractable
     {
         private const float ArriveTolerance = 0.05f;
         private const float MovingSpeed = 0.2f;
@@ -37,6 +44,9 @@ namespace CinemaRush.Customers
         [SerializeField] private CustomerAppearance appearance;
         [SerializeField] private CustomerAnimator animator;
         [SerializeField] private ServeResultPopup resultPopup;
+        [Tooltip("평소에는 트리거(문만 감지). 검표를 기다릴 때만 조준할 수 있게 푼다")]
+        [SerializeField] private CapsuleCollider body;
+        [SerializeField] private SeatedArms arms;
 
         private CustomerSettings settings;
         private CustomerAnimationSet animations;
@@ -55,8 +65,25 @@ namespace CinemaRush.Customers
         private CustomerAnimationSet.Action[] farewell;
         private Vector3 exit;
         private Action<Customer> exited;
+        // 검표를 통과시키면 부를 것. null이면 검표를 기다리지 않는다.
+        private Action passed;
 
         public CustomerState State { get; private set; }
+
+        /// <summary>줄의 자리에 다 걸어가 섰는지.</summary>
+        public bool Settled { get; private set; }
+
+        public string KeyHint => "E";
+        public string Description => "티켓 확인 후 통과";
+        public HighlightEffect Highlight => null;
+        public bool CanInteract(PlayerHands hands) => passed != null;
+
+        public bool Interact(PlayerInteractor player, InteractKey key)
+        {
+            if (key != InteractKey.E || passed == null) return false;
+            passed();
+            return true;
+        }
 
         /// <summary>풀에서 꺼낸 직후 부른다. 외형을 새로 고르고 입구에 놓아 켠다.</summary>
         public void Spawn(CustomerSettings customerSettings, CustomerAnimationSet animationSet, PickupCrowd pickupCrowd,
@@ -70,6 +97,11 @@ namespace CinemaRush.Customers
             leaving = false;
             farewell = null;
             State = CustomerState.Entering;
+            Settled = false;
+            StopAllCoroutines();
+            CancelCheck();
+            agent.enabled = true;
+            arms.Clear();
 
             resultPopup.Hide();
             appearance.Randomize();
@@ -97,7 +129,70 @@ namespace CinemaRush.Customers
         }
 
         /// <summary>줄의 자리로 옮겨 선다.</summary>
-        public void Queue(Vector3 slot, Quaternion look) => Walk(CustomerState.Queueing, slot, look, null);
+        public void Queue(Vector3 slot, Quaternion look) => Walk(CustomerState.Queueing, slot, look, () => Settled = true);
+
+        /// <summary>정해 준 곳으로 걸어가고, 도착하면 <paramref name="onArrived"/>를 한 번 부른다.</summary>
+        public void WalkTo(Vector3 point, Quaternion look, Action onArrived) => Walk(CustomerState.Walking, point, look, onArrived);
+
+        /// <summary>검표를 기다린다. 플레이어가 조준해 통과시키면 <paramref name="onPass"/>를 부른다.</summary>
+        public void AwaitCheck(Action onPass)
+        {
+            passed = onPass;
+            body.isTrigger = false;
+        }
+
+        public void CancelCheck()
+        {
+            passed = null;
+            body.isTrigger = true;
+        }
+
+        /// <summary>
+        /// <paramref name="stand"/>까지 걸어가 <paramref name="look"/>을 보고 돌아선 뒤 <paramref name="seat"/>에 앉고,
+        /// 두 손을 팔걸이의 손목 위치에 올린다.
+        /// </summary>
+        public void Sit(Vector3 stand, Vector3 seat, Quaternion look, Vector3 leftWrist, Vector3 rightWrist, float slideSeconds) =>
+            Walk(CustomerState.Walking, stand, look, () => StartCoroutine(SitDown(seat, look, leftWrist, rightWrist, slideSeconds)));
+
+        /// <summary>일어나 <paramref name="stand"/>로 나온 뒤 <paramref name="onStood"/>를 부른다.</summary>
+        public void StandUp(Vector3 stand, float slideSeconds, Action onStood)
+        {
+            StopAllCoroutines();
+            StartCoroutine(Slide(stand, slideSeconds));
+            arms.Release(slideSeconds);
+            animator.Interrupt(() =>
+            {
+                StopAllCoroutines();
+                transform.position = stand;
+                agent.enabled = true;
+                agent.Warp(stand);
+                onStood();
+            });
+        }
+
+        private IEnumerator SitDown(Vector3 seat, Quaternion look, Vector3 leftWrist, Vector3 rightWrist, float slideSeconds)
+        {
+            while (!TurnTo(look)) yield return null;
+
+            State = CustomerState.Seated;
+            animator.Moving = false;
+            // 의자 위치는 NavMesh 밖이므로 직접 옮긴다.
+            agent.enabled = false;
+            animator.Play(animations.Sit, null);
+            arms.Rest(leftWrist, rightWrist, slideSeconds);
+            yield return Slide(seat, slideSeconds);
+        }
+
+        private IEnumerator Slide(Vector3 to, float seconds)
+        {
+            Vector3 from = transform.position;
+            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                transform.position = Vector3.Lerp(from, to, Mathf.SmoothStep(0f, 1f, t / seconds));
+                yield return null;
+            }
+            transform.position = to;
+        }
 
         /// <summary>호출에 반응한 뒤 픽업대로 걸어온다. 도착하면 <paramref name="onArrived"/>를 한 번 부른다.</summary>
         public void CallToCounter(Vector3 point, Quaternion look, Action onArrived)
@@ -145,6 +240,7 @@ namespace CinemaRush.Customers
         private void Walk(CustomerState next, Vector3 destination, Quaternion look, Action onArrived)
         {
             State = next;
+            Settled = false;
             facing = look;
             arrived = onArrived;
             travelled = 0f;
@@ -194,6 +290,8 @@ namespace CinemaRush.Customers
 
         private void Update()
         {
+            // 앉아 있는 동안은 에이전트를 끄고 코루틴이 움직인다.
+            if (!agent.enabled) return;
             if (leaving) StartLeaving();
 
             animator.Moving = !agent.isStopped && agent.velocity.sqrMagnitude > MovingSpeed * MovingSpeed;

@@ -1,9 +1,11 @@
+using System;
 using System.Collections.Generic;
 using CinemaRush.Core;
 using CinemaRush.Data;
 using CinemaRush.Orders;
 using UnityEngine;
 using UnityEngine.Pool;
+using Random = UnityEngine.Random;
 
 namespace CinemaRush.Customers
 {
@@ -22,6 +24,8 @@ namespace CinemaRush.Customers
         [SerializeField] private PickupCrowd crowd;
         [Tooltip("손님 모델 종류. 주문마다 하나를 고른다")]
         [SerializeField] private Customer[] prefabs;
+        [Tooltip("상영관에 들어가는 손님(입장 줄)")]
+        [SerializeField] private Customer[] theaterPrefabs;
         [SerializeField] private Transform spawnPoint;
         [SerializeField] private Transform exitPoint;
 
@@ -29,14 +33,15 @@ namespace CinemaRush.Customers
         private readonly Dictionary<Customer, ObjectPool<Customer>> poolOf = new Dictionary<Customer, ObjectPool<Customer>>();
         private readonly List<Customer> active = new List<Customer>();
         private ObjectPool<Customer>[] pools;
+        private ObjectPool<Customer>[] theaterPools;
         private float untilNext;
         // 주문이 빠진 직후 수령·만료 이벤트가 이어지므로, 그 손님을 기억해 둔다.
         private (Order order, Customer customer) removed;
 
         private void Awake()
         {
-            pools = new ObjectPool<Customer>[prefabs.Length];
-            for (int i = 0; i < prefabs.Length; i++) pools[i] = CreatePool(prefabs[i]);
+            pools = Array.ConvertAll(prefabs, CreatePool);
+            theaterPools = Array.ConvertAll(theaterPrefabs, CreatePool);
         }
 
         private void OnEnable()
@@ -71,6 +76,20 @@ namespace CinemaRush.Customers
             if (orders.Orders.Count < balance.MaxActiveOrders) orders.Create();
         }
 
+        /// <summary>상영관 손님(입장 줄)을 입구에 꺼낸다. <see cref="SendOut"/>으로 돌려보낸다.</summary>
+        public Customer Rent() => Take(theaterPools);
+
+        private Customer Take(ObjectPool<Customer>[] from)
+        {
+            var customer = from[Random.Range(0, from.Length)].Get();
+            customer.Spawn(settings, animations, crowd, spawnPoint.position, spawnPoint.rotation);
+            active.Add(customer);
+            return customer;
+        }
+
+        /// <summary>출구로 내보내고, 나가면 풀에 돌려놓는다.</summary>
+        public void SendOut(Customer customer) => customer.Leave(exitPoint.position, Release);
+
         private ObjectPool<Customer> CreatePool(Customer prefab)
         {
             ObjectPool<Customer> pool = null;
@@ -88,9 +107,7 @@ namespace CinemaRush.Customers
 
         private void HandleCreated(Order order)
         {
-            var customer = pools[Random.Range(0, pools.Length)].Get();
-            customer.Spawn(settings, animations, crowd, spawnPoint.position, spawnPoint.rotation);
-            active.Add(customer);
+            var customer = Take(pools);
             customers[order] = customer;
 
             Vector3 spot = crowd.Join(customer);
@@ -112,7 +129,7 @@ namespace CinemaRush.Customers
         {
             if (!customers.Remove(order, out var customer)) return;
             crowd.Leave(customer);
-            customer.Leave(exitPoint.position, Release);
+            SendOut(customer);
             removed = (order, customer);
         }
 

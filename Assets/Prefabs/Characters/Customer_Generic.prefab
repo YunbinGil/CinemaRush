@@ -52,6 +52,30 @@ PrefabInstance:
       propertyPath: m_Name
       value: Customer_Generic
       objectReference: {fileID: 0}
+    - target: {fileID: 4506906954148264229, guid: 7c533ab2a05b90e4fbcc1aafd9bfa709, type: 3}
+      propertyPath: m_Height
+      value: 1.7
+      objectReference: {fileID: 0}
+    - target: {fileID: 4506906954148264229, guid: 7c533ab2a05b90e4fbcc1aafd9bfa709, type: 3}
+      propertyPath: m_Radius
+      value: 0.28
+      objectReference: {fileID: 0}
+    - target: {fileID: 4506906954148264229, guid: 7c533ab2a05b90e4fbcc1aafd9bfa709, type: 3}
+      propertyPath: m_Center.y
+      value: 0.85
+      objectReference: {fileID: 0}
+    - target: {fileID: 4506906954148264229, guid: 7c533ab2a05b90e4fbcc1aafd9bfa709, type: 3}
+      propertyPath: m_IsTrigger
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9114620259856110384, guid: 7c533ab2a05b90e4fbcc1aafd9bfa709, type: 3}
+      propertyPath: arms
+      value: 
+      objectReference: {fileID: 3007813050943597335}
+    - target: {fileID: 9114620259856110384, guid: 7c533ab2a05b90e4fbcc1aafd9bfa709, type: 3}
+      propertyPath: body
+      value: 
+      objectReference: {fileID: 7919309573141633586}
     - target: {fileID: 9114620259856110384, guid: 7c533ab2a05b90e4fbcc1aafd9bfa709, type: 3}
       propertyPath: animator
       value: 
@@ -70,6 +94,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 3718171308066367398, guid: 7c533ab2a05b90e4fbcc1aafd9bfa709, type: 3}
       insertIndex: -1
       addedObject: {fileID: 6138101555351265964}
+    - targetCorrespondingSourceObject: {fileID: 3718171308066367398, guid: 7c533ab2a05b90e4fbcc1aafd9bfa709, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3007813050943597335}
   m_SourcePrefab: {fileID: 100100000, guid: 7c533ab2a05b90e4fbcc1aafd9bfa709, type: 3}
 --- !u!1 &6986539861798012081 stripped
 GameObject:
@@ -91,6 +118,24 @@ MonoBehaviour:
   look: {fileID: 11400000, guid: c8f45abe03afaf64382e5de6232a25e5, type: 2}
   visual: {fileID: 7504148290649438077}
   head: {fileID: 2823931318367271096}
+--- !u!114 &3007813050943597335
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6986539861798012081}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 25a64e021df211149ac1ee6f28cf133e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Customers.SeatedArms
+  animator: {fileID: 4522805656293371143}
+--- !u!136 &7919309573141633586 stripped
+CapsuleCollider:
+  m_CorrespondingSourceObject: {fileID: 4506906954148264229, guid: 7c533ab2a05b90e4fbcc1aafd9bfa709, type: 3}
+  m_PrefabInstance: {fileID: 6011379602898526999}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &8235743539155966030 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2389028738967255897, guid: 7c533ab2a05b90e4fbcc1aafd9bfa709, type: 3}
@@ -392,6 +437,11 @@ PrefabInstance:
 --- !u!4 &2823931318367271096 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -3990698397054048210, guid: b483452accc2f0e4d905f130aaa38390, type: 3}
+  m_PrefabInstance: {fileID: 8047561319697535126}
+  m_PrefabAsset: {fileID: 0}
+--- !u!95 &4522805656293371143 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 5866666021909216657, guid: b483452accc2f0e4d905f130aaa38390, type: 3}
   m_PrefabInstance: {fileID: 8047561319697535126}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &7165165091111038407 stripped

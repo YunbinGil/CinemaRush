@@ -1,0 +1,131 @@
+using UnityEngine;
+
+namespace CinemaRush.Customers
+{
+    /// <summary>
+    /// 앉은 손님의 두 손을 팔걸이에 올린다. 클립이 뼈를 잡은 뒤(LateUpdate) 팔만 두 관절 IK로 다시 맞춘다.
+    /// 손님은 Animator Controller 없이 Playables로 재생하므로 OnAnimatorIK를 쓸 수 없다.
+    /// </summary>
+    public class SeatedArms : MonoBehaviour
+    {
+        private struct Arm
+        {
+            public Transform Upper, Lower, Hand, Finger, Thumb;
+            // -1은 왼팔, 1은 오른팔.
+            public float Side;
+            public Vector3 Target;
+        }
+
+        [SerializeField] private Animator animator;
+
+        private Arm left;
+        private Arm right;
+        private float weight;
+        private float goal;
+        private float speed;
+
+        /// <summary><paramref name="seconds"/> 동안 손을 주어진 손목 위치로 옮긴다.</summary>
+        public void Rest(Vector3 leftWrist, Vector3 rightWrist, float seconds)
+        {
+            if (left.Upper == null) Collect();
+            left.Target = leftWrist;
+            right.Target = rightWrist;
+            goal = 1f;
+            speed = 1f / seconds;
+            enabled = true;
+        }
+
+        /// <summary>손을 클립의 자세로 돌려놓는다.</summary>
+        public void Release(float seconds)
+        {
+            goal = 0f;
+            speed = 1f / seconds;
+        }
+
+        public void Clear()
+        {
+            weight = goal = 0f;
+            enabled = false;
+        }
+
+        private void Collect()
+        {
+            left = new Arm
+            {
+                Side = -1f,
+                Upper = animator.GetBoneTransform(HumanBodyBones.LeftUpperArm),
+                Lower = animator.GetBoneTransform(HumanBodyBones.LeftLowerArm),
+                Hand = animator.GetBoneTransform(HumanBodyBones.LeftHand),
+                Finger = animator.GetBoneTransform(HumanBodyBones.LeftMiddleProximal),
+                Thumb = animator.GetBoneTransform(HumanBodyBones.LeftThumbProximal),
+            };
+            right = new Arm
+            {
+                Side = 1f,
+                Upper = animator.GetBoneTransform(HumanBodyBones.RightUpperArm),
+                Lower = animator.GetBoneTransform(HumanBodyBones.RightLowerArm),
+                Hand = animator.GetBoneTransform(HumanBodyBones.RightHand),
+                Finger = animator.GetBoneTransform(HumanBodyBones.RightMiddleProximal),
+                Thumb = animator.GetBoneTransform(HumanBodyBones.RightThumbProximal),
+            };
+        }
+
+        private void LateUpdate()
+        {
+            weight = Mathf.MoveTowards(weight, goal, speed * Time.deltaTime);
+            if (weight <= 0f)
+            {
+                if (goal <= 0f) enabled = false;
+                return;
+            }
+            Apply(weight);
+        }
+
+        /// <summary>지금 자세 위에 팔 IK를 <paramref name="amount"/>(0~1)만큼 얹는다.</summary>
+        public void Apply(float amount)
+        {
+            Solve(left, amount);
+            Solve(right, amount);
+        }
+
+        private void Solve(in Arm arm, float amount)
+        {
+            Vector3 shoulder = arm.Upper.position;
+            Vector3 wrist = Vector3.Lerp(arm.Hand.position, arm.Target, amount);
+            float upper = Vector3.Distance(shoulder, arm.Lower.position);
+            float lower = Vector3.Distance(arm.Lower.position, arm.Hand.position);
+
+            Vector3 toWrist = wrist - shoulder;
+            float reach = Mathf.Clamp(toWrist.magnitude, Mathf.Abs(upper - lower) + 0.001f, upper + lower - 0.001f);
+            Vector3 direction = toWrist.normalized;
+            float cos = Mathf.Clamp((upper * upper + reach * reach - lower * lower) / (2f * upper * reach), -1f, 1f);
+
+            // 팔꿈치는 뒤·바깥으로 뺀다.
+            Vector3 pole = transform.right * (arm.Side * 0.5f) - transform.forward - transform.up * 0.3f;
+            pole = Vector3.ProjectOnPlane(pole, direction).normalized;
+            Vector3 elbow = shoulder + direction * (cos * upper) + pole * (Mathf.Sqrt(1f - cos * cos) * upper);
+
+            Aim(arm.Upper, arm.Lower.position, Vector3.Lerp(arm.Lower.position, elbow, amount));
+            Aim(arm.Lower, arm.Hand.position, wrist);
+            Flatten(arm, amount);
+        }
+
+        // 손가락은 앞으로, 엄지는 몸 안쪽으로 두어 손바닥이 팔걸이를 덮게 한다.
+        private void Flatten(in Arm arm, float amount)
+        {
+            if (arm.Finger == null || arm.Thumb == null) return;
+
+            Quaternion before = arm.Hand.rotation;
+            Aim(arm.Hand, arm.Finger.position, arm.Hand.position + transform.forward);
+
+            Vector3 axis = (arm.Finger.position - arm.Hand.position).normalized;
+            Vector3 thumb = Vector3.ProjectOnPlane(arm.Thumb.position - arm.Hand.position, axis);
+            Vector3 inward = Vector3.ProjectOnPlane(-arm.Side * transform.right, axis);
+            arm.Hand.rotation = Quaternion.AngleAxis(Vector3.SignedAngle(thumb, inward, axis), axis) * arm.Hand.rotation;
+            arm.Hand.rotation = Quaternion.Slerp(before, arm.Hand.rotation, amount);
+        }
+
+        private static void Aim(Transform bone, Vector3 from, Vector3 to) =>
+            bone.rotation = Quaternion.FromToRotation(from - bone.position, to - bone.position) * bone.rotation;
+    }
+}
