@@ -1,0 +1,83 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ce44c7df5cf1f254280c573146f95371, type: 3}
+  m_Name: MenuUnlockTable
+  m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Data.MenuUnlockTable
+  entries:
+  - title: "\uAE30\uBCF8 \uBA54\uB274"
+    price: 0
+    reputation: 0
+    menus:
+    - "\uC624\uB9AC\uC9C0\uB110 \uD31D\uCF58 (R\xB7L)"
+    - "\uD0C4\uC0B0"
+    - "PET \uC74C\uB8CC (\uCF5C\uB77C\xB7\uC0AC\uC774\uB2E4\xB7\uBB3C)"
+    - "\uB098\uCD08\uCE69"
+    - "\uD56B\uB3C4\uADF8"
+    equipment: []
+  - title: "1\uCC28 \uD655\uC7A5"
+    price: 50000
+    reputation: 0.1
+    menus:
+    - "\uCE74\uB77C\uBA5C \uD31D\uCF58"
+    - "\uBC18\uBC18 \uD31D\uCF58"
+    - "\uCE58\uD0A8 \xB7 \uB2ED\uAC15\uC815"
+    equipment:
+    - "\uD31D\uD37C\uAE30"
+    - "\uD280\uAE40\uAE30"
+    - "\uC804\uC790\uB808\uC778\uC9C0"
+  - title: "2\uCC28 \uD655\uC7A5"
+    price: 70000
+    reputation: 0.1
+    menus:
+    - "\uAC08\uB9AD \uD31D\uCF58"
+    - "\uAC10\uC790\uD280\uAE40"
+    - "\uBBF8\uD2B8\uCE60\uB9AC (\uD56B\uB3C4\uADF8\xB7\uAC10\uC790\uD280\uAE40)"
+    equipment:
+    - "\uD31D\uD37C\uAE30"
+    - "\uD280\uAE40\uAE30"
+    - "\uC804\uC790\uB808\uC778\uC9C0"
+  - title: "3\uCC28 \uD655\uC7A5"
+    price: 90000
+    reputation: 0.1
+    menus:
+    - "\uC544\uBA54\uB9AC\uCE74\uB178"
+    - "\uCD08\uCF54\uB77C\uB5BC"
+    equipment:
+    - "\uCEE4\uD53C\uBA38\uC2E0"
+  - title: "4\uCC28 \uD655\uC7A5"
+    price: 110000
+    reputation: 0.1
+    menus:
+    - "\uC5D0\uC774\uB4DC (\uC624\uB80C\uC9C0\xB7\uC790\uBABD\xB7\uCCAD\uD3EC\uB3C4)"
+    - "\uBCF5\uC22D\uC544\uC544\uC774\uC2A4\uD2F0"
+    - "\uD658\uD0C0 \xB7 \uCE94\uB9E5\uC8FC"
+    equipment:
+    - "\uC81C\uBE59\uAE30"
+    - "\uB0C9\uC7A5\uACE0"
+  - title: "5\uCC28 \uD655\uC7A5"
+    price: 130000
+    reputation: 0.1
+    menus:
+    - "\uD1B5\uCC21\uC5B4"
+    - "\uC624\uC9D5\uC5B4\uAD6C\uC774"
+    equipment:
+    - "\uD280\uAE40\uAE30"
+    - "\uAD6C\uC774\uAE30"
+  - title: "6\uCC28 \uD655\uC7A5"
+    price: 150000
+    reputation: 0.1
+    menus:
+    - "\uC5BC\uADF8\uB808\uC774 \uD2F0"
+    - "\uD398\uD37C\uBBFC\uD2B8 \uD2F0"
+    - "\uB8E8\uC774\uBCF4\uC2A4\uBCA0\uB9AC \uD2F0"
+    equipment:
+    - "\uC628\uC218\uAE30"

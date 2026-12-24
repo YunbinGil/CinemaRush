@@ -57,7 +57,6 @@ namespace CinemaRush.UI
         [Header("열려 있는 동안 멈출 플레이어 조작 (타이틀처럼 없는 화면에서는 비워 둔다)")]
         [SerializeField] private PlayerController playerController;
         [SerializeField] private PlayerInteractor playerInteractor;
-        [SerializeField] private MonitorZoomView zoomView;
 
         private float previousTimeScale;
         private bool controllerWasEnabled;
@@ -175,7 +174,7 @@ namespace CinemaRush.UI
 
             if (IsOpen) Close();
             // 모니터로 카메라가 움직이는 중에는 끝난 뒤 조작이 다시 켜지므로 열지 않는다.
-            else if (zoomView == null || !zoomView.IsMoving) Open();
+            else if (!MonitorZoomView.IsMoving) Open();
         }
 
         public void Open()

@@ -23,4 +23,7 @@ MonoBehaviour:
   price: 6500
   cookRecipes: []
   requiredSides: []
+  stockItems:
+  - {fileID: 11400000, guid: 0a8d99c12288cd94a86a039860dc5131, type: 2}
+  - {fileID: 11400000, guid: b1ad471263fd7e949acf20f604ac1d42, type: 2}
   tier: 0

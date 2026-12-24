@@ -53,7 +53,7 @@ namespace CinemaRush.Core
             if (Instance == this) Instance = null;
         }
 
-        /// <summary>Prep → Open. 주문 모니터([F])와 디버그(F5)에서 호출한다. 필수 준비(주문 모니터)가 안 되어 있으면 시작하지 않는다.</summary>
+        /// <summary>Prep → Open. 주문 모니터([F])와 디버그(F5)에서 호출한다. 필수 준비(주문 모니터, 관리 컴퓨터 전원)가 안 되어 있으면 시작하지 않는다.</summary>
         public void StartDay()
         {
             if (!CanTransition(DayState.Open)) return;

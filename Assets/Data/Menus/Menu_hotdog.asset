@@ -28,4 +28,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: e613ed7c56358ba4fb8f0eaefad9a1ce, type: 2}
   - {fileID: 11400000, guid: 135fa292e330c0743869c6827d2c7abe, type: 2}
   - {fileID: 11400000, guid: d2b7683ac9c5a6c47af4294bcf9ef6ec, type: 2}
+  stockItems:
+  - {fileID: 11400000, guid: b44e87c71d5a7d14785b5599f272dfe2, type: 2}
+  - {fileID: 11400000, guid: 9cd6d49befbcc2e47bb0295b653b0316, type: 2}
+  - {fileID: 11400000, guid: e613ed7c56358ba4fb8f0eaefad9a1ce, type: 2}
+  - {fileID: 11400000, guid: 135fa292e330c0743869c6827d2c7abe, type: 2}
+  - {fileID: 11400000, guid: d2b7683ac9c5a6c47af4294bcf9ef6ec, type: 2}
   tier: 0

@@ -17,6 +17,8 @@ namespace CinemaRush.Orders
         [SerializeField] private TimeManager timeManager;
         [SerializeField] private EconomyManager economy;
         [SerializeField] private ReputationManager reputation;
+        [Tooltip("품절로 막은 메뉴는 새 주문에 넣지 않는다")]
+        [SerializeField] private SalesBlock salesBlock;
 
         private readonly List<Order> orders = new List<Order>();
         private readonly Dictionary<Order, List<PickupZone>> zones = new Dictionary<Order, List<PickupZone>>();
@@ -69,9 +71,12 @@ namespace CinemaRush.Orders
             TickPatience(Time.deltaTime * timeManager.Speed);
         }
 
+        /// <summary>주문을 하나 만든다. 받을 수 있는 메뉴가 없으면 만들지 않고 null.</summary>
         public Order Create()
         {
-            var order = OrderFactory.Create(nextNumber++, balance);
+            var order = OrderFactory.Create(nextNumber, balance, salesBlock);
+            if (order == null) return null;
+            nextNumber++;
             Add(order);
             return order;
         }

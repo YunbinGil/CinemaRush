@@ -15,6 +15,8 @@ namespace CinemaRush.Data
         [SerializeField] private CookRecipe[] cookRecipes;
         [Tooltip("필수 부자재(소스, 용기, 꼬챙이 등)")]
         [SerializeField] private ItemData[] requiredSides;
+        [Tooltip("만들 때 재고에서 나가는 품목(재료·용기·소스). 하나라도 주문을 막으면 이 메뉴와 이 메뉴가 든 콤보는 새 주문에 나오지 않는다")]
+        [SerializeField] private ItemData[] stockItems;
         [SerializeField] private UnlockTier tier;
 
         public MenuCategory Category => category;
@@ -34,6 +36,7 @@ namespace CinemaRush.Data
             }
         }
         public ItemData[] RequiredSides => requiredSides;
+        public ItemData[] StockItems => stockItems;
         public UnlockTier Tier => tier;
     }
 }

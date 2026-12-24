@@ -15,12 +15,15 @@ namespace CinemaRush.Kitchen
     {
         [SerializeField] private MachineReadyState state;
         [SerializeField] private ScreenTouch touch;
+        [Tooltip("다른 필수 머신이 꺼져 있으면 영업 시작 안내에 알린다")]
+        [SerializeField] private PrepChecklist prepChecklist;
 
         private HighlightEffect highlight;
 
         public string KeyHint => state.IsPoweredOn && IsPrep ? "F" : "좌클릭";
-        public string Description => !state.IsPoweredOn ? "주문 모니터 켜기" : IsPrep ? "영업 시작"
+        public string Description => !state.IsPoweredOn ? "주문 모니터 켜기" : IsPrep ? StartDescription
             : touch.IsAimingButton ? "터치" : "주문 보기";
+        private string StartDescription => prepChecklist == null || prepChecklist.CanOpen ? "영업 시작" : "영업 시작 (아직 안 켠 머신이 있어요)";
         public HighlightEffect Highlight => highlight != null ? highlight : (highlight = GetComponent<HighlightEffect>());
 
         private static bool IsPrep => GameManager.Instance != null && GameManager.Instance.State == DayState.Prep;
