@@ -65,6 +65,8 @@ namespace CinemaRush.UI
         [Tooltip("관 번호 순서. 같은 자리의 버튼이 그 관을 켜고 끈다")]
         [SerializeField] private ScreenRoom[] screenRooms;
         [SerializeField] private Button[] screeningButtons;
+        [SerializeField] private EntryQueue entryQueue;
+        [SerializeField] private Button entryButton;
 
         [Header("패널이 열린 동안 멈출 플레이어 조작")]
         [SerializeField] private PlayerController playerController;
@@ -102,6 +104,7 @@ namespace CinemaRush.UI
                 int room = i;
                 Bind(screeningButtons[i], () => ToggleScreening(room));
             }
+            Bind(entryButton, () => entryQueue.StartNow());
             if (panel != null) panel.SetActive(false);
         }
 

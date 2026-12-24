@@ -69,6 +69,9 @@ namespace CinemaRush.Data
         [Tooltip("품목이 빠졌거나 기다리다 나갈 때")]
         [SerializeField] private Action[] angry;
 
+        [Tooltip("좌석에 앉기. 유지 시간을 아주 길게 두면 일어날 때까지 앉아 있는다")]
+        [SerializeField] private Action sit;
+
         [Header("빈도")]
         [SerializeField] private Vector2 fidgetInterval = new Vector2(3f, 12f);
         [SerializeField] private Vector2 impatientInterval = new Vector2(1f, 4f);
@@ -90,6 +93,7 @@ namespace CinemaRush.Data
         public Action[] Called => called;
         public Action[] Thanks => thanks;
         public Action[] Angry => angry;
+        public Action Sit => sit;
         public float ImpatientBelow => impatientBelow;
         public float SpaceRadius => spaceRadius;
 
