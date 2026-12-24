@@ -19,9 +19,13 @@ namespace CinemaRush.Data
             [Tooltip("게임 시작(1일차) 때 갖고 있는 개수")]
             [SerializeField, Min(0)] private int initialStock = 10;
 
+            [Tooltip("1회 구매 가격(원). 0이면 관리 컴퓨터에서 팔지 않는다")]
+            [SerializeField, Min(0)] private int purchasePrice;
+
             public ItemData Item => item;
             public int PurchaseUnit => purchaseUnit;
             public int InitialStock => initialStock;
+            public int PurchasePrice => purchasePrice;
         }
 
         [SerializeField] private Entry[] entries;

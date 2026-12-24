@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace CinemaRush.Core
 {
-    /// <summary>잔고. 지금은 매점 매출만 기록하며, 지출과 정산 내역은 정산 기능에서 더한다.</summary>
+    /// <summary>잔고. 지금은 잔고만 바꾸며, 거래 내역과 정산은 정산 기능에서 더한다.</summary>
     [Unity.Scripting.LifecycleManagement.AutoStaticsCleanup]
     public partial class EconomyManager : MonoBehaviour
     {
@@ -38,6 +38,15 @@ namespace CinemaRush.Core
             if (amount <= 0) return;
             Balance += amount;
             Changed?.Invoke();
+        }
+
+        /// <summary>잔고가 충분하면 amount를 빼고 true. 부족하면 아무것도 바꾸지 않고 false.</summary>
+        public bool TrySpend(int amount)
+        {
+            if (amount <= 0 || amount > Balance) return false;
+            Balance -= amount;
+            Changed?.Invoke();
+            return true;
         }
     }
 }

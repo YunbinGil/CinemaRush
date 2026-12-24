@@ -16,39 +16,52 @@ MonoBehaviour:
   - item: {fileID: 11400000, guid: ef7fc8344a999964ebfd8ed3c1671712, type: 2}
     purchaseUnit: 10
     initialStock: 10
+    purchasePrice: 0
   - item: {fileID: 11400000, guid: aaf103cdc4008bb40b695a0c5f7387b0, type: 2}
     purchaseUnit: 10
     initialStock: 10
+    purchasePrice: 0
   - item: {fileID: 11400000, guid: 3f9468774ca53f9459a21e35c6ba910f, type: 2}
     purchaseUnit: 10
     initialStock: 10
+    purchasePrice: 0
   - item: {fileID: 11400000, guid: 0a8d99c12288cd94a86a039860dc5131, type: 2}
     purchaseUnit: 25
     initialStock: 25
+    purchasePrice: 12000
   - item: {fileID: 11400000, guid: e613ed7c56358ba4fb8f0eaefad9a1ce, type: 2}
     purchaseUnit: 10
     initialStock: 10
+    purchasePrice: 1000
   - item: {fileID: 11400000, guid: 135fa292e330c0743869c6827d2c7abe, type: 2}
     purchaseUnit: 10
     initialStock: 10
+    purchasePrice: 1000
   - item: {fileID: 11400000, guid: d2b7683ac9c5a6c47af4294bcf9ef6ec, type: 2}
     purchaseUnit: 10
     initialStock: 10
+    purchasePrice: 1500
   - item: {fileID: 11400000, guid: b1ad471263fd7e949acf20f604ac1d42, type: 2}
     purchaseUnit: 10
     initialStock: 30
+    purchasePrice: 1500
   - item: {fileID: 11400000, guid: d05a0a4a1fc264549b2b2d3dd8fa6459, type: 2}
     purchaseUnit: 10
     initialStock: 30
+    purchasePrice: 1000
   - item: {fileID: 11400000, guid: f7faa5fd8c3fb824c99244b8a3e8da77, type: 2}
     purchaseUnit: 10
     initialStock: 30
+    purchasePrice: 800
   - item: {fileID: 11400000, guid: c8f987b14e5d51d4fb8f0d061f30132e, type: 2}
     purchaseUnit: 10
     initialStock: 30
+    purchasePrice: 300
   - item: {fileID: 11400000, guid: b44e87c71d5a7d14785b5599f272dfe2, type: 2}
     purchaseUnit: 10
     initialStock: 10
+    purchasePrice: 10000
   - item: {fileID: 11400000, guid: 9cd6d49befbcc2e47bb0295b653b0316, type: 2}
     purchaseUnit: 10
     initialStock: 10
+    purchasePrice: 5000
