@@ -34,11 +34,16 @@ namespace CinemaRush.UI
 
         private readonly List<RaycastResult> hits = new List<RaycastResult>();
         private PointerEventData pointer;
+        // 아이콘 배경색은 씬에서 정한 것을 기억해 두었다가 창이 보일 때만 칠한다.
+        private Color[] highlights;
 
         private void Awake()
         {
-            foreach (var app in apps)
+            highlights = new Color[apps.Length];
+            for (int i = 0; i < apps.Length; i++)
             {
+                var app = apps[i];
+                highlights[i] = app.icon.image.color;
                 DesktopWindow window = app.window;
                 app.icon.onClick.AddListener(() => Toggle(window));
             }
@@ -92,7 +97,13 @@ namespace CinemaRush.UI
 
         private void RefreshMarks()
         {
-            foreach (var app in apps) app.openMark.SetActive(app.window.IsOpen);
+            for (int i = 0; i < apps.Length; i++)
+            {
+                var app = apps[i];
+                app.openMark.SetActive(app.window.IsOpen);
+                // 최소화하거나 닫은 창은 배경을 지운다. 투명해도 아이콘은 눌린다.
+                app.icon.image.color = app.window.gameObject.activeSelf ? highlights[i] : Color.clear;
+            }
         }
 
         private void ShowTime(int minutes) => clock.text = $"{minutes / 60:00}:{minutes % 60:00}";
