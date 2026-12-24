@@ -18,6 +18,8 @@ namespace CinemaRush.Core
 
         private readonly Dictionary<ItemData, int> stock = new();
         private readonly Dictionary<ItemData, int> purchaseUnits = new();
+        private readonly Dictionary<ItemData, int> purchasePrices = new();
+        private readonly List<ItemData> purchasables = new();
 
         /// <summary>재고가 바뀔 때 품목과 바뀐 뒤 개수를 넘겨 호출한다.</summary>
         public event Action<ItemData, int> OnStockChanged;
@@ -42,6 +44,8 @@ namespace CinemaRush.Core
         {
             stock.Clear();
             purchaseUnits.Clear();
+            purchasePrices.Clear();
+            purchasables.Clear();
             if (settings == null || settings.Entries == null) return;
 
             foreach (var entry in settings.Entries)
@@ -54,6 +58,8 @@ namespace CinemaRush.Core
                 }
                 stock[entry.Item] = entry.InitialStock;
                 purchaseUnits[entry.Item] = entry.PurchaseUnit;
+                purchasePrices[entry.Item] = entry.PurchasePrice;
+                if (entry.PurchasePrice > 0) purchasables.Add(entry.Item);
             }
         }
 
@@ -64,6 +70,13 @@ namespace CinemaRush.Core
         /// <summary>1회 구매로 늘어나는 개수. 설정에 없는 품목은 0.</summary>
         public int GetPurchaseUnit(ItemData item) =>
             item != null && purchaseUnits.TryGetValue(item, out int unit) ? unit : 0;
+
+        /// <summary>1회 구매 가격(원). 팔지 않거나 설정에 없는 품목은 0.</summary>
+        public int GetPurchasePrice(ItemData item) =>
+            item != null && purchasePrices.TryGetValue(item, out int price) ? price : 0;
+
+        /// <summary>구매할 수 있는 품목. 재고 설정에 적힌 순서.</summary>
+        public IReadOnlyList<ItemData> Purchasables => purchasables;
 
         public bool CanConsume(ItemData item, int count = 1) =>
             count > 0 && GetCount(item) >= count;
