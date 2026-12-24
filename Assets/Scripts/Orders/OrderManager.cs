@@ -204,7 +204,7 @@ namespace CinemaRush.Orders
             var result = OrderJudge.Judge(order, ContentsOf(order));
 
             Remove(order);
-            economy.AddIncome(result.Revenue);
+            economy.AddIncome(MoneySource.ConcessionSales, result.Revenue);
             reputation.Apply(result.Success ? balance.SuccessStars : balance.MissingStars);
             if (assigned != null)
                 foreach (var zone in assigned) zone.HandOver();

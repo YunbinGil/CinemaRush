@@ -74,6 +74,12 @@ namespace CinemaRush.UI
             return true;
         }
 
+        /// <summary>진행 중인 판을 결과 없이 끝낸다.</summary>
+        public void Cancel()
+        {
+            if (running) End(cancelled: true);
+        }
+
         private void Update()
         {
             if (!running || SettingsMenuUI.IsOpen) return;

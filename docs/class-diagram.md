@@ -21,8 +21,14 @@ classDiagram
         +int Balance
         +int NegativeDays
         +AddIncome(source, amount)
-        +AddExpense(source, amount)
+        +bool TrySpend(source, amount)
+        +Charge(source, amount)
+        +DayLedger CloseDay(day)
         +bool IsBankrupt()
+    }
+    class SettlementManager {
+        +RecordIncident(type, resolved, starsDelta, reward)
+        +Action~DayReport~ DayClosed
     }
     class ReputationManager {
         +float Stars
@@ -201,6 +207,9 @@ classDiagram
     GameManager --> ReputationManager
     GameManager --> SaveSystem
     GameManager --> GameConfig
+    SettlementManager --> EconomyManager
+    SettlementManager --> ReputationManager
+    IncidentManager ..> SettlementManager
     ReputationManager ..> BalanceTable
 
     PlayerController --> PlayerInteractor
