@@ -31,6 +31,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 가격·조리시간·확률 등 밸런스 수치는 코드에 하드코딩하지 않고 데이터(ScriptableObject)로 분리
 - UI는 uGUI(TMP)로 만든다. 오브젝트·레이아웃·스타일은 씬에 두고, 스크립트는 내용(텍스트·값·표시 여부)만 갱신한다. `OnGUI`/IMGUI나 코드로 UI 오브젝트를 생성하지 않는다(디버그용 임시 UI도 동일). 값이 바뀔 때만 갱신하고, 매 프레임 문자열을 새로 만들지 않는다
 - 씬 오브젝트는 플레이 모드가 아닌 상태에서 만든다(플레이 모드에서 만든 것은 종료 시 사라짐)
+- 손에 들 수 있는 아이템(`ItemData`의 Prefab에 `ItemPickup`)은 디버그 패널 「아이템 스폰」에 버튼이 자동으로 생긴다(`Assets/Editor/DebugItemMenuSync.cs`). 아이템을 추가하면 버튼을 확인하고 씬을 저장해 함께 커밋한다. 게임에서 만들 수 없는 아이템은 `DebugItemSpawner`의 Excluded에 넣고, 채우는 용기의 새 종류는 `DebugItemMenuSync`에 추가한다
 
 ## 하지 말 것
 

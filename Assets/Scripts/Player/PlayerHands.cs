@@ -217,7 +217,19 @@ namespace CinemaRush.Player
             if (item == null) return false;
 
             EndInspect();
+            Throw(item);
+            return true;
+        }
 
+        /// <summary>손에 없는 물건을 손 위치에서 꺼내 버리기와 똑같이 던진다(디버그 아이템 스폰). 손 슬롯은 건드리지 않는다.</summary>
+        public void ThrowNew(ItemInstance item)
+        {
+            item.View.transform.position = handAnchor.position;
+            Throw(item);
+        }
+
+        private void Throw(ItemInstance item)
+        {
             Transform view = item.View.transform;
             item.View.SetActive(true);
             Vector3 lookDirection = viewCamera != null ? viewCamera.transform.forward : transform.forward;
@@ -259,7 +271,6 @@ namespace CinemaRush.Player
             StartCoroutine(Launch(view, body, center - shape.center, rotation, velocity));
 
             RefreshVisibility();
-            return true;
         }
 
         // 손에 있던 자리에서 조준선의 출발점까지 옮긴 뒤 물리에 맡긴다. 옮기는 동안에는 손 옆의 물체에 걸리지 않는다.
