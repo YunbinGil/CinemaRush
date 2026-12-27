@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Text;
 using CinemaRush.Core;
 using CinemaRush.Data;
 using UnityEngine;
@@ -7,7 +8,7 @@ using UnityEngine;
 namespace CinemaRush.Screening
 {
     /// <summary>
-    /// 상영 중 점검을 진행한다. 상영이 시작되고 얼마 뒤 요청을 내고, 온도 측정과 무전 보고를 받아
+    /// 상영 중 점검을 진행한다. 상영이 시작되고 얼마 뒤 요청을 내고, 확인(<see cref="Observe"/>)과 무전 보고를 받아
     /// 결과를 정산(<see cref="SettlementManager"/>)에 남긴다. 실제 온도는 <see cref="ScreenRoom.Temperature"/>가 갖는다.
     /// </summary>
     public class ScreeningCheckManager : MonoBehaviour
@@ -20,6 +21,7 @@ namespace CinemaRush.Screening
 
         private readonly List<ScreeningCheck> checks = new List<ScreeningCheck>();
         private readonly List<ScreeningCheck> reported = new List<ScreeningCheck>();
+        private readonly StringBuilder labels = new StringBuilder();
 
         public ScreeningCheckSettings Settings => settings;
         /// <summary>오늘 시작한 상영의 점검. 끝난 것도 들어 있다.</summary>
@@ -29,7 +31,7 @@ namespace CinemaRush.Screening
         public event Action<ScreeningCheck> Changed;
         /// <summary>한 번의 무전으로 보고한 점검들. 다음 보고 때 같은 목록을 다시 쓰므로 보관하지 않는다.</summary>
         public event Action<IReadOnlyList<ScreeningCheck>> Reported;
-        /// <summary>보고할 것이 없는데 무전을 눌렀을 때. 재지 않은 점검이 있으면 그것을, 없으면 null을 준다.</summary>
+        /// <summary>보고할 것이 없는데 무전을 눌렀을 때. 확인하지 않은 점검이 있으면 그것을, 없으면 null을 준다.</summary>
         public event Action<ScreeningCheck> ReportRefused;
         /// <summary>하루가 바뀌어 점검을 모두 비웠을 때.</summary>
         public event Action Cleared;
@@ -74,31 +76,51 @@ namespace CinemaRush.Screening
             if (room == null) return false;
 
             temperature = room.Temperature;
-            foreach (var check in checks)
-            {
-                if (!check.IsOpen || check.Session.Room != room) continue;
-                check.Temperature = temperature;
-                SetState(check, CheckState.Measured);
-            }
+            Observe(room, CheckKind.Temperature, $"{temperature:0.0}°C");
             return true;
         }
 
-        /// <summary>온도를 재고 아직 보고하지 않은 점검이 있는지.</summary>
-        public bool CanReport => checks.Exists(check => check.State == CheckState.Measured);
+        /// <summary>그 관에서 확인한 내용을 적는다. 그 종류의 요청이 와 있을 때만 남고, 다시 확인하면 새로 적는다.</summary>
+        /// <param name="result">보고 문구에 그대로 들어가는 글.</param>
+        public void Observe(ScreenRoom room, CheckKind kind, string result)
+        {
+            foreach (var check in checks)
+            {
+                if (!check.IsOpen || check.Kind != kind || check.Session.Room != room) continue;
+                check.Result = result;
+                SetState(check, CheckState.Observed);
+            }
+        }
 
-        /// <summary>온도를 잰 점검을 모두 보고한다. 보고할 것이 없으면 false.</summary>
+        /// <summary>확인하고 아직 보고하지 않은 점검이 있는지.</summary>
+        public bool CanReport => checks.Exists(check => check.State == CheckState.Observed);
+
+        /// <summary>그 회차에서 아직 확인하지 않은 점검 이름을 묶는다. 예: 온도·소리. 없으면 빈 글.</summary>
+        public string RequestedLabels(ScreeningSession session)
+        {
+            labels.Clear();
+            foreach (var check in checks)
+            {
+                if (check.Session != session || check.State != CheckState.Requested) continue;
+                if (labels.Length > 0) labels.Append('·');
+                labels.Append(check.Label);
+            }
+            return labels.ToString();
+        }
+
+        /// <summary>확인한 점검을 모두 보고한다. 보고할 것이 없으면 false.</summary>
         public bool Report()
         {
             reported.Clear();
-            ScreeningCheck unmeasured = null;
+            ScreeningCheck unobserved = null;
             foreach (var check in checks)
             {
-                if (check.State == CheckState.Measured) reported.Add(check);
-                else if (check.State == CheckState.Requested && unmeasured == null) unmeasured = check;
+                if (check.State == CheckState.Observed) reported.Add(check);
+                else if (check.State == CheckState.Requested && unobserved == null) unobserved = check;
             }
             if (reported.Count == 0)
             {
-                ReportRefused?.Invoke(unmeasured);
+                ReportRefused?.Invoke(unobserved);
                 return false;
             }
 
@@ -115,9 +137,9 @@ namespace CinemaRush.Screening
         public bool DebugRequest(int room)
         {
             var session = screening.PlayTo(room, settings.RequestAfter);
-            var check = checks.Find(c => c.Session == session);
-            if (check == null) return false;
-            SetState(check, CheckState.Requested);
+            if (session == null) return false;
+            foreach (var check in checks)
+                if (check.Session == session) SetState(check, CheckState.Requested);
             return true;
         }
 
@@ -128,7 +150,7 @@ namespace CinemaRush.Screening
         private void HandleStarted(ScreeningSession session)
         {
             session.Room.Temperature = settings.PickNormalTemperature();
-            checks.Add(new ScreeningCheck(session, screening.NumberOf(session.Room)));
+            foreach (var item in settings.Items) checks.Add(new ScreeningCheck(session, screening.NumberOf(session.Room), item));
         }
 
         // 마감보다 상영이 먼저 끝나면 그때 닫는다. 요청이 오기 전에 끝난 회차는 점검이 없었던 것으로 본다.

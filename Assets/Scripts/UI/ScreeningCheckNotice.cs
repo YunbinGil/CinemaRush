@@ -32,10 +32,10 @@ namespace CinemaRush.UI
             switch (check.State)
             {
                 case CheckState.Requested:
-                    popup.Show("무전", $"{check.RoomNumber}관 온도 확인 부탁드립니다");
+                    popup.Show("무전", $"{check.RoomNumber}관 {checks.RequestedLabels(check.Session)} 확인 부탁드립니다");
                     break;
-                case CheckState.Measured:
-                    popup.Show($"{check.RoomNumber}관 {check.Temperature:0.0}°C · 무전기를 들고 [F]로 보고하세요");
+                case CheckState.Observed:
+                    popup.Show($"{check.RoomNumber}관 {check.Result} · 무전기를 들고 [F]로 보고하세요");
                     break;
                 case CheckState.Missed:
                     popup.Show("무전", $"{check.RoomNumber}관 점검 보고가 없었습니다");
@@ -46,11 +46,19 @@ namespace CinemaRush.UI
         private void HandleReported(IReadOnlyList<ScreeningCheck> reported)
         {
             line.Clear();
-            foreach (var check in reported) line.Append($"{check.RoomNumber}관 {check.Temperature:0.0}°C, ");
-            popup.Show("무전", line.Append("이상 없습니다").ToString());
+            // 같은 관의 점검은 이어서 온다. 관 이름은 한 번만 적는다. 예: 1관 22.6°C·소리 정상, 2관 23.1°C
+            int room = 0;
+            foreach (var check in reported)
+            {
+                if (check.RoomNumber == room) line.Append('·');
+                else line.Append(room == 0 ? "" : ", ").Append(check.RoomNumber).Append("관 ");
+                line.Append(check.Result);
+                room = check.RoomNumber;
+            }
+            popup.Show("무전", line.Append(", 이상 없습니다").ToString());
         }
 
-        private void HandleRefused(ScreeningCheck unmeasured) =>
-            popup.Show(unmeasured != null ? $"{unmeasured.RoomNumber}관 온도를 먼저 재세요" : "보고할 점검이 없습니다");
+        private void HandleRefused(ScreeningCheck unobserved) =>
+            popup.Show(unobserved != null ? $"{unobserved.RoomNumber}관 {unobserved.Label}부터 확인하세요" : "보고할 점검이 없습니다");
     }
 }

@@ -1,0 +1,52 @@
+using System.Collections.Generic;
+using CinemaRush.Data;
+
+namespace CinemaRush.Screening
+{
+    /// <summary>회차마다 직원이 하는 일.</summary>
+    public enum StaffAction
+    {
+        Entrance,
+        Check,
+        Exit,
+    }
+
+    /// <summary>현장용 시간표의 한 줄. 시각은 자정부터 게임 분이다.</summary>
+    public readonly struct StaffTask
+    {
+        public StaffTask(ScreeningSchedule.Show show, StaffAction action, float start, float end)
+        {
+            RoomNumber = show.room + 1;
+            Movie = show.movie;
+            Action = action;
+            Start = (int)start;
+            End = (int)end;
+        }
+
+        /// <summary>1부터 센 관 번호.</summary>
+        public int RoomNumber { get; }
+        public MovieData Movie { get; }
+        public StaffAction Action { get; }
+        public int Start { get; }
+        /// <summary>이 시각부터는 지난 일로 본다.</summary>
+        public int End { get; }
+    }
+
+    /// <summary>편성표를 시간순 할 일(입장 → 확인 → 퇴장)로 바꾼다. 기획서 7.2절.</summary>
+    public static class StaffTimetable
+    {
+        public static void Build(Timetable timetable, EntrySettings entry, ScreeningCheckSettings check,
+            int cleanMinutes, List<StaffTask> result)
+        {
+            result.Clear();
+            foreach (var show in timetable.Shows)
+            {
+                float start = show.startMinute;
+                result.Add(new StaffTask(show, StaffAction.Entrance, start - entry.OpenBefore, start));
+                result.Add(new StaffTask(show, StaffAction.Check, start + check.RequestAfter, start + check.DeadlineAfter));
+                result.Add(new StaffTask(show, StaffAction.Exit, show.EndMinute, show.EndMinute + cleanMinutes));
+            }
+            result.Sort((a, b) => a.Start != b.Start ? a.Start.CompareTo(b.Start) : a.RoomNumber.CompareTo(b.RoomNumber));
+        }
+    }
+}

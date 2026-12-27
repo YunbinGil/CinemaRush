@@ -1,0 +1,129 @@
+using CinemaRush.Core;
+using CinemaRush.Screening;
+using UnityEngine;
+
+namespace CinemaRush.UI
+{
+    /// <summary>
+    /// 왼쪽 위에 지금 당장 할 일(입장 확인, 상영 중 점검, 무전 보고)을 남은 시간과 함께 띄운다.
+    /// 회차 하나에 한 장이며, 회차가 다음 단계로 가면 다른 장이 된다. 퇴장 청소(#21)도 여기에 더한다.
+    /// </summary>
+    public class TaskListUI : MonoBehaviour
+    {
+        // 씬의 카드와 그 카드가 맡은 일.
+        private class Slot
+        {
+            public TaskCardUI Card;
+            public ScreeningSession Session;
+            public StaffAction Action;
+        }
+
+        [SerializeField] private ScreeningManager screening;
+        [SerializeField] private ScreeningCheckManager checks;
+        [SerializeField] private GameManager gameManager;
+        [Tooltip("한꺼번에 띄울 수 있는 만큼 씬에 둔다")]
+        [SerializeField] private TaskCardUI[] cards;
+        [SerializeField] private Sprite entranceIcon;
+        [SerializeField] private Sprite checkIcon;
+        [SerializeField] private Sprite reportIcon;
+
+        private Slot[] slots;
+
+        private void Awake()
+        {
+            slots = new Slot[cards.Length];
+            for (int i = 0; i < cards.Length; i++)
+            {
+                slots[i] = new Slot { Card = cards[i] };
+                cards[i].gameObject.SetActive(false);
+            }
+        }
+
+        private void OnEnable() => checks.Changed += HandleChanged;
+
+        private void OnDisable() => checks.Changed -= HandleChanged;
+
+        private void Update()
+        {
+            foreach (var slot in slots)
+            {
+                if (slot.Session == null) continue;
+                if (IsActive(slot.Session, slot.Action)) ShowTime(slot);
+                else
+                {
+                    slot.Card.Close();
+                    slot.Session = null;
+                }
+            }
+
+            foreach (var session in screening.Sessions)
+            {
+                TryOpen(session, StaffAction.Entrance);
+                TryOpen(session, StaffAction.Check);
+            }
+        }
+
+        private void TryOpen(ScreeningSession session, StaffAction action)
+        {
+            if (!IsActive(session, action)) return;
+
+            Slot free = null;
+            foreach (var slot in slots)
+            {
+                if (slot.Session == session && slot.Action == action) return;
+                if (free == null && slot.Card.IsFree) free = slot;
+            }
+            if (free == null) return;
+
+            free.Session = session;
+            free.Action = action;
+            free.Card.Open();
+            ShowTask(free);
+            ShowTime(free);
+        }
+
+        private bool IsActive(ScreeningSession session, StaffAction action)
+        {
+            if (gameManager.State == DayState.Settlement) return false;
+            if (action == StaffAction.Entrance)
+                return session.Phase == SessionPhase.Entrance && session.Clock >= -screening.Entry.OpenBefore;
+
+            foreach (var check in checks.Checks)
+                if (check.Session == session && check.IsOpen) return true;
+            return false;
+        }
+
+        // 점검이 측정됨으로 바뀌면 같은 카드가 무전 보고로 바뀐다.
+        private void HandleChanged(ScreeningCheck check)
+        {
+            foreach (var slot in slots)
+                if (slot.Session == check.Session && slot.Action == StaffAction.Check) ShowTask(slot);
+        }
+
+        private void ShowTask(Slot slot)
+        {
+            string room = $"{screening.NumberOf(slot.Session.Room)}관";
+            if (slot.Action == StaffAction.Entrance)
+            {
+                slot.Card.SetTask(entranceIcon, room, "입장 확인");
+                return;
+            }
+
+            string labels = checks.RequestedLabels(slot.Session);
+            if (labels.Length > 0) slot.Card.SetTask(checkIcon, room, $"{labels} 확인");
+            else slot.Card.SetTask(reportIcon, room, "무전 보고");
+        }
+
+        private void ShowTime(Slot slot)
+        {
+            var settings = checks.Settings;
+            float clock = slot.Session.Clock;
+            bool entrance = slot.Action == StaffAction.Entrance;
+            float left = entrance ? -clock : settings.DeadlineAfter - clock;
+            float total = entrance ? screening.Entry.OpenBefore : settings.DeadlineAfter - settings.RequestAfter;
+            // 회차 시계는 게임 분이므로 현실 초로 바꾼다.
+            float perMinute = gameManager.Config.SecondsPerGameHour / 60f;
+            slot.Card.SetTime(left * perMinute, total * perMinute);
+        }
+    }
+}

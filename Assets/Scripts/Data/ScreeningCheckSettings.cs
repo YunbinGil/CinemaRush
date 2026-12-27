@@ -1,11 +1,33 @@
+using System;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 namespace CinemaRush.Data
 {
+    /// <summary>상영 중에 확인해 무전으로 보고하는 것.</summary>
+    public enum CheckKind
+    {
+        Temperature,
+        Sound,
+        Screen,
+    }
+
     /// <summary>상영 중 점검(온도 확인과 무전 보고) 수치. 평판 증감은 <see cref="BalanceTable"/>에 있다.</summary>
     [CreateAssetMenu(fileName = "ScreeningCheckSettings", menuName = "CinemaRush/Screening Check Settings")]
     public class ScreeningCheckSettings : ScriptableObject
     {
+        [Serializable]
+        public struct Item
+        {
+            public CheckKind kind;
+            [Tooltip("안내 문구에 쓰는 이름. 예: 온도")]
+            public string label;
+        }
+
+        [Header("점검 항목")]
+        [Tooltip("상영마다 요청하는 점검. 확인하는 방법이 만들어진 종류만 넣는다")]
+        [SerializeField] private Item[] items = { new Item { kind = CheckKind.Temperature, label = "온도" } };
+
         [Header("시각 (상영 시작 기준, 게임 분)")]
         [Tooltip("점검 요청 무전이 오는 때")]
         [SerializeField, Min(0f)] private float requestAfter = 10f;
@@ -24,6 +46,7 @@ namespace CinemaRush.Data
         [Tooltip("한 번 눌렀을 때 액정이 켜져 있는 시간(초). 지나면 숫자까지 꺼진다")]
         [SerializeField, Min(0f)] private float screenSeconds = 2.5f;
 
+        public Item[] Items => items;
         public float RequestAfter => requestAfter;
         public float DeadlineAfter => Mathf.Max(requestAfter, deadlineAfter);
         public float LaserRange => laserRange;

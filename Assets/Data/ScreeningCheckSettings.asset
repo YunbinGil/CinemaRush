@@ -12,6 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4342e1c4cde31894794a5621bad1f15e, type: 3}
   m_Name: ScreeningCheckSettings
   m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Data.ScreeningCheckSettings
+  items:
+  - kind: 0
+    label: "\uC628\uB3C4"
   requestAfter: 10
   deadlineAfter: 30
   normalTemperature: {x: 22, y: 24}
