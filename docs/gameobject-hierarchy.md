@@ -89,7 +89,7 @@ Environment/
   GrayboxGeometry/Ceiling/Visual/Ceiling_01
   Lighting/{Directional Light, Global Volume}
   Lighting/Lamps/{Kitchen/Pendant_NN, <area>/Industrial{1,2}_NN}  (area: Hall, ScreenRooms,
-            Corridor, West, Storage, Office, East)
+            Corridor, West, Storage, Office, East, Console, Restroom, StaffCorridor)
   Grid, NavMesh
 Lobby/
   EntryGate/TicketCheckPoint
@@ -98,8 +98,11 @@ Lobby/
            Fridge_Double, KitchenCabinet_01..06, tables, griller, props and stock piles}
   PickupArea/{PickupZone_1..5, PickupCustomerZone, PickupCrowdArea}
   Storage/{Shelf_1..3, SmallStorage_Shelf, WestShelf_01..03}
-  Office/{Desk, Door_Office_Tutorial, Door_Office}
+  Office/{OfficeRoom, OfficeWalls, OfficeInteriorWalls, ConsoleRoom, ConsoleWalls,
+          Door_Office_Tutorial, Door_Office}
   Customers/{SpawnPoint, ExitPoint}
+Hallway and Screens/{RestroomHall, Restroom, StaffCorridor, ...}  (StaffCorridor links the hall to ConsoleRoom;
+  the closed area north of it is reserved for screen 3)
 UI
 _Debug
 ```
