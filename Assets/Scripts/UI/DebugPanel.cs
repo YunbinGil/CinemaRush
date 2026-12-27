@@ -32,6 +32,10 @@ namespace CinemaRush.UI
             public Button fault;
             [Tooltip("영사 고장을 제한 시각으로 넘겨 방치한 것으로 만든다")]
             public Button missFault;
+            [Tooltip("좌석에 치울 것을 종류별로 하나씩 남긴다")]
+            public Button mess;
+            [Tooltip("진행 중인 청소를 마감이 지난 것으로 만든다")]
+            public Button missClean;
         }
 
         [Tooltip("열고 닫을 패널 루트. 이 컴포넌트가 붙은 오브젝트 자식이어야 닫혀도 단축키가 동작한다")]
@@ -80,6 +84,7 @@ namespace CinemaRush.UI
         [SerializeField] private ScreeningManager screening;
         [SerializeField] private ScreeningCheckManager checks;
         [SerializeField] private IncidentManager incidents;
+        [SerializeField] private CleaningManager cleaning;
         [Tooltip("관 번호 순서")]
         [SerializeField] private RoomButtons[] roomButtons;
 
@@ -122,6 +127,12 @@ namespace CinemaRush.UI
                 Bind(roomButtons[i].requestCheck, () => ShowCheck(room, checks.DebugRequest(room), "점검 요청"));
                 Bind(roomButtons[i].missCheck, () => ShowCheck(room, checks.DebugMiss(room), "점검 놓침"));
                 Bind(roomButtons[i].fault, () => ShowFault(room, incidents.DebugFault(room), "영사 고장"));
+                Bind(roomButtons[i].mess, () =>
+                {
+                    cleaning.DebugMess(room);
+                    ShowClean(room, true, "어지르기");
+                });
+                Bind(roomButtons[i].missClean, () => ShowClean(room, cleaning.DebugMiss(room), "청소 놓침"));
                 Bind(roomButtons[i].missFault, () => ShowFault(room, incidents.DebugMiss(room), "고장 방치"));
             }
             if (panel != null) panel.SetActive(false);
@@ -180,6 +191,11 @@ namespace CinemaRush.UI
         private void ShowFault(int room, bool done, string result)
         {
             if (statusLabel != null) statusLabel.text = $"{room + 1}관: {(done ? result : "퇴장 중이거나 이미 고장 남")}";
+        }
+
+        private void ShowClean(int room, bool done, string result)
+        {
+            if (statusLabel != null) statusLabel.text = $"{room + 1}관: {(done ? result : "치울 것이 없음")}";
         }
 
         private void ForEachBasket(System.Action<FryerBasket> action)

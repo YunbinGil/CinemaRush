@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 238b1879f81966f49911318a2502a253, type: 3}
+  m_Name: RadioLines
+  m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Data.RadioLines
+  checkRequested: "{\uAD00}\uAD00 {\uC810\uAC80} \uD655\uC778 \uBD80\uD0C1\uB4DC\uB9BD\uB2C8\uB2E4"
+  checkMissed: "{\uAD00}\uAD00 \uC810\uAC80 \uBCF4\uACE0\uAC00 \uC5C6\uC5C8\uC2B5\uB2C8\uB2E4"
+  checkReported: "{\uACB0\uACFC}, \uC774\uC0C1 \uC5C6\uC2B5\uB2C8\uB2E4"
+  projectorFault: "{\uAD00}\uAD00 \uD654\uBA74\uC774 \uB179\uC0C9\uC785\uB2C8\uB2E4! \uCF58\uC194\uC2E4 \uC81C\uC5B4\uD310 \uC2A4\uC704\uCE58\uB97C \uC62C\uB824 \uC8FC\uC138\uC694"
+  projectorFixed: "{\uAD00}\uAD00 \uD654\uBA74\uC774 \uB3CC\uC544\uC654\uC2B5\uB2C8\uB2E4. "
+  projectorMissed: "{\uAD00}\uAD00 \uC601\uC0AC \uACE0\uC7A5\uC73C\uB85C \uC190\uB2D8\uB4E4 \uBD88\uB9CC\uC774 \uD07D\uB2C8\uB2E4"

@@ -38,7 +38,7 @@ namespace CinemaRush.Screening
     public static class StaffTimetable
     {
         public static void Build(Timetable timetable, EntrySettings entry, ScreeningCheckSettings check,
-            int cleanMinutes, List<StaffTask> result)
+            List<StaffTask> result)
         {
             result.Clear();
             foreach (var show in timetable.Shows)
@@ -46,7 +46,7 @@ namespace CinemaRush.Screening
                 float start = show.startMinute;
                 result.Add(new StaffTask(show, StaffAction.Entrance, start - entry.OpenBefore, start));
                 result.Add(new StaffTask(show, StaffAction.Check, start + check.RequestAfter, start + check.DeadlineAfter));
-                result.Add(new StaffTask(show, StaffAction.Exit, show.EndMinute, show.EndMinute + cleanMinutes));
+                result.Add(new StaffTask(show, StaffAction.Exit, show.EndMinute, timetable.CleanUntil(show)));
             }
             result.Sort((a, b) => a.Start != b.Start ? a.Start.CompareTo(b.Start) : a.RoomNumber.CompareTo(b.RoomNumber));
         }

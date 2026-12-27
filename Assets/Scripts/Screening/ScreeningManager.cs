@@ -25,8 +25,6 @@ namespace CinemaRush.Screening
         private readonly List<ScreeningSession> sessions = new List<ScreeningSession>();
 
         public EntrySettings Entry => entry;
-        /// <summary>상영이 끝난 뒤 다음 상영까지 비워 두는 최소 게임 분. 퇴장과 청소에 쓴다.</summary>
-        public int CleanMinutes => schedule.MinIntervalMinutes;
         public Timetable Timetable { get; private set; }
         public IReadOnlyList<ScreeningSession> Sessions => sessions;
         public IReadOnlyList<ScreenRoom> Rooms => rooms;

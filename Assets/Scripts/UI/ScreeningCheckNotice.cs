@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Text;
+using CinemaRush.Data;
 using CinemaRush.Screening;
 using UnityEngine;
 
@@ -10,6 +11,7 @@ namespace CinemaRush.UI
     {
         [SerializeField] private ScreeningCheckManager checks;
         [SerializeField] private HintPopup popup;
+        [SerializeField] private RadioLines lines;
 
         private readonly StringBuilder line = new StringBuilder();
 
@@ -32,13 +34,13 @@ namespace CinemaRush.UI
             switch (check.State)
             {
                 case CheckState.Requested:
-                    popup.Show("무전", $"{check.RoomNumber}관 {checks.RequestedLabels(check.Session)} 확인 부탁드립니다");
+                    popup.Show("무전", lines.CheckRequested(check.RoomNumber, checks.RequestedLabels(check.Session)));
                     break;
                 case CheckState.Observed:
                     popup.Show($"{check.RoomNumber}관 {check.Result} · 무전기를 들고 [F]로 보고하세요");
                     break;
                 case CheckState.Missed:
-                    popup.Show("무전", $"{check.RoomNumber}관 점검 보고가 없었습니다");
+                    popup.Show("무전", lines.CheckMissed(check.RoomNumber, check.Label));
                     break;
             }
         }
@@ -55,7 +57,7 @@ namespace CinemaRush.UI
                 line.Append(check.Result);
                 room = check.RoomNumber;
             }
-            popup.Show("무전", line.Append(", 이상 없습니다").ToString());
+            popup.Show("무전", lines.CheckReported(line.ToString()));
         }
 
         private void HandleRefused(ScreeningCheck unobserved) =>

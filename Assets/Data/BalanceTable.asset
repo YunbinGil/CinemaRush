@@ -116,3 +116,17 @@ MonoBehaviour:
   projectorFaultChance: 0.25
   projectorFixedStars: 0
   projectorMissedStars: -0.3
+  seatEventChance:
+  - kind: 0
+    chance: 0.1
+  - kind: 1
+    chance: 0.2
+  - kind: 2
+    chance: 0.15
+  - kind: 3
+    chance: 0.3
+  - kind: 4
+    chance: 0.025
+  cleanDoneStars: 0.1
+  cleanMissedStars: -0.2
+  dirtySeatStars: -0.05

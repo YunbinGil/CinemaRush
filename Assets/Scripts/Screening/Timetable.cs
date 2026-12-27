@@ -40,6 +40,15 @@ namespace CinemaRush.Screening
             return true;
         }
 
+        /// <summary>이 회차가 끝난 뒤 청소를 마쳐야 하는 시각. 같은 관의 다음 상영 시작, 없으면 영업 종료다.</summary>
+        public int CleanUntil(ScreeningSchedule.Show show)
+        {
+            int until = closeMinute;
+            foreach (var other in shows)
+                if (other.room == show.room && other.startMinute > show.startMinute && other.startMinute < until) until = other.startMinute;
+            return until;
+        }
+
         public bool TryAdd(ScreeningSchedule.Show show)
         {
             if (!CanPlace(show)) return false;

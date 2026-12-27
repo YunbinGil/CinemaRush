@@ -5,8 +5,8 @@ using UnityEngine;
 namespace CinemaRush.UI
 {
     /// <summary>
-    /// 왼쪽 위에 지금 당장 할 일(입장 확인, 상영 중 점검, 무전 보고, 영사기 수리)을 남은 시간과 함께 띄운다.
-    /// 회차 하나에 한 장이며, 회차가 다음 단계로 가면 다른 장이 된다. 퇴장 청소(#21)도 여기에 더한다.
+    /// 왼쪽 위에 지금 당장 할 일(입장 확인, 상영 중 점검, 무전 보고, 영사기 수리, 퇴장 청소)을 남은 시간과 함께 띄운다.
+    /// 회차 하나에 한 장이며, 회차가 다음 단계로 가면 다른 장이 된다.
     /// </summary>
     public class TaskListUI : MonoBehaviour
     {
@@ -21,6 +21,7 @@ namespace CinemaRush.UI
         [SerializeField] private ScreeningManager screening;
         [SerializeField] private ScreeningCheckManager checks;
         [SerializeField] private IncidentManager incidents;
+        [SerializeField] private CleaningManager cleaning;
         [SerializeField] private GameManager gameManager;
         [Tooltip("한꺼번에 띄울 수 있는 만큼 씬에 둔다")]
         [SerializeField] private TaskCardUI[] cards;
@@ -28,6 +29,7 @@ namespace CinemaRush.UI
         [SerializeField] private Sprite checkIcon;
         [SerializeField] private Sprite reportIcon;
         [SerializeField] private Sprite repairIcon;
+        [SerializeField] private Sprite cleanIcon;
 
         private Slot[] slots;
 
@@ -41,9 +43,17 @@ namespace CinemaRush.UI
             }
         }
 
-        private void OnEnable() => checks.Changed += HandleChanged;
+        private void OnEnable()
+        {
+            checks.Changed += HandleChanged;
+            cleaning.Changed += HandleCleaning;
+        }
 
-        private void OnDisable() => checks.Changed -= HandleChanged;
+        private void OnDisable()
+        {
+            checks.Changed -= HandleChanged;
+            cleaning.Changed -= HandleCleaning;
+        }
 
         private void Update()
         {
@@ -64,6 +74,7 @@ namespace CinemaRush.UI
                 TryOpen(session, StaffAction.Check);
                 TryOpen(session, StaffAction.Repair);
             }
+            foreach (var job in cleaning.Jobs) TryOpen(job.Session, StaffAction.Exit);
         }
 
         private void TryOpen(ScreeningSession session, StaffAction action)
@@ -91,6 +102,7 @@ namespace CinemaRush.UI
             if (action == StaffAction.Entrance)
                 return session.Phase == SessionPhase.Entrance && session.Clock >= -screening.Entry.OpenBefore;
 
+            if (action == StaffAction.Exit) return cleaning.OpenFor(session)?.HadMess == true;
             if (action == StaffAction.Repair) return incidents.OpenFor(session) != null;
 
             foreach (var check in checks.Checks)
@@ -105,6 +117,13 @@ namespace CinemaRush.UI
                 if (slot.Session == check.Session && slot.Action == StaffAction.Check) ShowTask(slot);
         }
 
+        private void HandleCleaning(CleaningJob job)
+        {
+            if (!job.IsOpen) return;
+            foreach (var slot in slots)
+                if (slot.Session == job.Session && slot.Action == StaffAction.Exit) ShowTask(slot);
+        }
+
         private void ShowTask(Slot slot)
         {
             string room = $"{screening.NumberOf(slot.Session.Room)}관";
@@ -117,6 +136,12 @@ namespace CinemaRush.UI
             if (slot.Action == StaffAction.Repair)
             {
                 slot.Card.SetTask(repairIcon, room, "영사기 복구");
+                return;
+            }
+
+            if (slot.Action == StaffAction.Exit)
+            {
+                slot.Card.SetTask(cleanIcon, room, $"청소 · {cleaning.OpenFor(slot.Session).Remaining}곳 남음");
                 return;
             }
 
@@ -142,6 +167,12 @@ namespace CinemaRush.UI
                 // 상영이 먼저 끝나면 그때가 마감이다.
                 left = Mathf.Min(incident.Deadline, slot.Session.Movie.RunMinutes) - clock;
                 total = incident.Limit;
+            }
+            else if (slot.Action == StaffAction.Exit)
+            {
+                var job = cleaning.OpenFor(slot.Session);
+                left = cleaning.TimeLeft(job);
+                total = job.Limit;
             }
             // 회차 시계는 게임 분이므로 현실 초로 바꾼다.
             float perMinute = gameManager.Config.SecondsPerGameHour / 60f;

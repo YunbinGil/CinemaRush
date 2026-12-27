@@ -401,7 +401,7 @@ namespace CinemaRush.UI
                 foreach (var incident in report.Incidents)
                 {
                     if (incident.Type != style.type) continue;
-                    count++;
+                    if (incident.Counted) count++;
                     if (incident.Resolved) resolved++;
                     stars += incident.Stars;
                     reward += incident.Reward;

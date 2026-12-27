@@ -20,6 +20,14 @@ namespace CinemaRush.Data
             [Min(1)] public int maxCount;
         }
 
+        /// <summary>손님이 일어난 좌석 하나에 그 일이 생길 확률. 종류마다 따로 굴린다.</summary>
+        [Serializable]
+        public struct SeatChance
+        {
+            public SeatEventKind kind;
+            [Range(0f, 1f)] public float chance;
+        }
+
         [Header("주문 유입")]
         [Tooltip("영업 시작 후 첫 주문까지(현실 초)")]
         [SerializeField, Min(0f)] private float firstOrderDelaySeconds = 5f;
@@ -64,6 +72,22 @@ namespace CinemaRush.Data
         [Tooltip("영사 고장을 방치했을 때 더하는 평판")]
         [SerializeField] private float projectorMissedStars = -0.3f;
 
+        [Header("퇴장 청소")]
+        [SerializeField] private SeatChance[] seatEventChance =
+        {
+            new SeatChance { kind = SeatEventKind.Sheet, chance = 0.1f },
+            new SeatChance { kind = SeatEventKind.Popcorn, chance = 0.2f },
+            new SeatChance { kind = SeatEventKind.Drink, chance = 0.15f },
+            new SeatChance { kind = SeatEventKind.Trash, chance = 0.3f },
+            new SeatChance { kind = SeatEventKind.LostItem, chance = 0.025f },
+        };
+        [Tooltip("다음 상영이 시작하기 전에 모두 치웠을 때 더하는 평판")]
+        [SerializeField] private float cleanDoneStars = 0.1f;
+        [Tooltip("다음 상영이 시작할 때(마지막 회차는 영업 종료) 남아 있으면 더하는 평판")]
+        [SerializeField] private float cleanMissedStars = -0.2f;
+        [Tooltip("안 치운 좌석에 다음 손님이 앉을 때마다 더하는 평판")]
+        [SerializeField] private float dirtySeatStars = -0.05f;
+
         public float FirstOrderDelaySeconds => firstOrderDelaySeconds;
         public int MaxActiveOrders => maxActiveOrders;
         public OrderCandidate[] Candidates => candidates;
@@ -81,6 +105,12 @@ namespace CinemaRush.Data
         public float ProjectorFaultChance => projectorFaultChance;
         public float ProjectorFixedStars => projectorFixedStars;
         public float ProjectorMissedStars => projectorMissedStars;
+        public float CleanDoneStars => cleanDoneStars;
+        public float CleanMissedStars => cleanMissedStars;
+        public float DirtySeatStars => dirtySeatStars;
+
+        /// <summary>좌석 하나에 그 일이 생길 확률. 표에 없으면 0.</summary>
+        public float SeatEventChance(SeatEventKind kind) => Array.Find(seatEventChance, entry => entry.kind == kind).chance;
 
         /// <summary><paramref name="hour"/> 시각의 다음 주문 간격(초). 무작위 폭까지 적용한다.</summary>
         public float NextInterval(float hour)
