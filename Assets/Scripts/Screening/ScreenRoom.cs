@@ -33,11 +33,18 @@ namespace CinemaRush.Screening
         [SerializeField] private Renderer screen;
         [SerializeField] private Material projectionMaterial;
         [SerializeField] private Light screenLight;
+        [Tooltip("영사기가 고장 났을 때의 화면")]
+        [SerializeField] private Material faultMaterial;
+        [Tooltip("고장 났을 때 스크린에서 객석으로 비치는 빛의 색")]
+        [SerializeField] private Color faultLightColor = new Color(0.2f, 1f, 0.3f);
 
         private Material idleMaterial;
+        private Color normalLightColor;
         private MaterialPropertyBlock block;
 
         public bool IsScreening { get; private set; }
+        /// <summary>영사기가 고장 나 녹색 화면이 나오는 중인지. <see cref="IncidentManager"/>가 바꾼다.</summary>
+        public bool IsFaulted { get; private set; }
         /// <summary>0이면 불이 켜진 상태, 1이면 소등.</summary>
         public float Dim { get; private set; }
         public Light[] HouseLights => houseLights;
@@ -48,10 +55,19 @@ namespace CinemaRush.Screening
         private void Awake()
         {
             idleMaterial = screen.sharedMaterial;
+            normalLightColor = screenLight.color;
             screenLight.enabled = false;
         }
 
         public void SetScreening(bool on) => IsScreening = on;
+
+        public void SetFaulted(bool faulted)
+        {
+            if (IsFaulted == faulted) return;
+            IsFaulted = faulted;
+            screenLight.color = faulted ? faultLightColor : normalLightColor;
+            ApplyDim(Dim);
+        }
 
         private void Update()
         {
@@ -68,7 +84,7 @@ namespace CinemaRush.Screening
             foreach (var lamp in wallLamps) SetEmission(lamp, settings.WallLampEmission);
 
             if (idleMaterial == null) idleMaterial = screen.sharedMaterial;
-            screen.sharedMaterial = Dim > 0f ? projectionMaterial : idleMaterial;
+            screen.sharedMaterial = Dim <= 0f ? idleMaterial : IsFaulted ? faultMaterial : projectionMaterial;
             screenLight.enabled = Dim > 0f;
             screenLight.intensity = settings.ScreenLightIntensity * Dim;
         }

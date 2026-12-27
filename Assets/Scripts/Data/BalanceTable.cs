@@ -56,6 +56,14 @@ namespace CinemaRush.Data
         [Tooltip("상영 중 점검을 제한 시간 안에 보고하지 못했을 때 더하는 값")]
         [SerializeField] private float checkMissedStars = -0.2f;
 
+        [Header("돌발 이벤트")]
+        [Tooltip("상영 한 번마다 영사기가 고장 날 확률")]
+        [SerializeField, Range(0f, 1f)] private float projectorFaultChance = 0.25f;
+        [Tooltip("영사 고장을 제한 시간 안에 고쳤을 때 더하는 평판")]
+        [SerializeField] private float projectorFixedStars;
+        [Tooltip("영사 고장을 방치했을 때 더하는 평판")]
+        [SerializeField] private float projectorMissedStars = -0.3f;
+
         public float FirstOrderDelaySeconds => firstOrderDelaySeconds;
         public int MaxActiveOrders => maxActiveOrders;
         public OrderCandidate[] Candidates => candidates;
@@ -70,6 +78,9 @@ namespace CinemaRush.Data
         public float LeaveStars => leaveStars;
         public float CheckDoneStars => checkDoneStars;
         public float CheckMissedStars => checkMissedStars;
+        public float ProjectorFaultChance => projectorFaultChance;
+        public float ProjectorFixedStars => projectorFixedStars;
+        public float ProjectorMissedStars => projectorMissedStars;
 
         /// <summary><paramref name="hour"/> 시각의 다음 주문 간격(초). 무작위 폭까지 적용한다.</summary>
         public float NextInterval(float hour)

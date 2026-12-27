@@ -98,7 +98,7 @@ Lobby/
            Fridge_Double, KitchenCabinet_01..06, tables, griller, props and stock piles}
   PickupArea/{PickupZone_1..5, PickupCustomerZone, PickupCrowdArea}
   Storage/{Shelf_1..3, SmallStorage_Shelf, WestShelf_01..03}
-  Office/{OfficeRoom, OfficeWalls, OfficeInteriorWalls, ConsoleRoom, ConsoleWalls,
+  Office/{OfficeRoom, OfficeWalls, OfficeInteriorWalls, ConsoleRoom/ControlPanel, ConsoleWalls,
           Door_Office_Tutorial, Door_Office}
   Customers/{SpawnPoint, ExitPoint}
 Hallway and Screens/{RestroomHall, Restroom, StaffCorridor, ...}  (StaffCorridor links the hall to ConsoleRoom;

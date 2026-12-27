@@ -9,6 +9,8 @@ namespace CinemaRush.Screening
         Entrance,
         Check,
         Exit,
+        /// <summary>돌발 고장 수리. 예정된 일이 아니므로 시간표에는 넣지 않는다.</summary>
+        Repair,
     }
 
     /// <summary>현장용 시간표의 한 줄. 시각은 자정부터 게임 분이다.</summary>
