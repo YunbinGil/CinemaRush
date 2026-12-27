@@ -234,7 +234,12 @@ MonoBehaviour:
   idleText: CH2
   idleColor: {r: 1, g: 1, b: 1, a: 1}
   callColor: {r: 1, g: 0.82, b: 0.05, a: 1}
-  handOffset: {x: 0, y: -0.02, z: 0.03}
+  handOffset: {x: 0.03, y: -0.04, z: 0.08}
+  talkOffset: {x: -0.155, y: 0.105, z: -0.285}
+  talkEuler: {x: -16, y: 6, z: 14}
+  raiseSeconds: 0.25
+  talkSeconds: 1.6
+  talkSway: 0.003
 --- !u!1 &8758486970084894095
 GameObject:
   m_ObjectHideFlags: 0

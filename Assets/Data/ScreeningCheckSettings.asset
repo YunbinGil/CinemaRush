@@ -17,4 +17,4 @@ MonoBehaviour:
   normalTemperature: {x: 22, y: 24}
   laserRange: 15
   laserSeconds: 0.6
-  screenSeconds: 6
+  screenSeconds: 2.5

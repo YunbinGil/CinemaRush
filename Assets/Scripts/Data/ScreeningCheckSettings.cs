@@ -22,7 +22,7 @@ namespace CinemaRush.Data
         [Tooltip("한 번 눌렀을 때 레이저가 보이는 시간(초)")]
         [SerializeField, Min(0.05f)] private float laserSeconds = 0.6f;
         [Tooltip("한 번 눌렀을 때 액정이 켜져 있는 시간(초). 지나면 숫자까지 꺼진다")]
-        [SerializeField, Min(0f)] private float screenSeconds = 6f;
+        [SerializeField, Min(0f)] private float screenSeconds = 2.5f;
 
         public float RequestAfter => requestAfter;
         public float DeadlineAfter => Mathf.Max(requestAfter, deadlineAfter);

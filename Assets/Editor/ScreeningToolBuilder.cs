@@ -124,7 +124,7 @@ namespace CinemaRush.EditorTools
                 Holdable(root, visual, new Vector3(-0.02f, -0.02f, -0.05f), new Vector3(14f, 14f, 0f));
                 var radio = root.AddComponent<Radio>();
                 Set(radio, "display", text);
-                Set(radio, "handOffset", new Vector3(0f, -0.02f, 0.03f));
+                Set(radio, "handOffset", new Vector3(0.03f, -0.04f, 0.08f));
                 return PrefabUtility.SaveAsPrefabAsset(root, $"{PrefabFolder}/Item_Radio.prefab");
             }
             finally { Object.DestroyImmediate(root); }

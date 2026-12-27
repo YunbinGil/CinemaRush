@@ -24,6 +24,7 @@ namespace CinemaRush.Screening
         private float screenLeft;
 
         public Vector3 HandOffset => handOffset;
+        public InteractKey UseKey => InteractKey.Click;
 
         private void Awake()
         {

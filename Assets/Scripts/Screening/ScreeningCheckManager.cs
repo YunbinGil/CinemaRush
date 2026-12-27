@@ -83,6 +83,9 @@ namespace CinemaRush.Screening
             return true;
         }
 
+        /// <summary>온도를 재고 아직 보고하지 않은 점검이 있는지.</summary>
+        public bool CanReport => checks.Exists(check => check.State == CheckState.Measured);
+
         /// <summary>온도를 잰 점검을 모두 보고한다. 보고할 것이 없으면 false.</summary>
         public bool Report()
         {

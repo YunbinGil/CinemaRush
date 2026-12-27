@@ -35,7 +35,7 @@ namespace CinemaRush.UI
                     popup.Show("무전", $"{check.RoomNumber}관 온도 확인 부탁드립니다");
                     break;
                 case CheckState.Measured:
-                    popup.Show($"{check.RoomNumber}관 {check.Temperature:0.0}°C · 무전기로 보고하세요");
+                    popup.Show($"{check.RoomNumber}관 {check.Temperature:0.0}°C · 무전기를 들고 [F]로 보고하세요");
                     break;
                 case CheckState.Missed:
                     popup.Show("무전", $"{check.RoomNumber}관 점검 보고가 없었습니다");
