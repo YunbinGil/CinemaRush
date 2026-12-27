@@ -13,10 +13,13 @@ MonoBehaviour:
   m_Name: CustomerSettings
   m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Data.CustomerSettings
   walkSpeed: 1.6
-  travelTimeoutSeconds: 20
-  receiveSeconds: 0.8
+  travelTimeoutSeconds: 40
   spacing: 0.9
-  jitter: 0.35
+  joinChance: 0.6
+  maxGroupSize: 4
+  groupGap: 1.7
+  scatter: 2.5
+  chatChance: 0.6
   lookWidth: 3
   lookAngle: 35
   lookInterval: {x: 3, y: 9}

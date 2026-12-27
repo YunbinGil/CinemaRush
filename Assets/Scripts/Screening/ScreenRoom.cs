@@ -6,7 +6,7 @@ namespace CinemaRush.Screening
     /// <summary>
     /// 상영관 하나. 상영을 켜면 관 안 조명을 서서히 끄고 스크린을 밝힌다.
     /// 램프 세기와 환경광은 <see cref="ScreeningLighting"/>이 적용하고, 여기서는 상태와 발광 재질, 스크린을 맡는다.
-    /// 시간표(#18)는 <see cref="SetScreening"/>만 부르면 된다.
+    /// 상영을 켜고 끄는 것은 <see cref="ScreeningManager"/>다.
     /// </summary>
     public class ScreenRoom : MonoBehaviour
     {
@@ -27,6 +27,8 @@ namespace CinemaRush.Screening
         [Tooltip("벽등 모형. 희미하게만 남긴다")]
         [SerializeField] private Renderer[] wallLamps;
 
+        [SerializeField] private TheaterSeats seats;
+
         [Header("스크린")]
         [SerializeField] private Renderer screen;
         [SerializeField] private Material projectionMaterial;
@@ -39,6 +41,7 @@ namespace CinemaRush.Screening
         /// <summary>0이면 불이 켜진 상태, 1이면 소등.</summary>
         public float Dim { get; private set; }
         public Light[] HouseLights => houseLights;
+        public TheaterSeats Seats => seats;
 
         private void Awake()
         {

@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 72da27276fb5df54faf6770025680ec3, type: 3}
+  m_Name: ScreeningSchedule
+  m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Data.ScreeningSchedule
+  defaultShows:
+  - room: 0
+    movie: {fileID: 11400000, guid: 30b483271aa9b9444bc65006618330bb, type: 2}
+    startMinute: 600
+  - room: 0
+    movie: {fileID: 11400000, guid: f9db09951d22db049b5b8adfa56bc7e3, type: 2}
+    startMinute: 780
+  - room: 0
+    movie: {fileID: 11400000, guid: 30b483271aa9b9444bc65006618330bb, type: 2}
+    startMinute: 960
+  - room: 0
+    movie: {fileID: 11400000, guid: f9db09951d22db049b5b8adfa56bc7e3, type: 2}
+    startMinute: 1140
+  minIntervalMinutes: 30
