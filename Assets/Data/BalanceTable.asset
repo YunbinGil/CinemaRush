@@ -113,3 +113,6 @@ MonoBehaviour:
   leaveStars: -0.2
   checkDoneStars: 0.1
   checkMissedStars: -0.2
+  projectorFaultChance: 0.25
+  projectorFixedStars: 0
+  projectorMissedStars: -0.3

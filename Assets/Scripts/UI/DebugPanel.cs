@@ -28,6 +28,10 @@ namespace CinemaRush.UI
             public Button requestCheck;
             [Tooltip("점검 마감 시각으로 넘겨 놓친 것으로 만든다")]
             public Button missCheck;
+            [Tooltip("상영 중으로 맞추고 영사기를 고장 낸다")]
+            public Button fault;
+            [Tooltip("영사 고장을 제한 시각으로 넘겨 방치한 것으로 만든다")]
+            public Button missFault;
         }
 
         [Tooltip("열고 닫을 패널 루트. 이 컴포넌트가 붙은 오브젝트 자식이어야 닫혀도 단축키가 동작한다")]
@@ -75,6 +79,7 @@ namespace CinemaRush.UI
         [Header("상영관")]
         [SerializeField] private ScreeningManager screening;
         [SerializeField] private ScreeningCheckManager checks;
+        [SerializeField] private IncidentManager incidents;
         [Tooltip("관 번호 순서")]
         [SerializeField] private RoomButtons[] roomButtons;
 
@@ -116,6 +121,8 @@ namespace CinemaRush.UI
                 Bind(roomButtons[i].skip, () => SkipSession(room));
                 Bind(roomButtons[i].requestCheck, () => ShowCheck(room, checks.DebugRequest(room), "점검 요청"));
                 Bind(roomButtons[i].missCheck, () => ShowCheck(room, checks.DebugMiss(room), "점검 놓침"));
+                Bind(roomButtons[i].fault, () => ShowFault(room, incidents.DebugFault(room), "영사 고장"));
+                Bind(roomButtons[i].missFault, () => ShowFault(room, incidents.DebugMiss(room), "고장 방치"));
             }
             if (panel != null) panel.SetActive(false);
         }
@@ -168,6 +175,11 @@ namespace CinemaRush.UI
         private void ShowCheck(int room, bool done, string result)
         {
             if (statusLabel != null) statusLabel.text = $"{room + 1}관: {(done ? result : "퇴장 중에는 점검할 수 없음")}";
+        }
+
+        private void ShowFault(int room, bool done, string result)
+        {
+            if (statusLabel != null) statusLabel.text = $"{room + 1}관: {(done ? result : "퇴장 중이거나 이미 고장 남")}";
         }
 
         private void ForEachBasket(System.Action<FryerBasket> action)
