@@ -111,3 +111,5 @@ MonoBehaviour:
   successStars: 0.1
   missingStars: -0.2
   leaveStars: -0.2
+  checkDoneStars: 0.1
+  checkMissedStars: -0.2

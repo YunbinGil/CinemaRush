@@ -51,6 +51,10 @@ namespace CinemaRush.Data
         [SerializeField] private float missingStars = -0.2f;
         [Tooltip("인내심이 다해 떠났을 때 더하는 값")]
         [SerializeField] private float leaveStars = -0.2f;
+        [Tooltip("상영 중 점검을 보고했을 때 더하는 값")]
+        [SerializeField] private float checkDoneStars = 0.1f;
+        [Tooltip("상영 중 점검을 제한 시간 안에 보고하지 못했을 때 더하는 값")]
+        [SerializeField] private float checkMissedStars = -0.2f;
 
         public float FirstOrderDelaySeconds => firstOrderDelaySeconds;
         public int MaxActiveOrders => maxActiveOrders;
@@ -64,6 +68,8 @@ namespace CinemaRush.Data
         public float SuccessStars => successStars;
         public float MissingStars => missingStars;
         public float LeaveStars => leaveStars;
+        public float CheckDoneStars => checkDoneStars;
+        public float CheckMissedStars => checkMissedStars;
 
         /// <summary><paramref name="hour"/> 시각의 다음 주문 간격(초). 무작위 폭까지 적용한다.</summary>
         public float NextInterval(float hour)

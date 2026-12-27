@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a96a93880ca37514f93b7ceae53db7a1, type: 3}
+  m_Name: Item_thermometer
+  m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Data.ItemData
+  id: thermometer
+  displayName: "\uC628\uB3C4\uACC4"
+  kind: 8
+  canInspect: 0
+  prefab: {fileID: 6057765346936645495, guid: e01ee32d08e1b954d95e211f6b8cdaae, type: 3}
+  icon: {fileID: 21300000, guid: edc6fc74e657854479b6b0dfa07fef0d, type: 3}
+  shelfLifeSeconds: 0

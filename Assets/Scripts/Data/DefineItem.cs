@@ -13,6 +13,8 @@ namespace CinemaRush.Data
         Beverage,
         Popcorn,
         Receipt,
+        /// <summary>무전기, 온도계처럼 없어지면 안 되는 도구. 버리거나 트레이에 올려 내보낼 수 없다.</summary>
+        Tool,
     }
 
     /// <summary>메뉴 카테고리 (game-design 4.1).</summary>

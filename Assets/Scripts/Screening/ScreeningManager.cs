@@ -26,6 +26,7 @@ namespace CinemaRush.Screening
 
         public Timetable Timetable { get; private set; }
         public IReadOnlyList<ScreeningSession> Sessions => sessions;
+        public IReadOnlyList<ScreenRoom> Rooms => rooms;
 
         public event Action<ScreeningSession> OnScreeningStarted;
         public event Action<ScreeningSession> OnScreeningEnded;
@@ -55,6 +56,17 @@ namespace CinemaRush.Screening
                 if (session.Manual || timeManager.IsRunning) session.Advance(minutes);
                 Progress(session);
             }
+        }
+
+        /// <summary>1부터 센 관 번호.</summary>
+        public int NumberOf(ScreenRoom room) => Array.IndexOf(rooms, room) + 1;
+
+        /// <summary>이 위치가 들어 있는 관. 관 밖이면 null.</summary>
+        public ScreenRoom RoomAt(Vector3 position)
+        {
+            foreach (var room in rooms)
+                if (room.Contains(position)) return room;
+            return null;
         }
 
         /// <summary>디버그: 그 관에 진행 중인 회차가 없으면 게이트가 열리는 시점부터 하나를 연다.</summary>
