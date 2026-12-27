@@ -2,21 +2,19 @@ using UnityEngine;
 
 namespace CinemaRush.Data
 {
-    /// <summary>상영관 입장 시간표와 줄·착석 수치. 시간은 게임 분이고, 상영 시작 시각 기준이다.</summary>
+    /// <summary>상영관 입장 시각과 줄·착석 수치. 시간은 게임 분이고, 상영 시작 시각 기준이다.</summary>
     [CreateAssetMenu(fileName = "EntrySettings", menuName = "CinemaRush/Entry Settings")]
     public class EntrySettings : ScriptableObject
     {
-        [Header("임시 시간표 (#18에서 상영 세션으로 옮긴다)")]
-        [Tooltip("상영 시작 시각(시). 이른 것부터")]
-        [SerializeField] private float[] showStartHours = { 10f, 13f, 16f, 19f };
+        [Header("손님 수")]
         [SerializeField] private Vector2Int customersPerShow = new Vector2Int(8, 12);
 
         [Header("입장 시각 (상영 시작 기준, 게임 분)")]
         [Tooltip("손님이 오기 시작하는 때")]
         [SerializeField, Min(0f)] private float arriveBefore = 45f;
-        [SerializeField, Min(0f)] private float openBefore = 30f;
-        [Tooltip("새 손님이 그만 오는 때")]
-        [SerializeField, Min(0f)] private float lastArrivalAfter = 30f;
+        [SerializeField, Min(0f)] private float openBefore = 20f;
+        [Tooltip("새 손님이 그만 오는 때. 음수면 상영 시작 전이다. 길에서 좌석까지 걷는 데 20분 안팎이 걸린다")]
+        [SerializeField] private float lastArrivalAfter = -10f;
         [Tooltip("게이트가 닫히는 때. 줄에 선 손님은 마저 들어간다")]
         [SerializeField, Min(0f)] private float closeAfter = 45f;
 
@@ -35,7 +33,6 @@ namespace CinemaRush.Data
         [Tooltip("서는 곳과 앉는 곳 사이를 옮기는 시간(초)")]
         [SerializeField, Min(0.01f)] private float sitSlideSeconds = 0.6f;
 
-        public float[] ShowStartHours => showStartHours;
         public float ArriveBefore => arriveBefore;
         public float OpenBefore => openBefore;
         public float LastArrivalAfter => lastArrivalAfter;

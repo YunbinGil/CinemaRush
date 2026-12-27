@@ -14,8 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Data.GameConfig
   openHour: 9
   closeHour: 22
-  secondsPerGameHour: 60
+  secondsPerGameHour: 90
   campaignDays: 15
   startingMoney: 0
   targetRevenue: 1000000
   targetStars: 4
+  dailyFixedCost: 0
+  bankruptNegativeDays: 3

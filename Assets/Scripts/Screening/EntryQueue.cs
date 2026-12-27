@@ -1,5 +1,5 @@
+using System;
 using System.Collections.Generic;
-using CinemaRush.Core;
 using CinemaRush.Customers;
 using CinemaRush.Data;
 using UnityEngine;
@@ -7,17 +7,14 @@ using UnityEngine;
 namespace CinemaRush.Screening
 {
     /// <summary>
-    /// 상영관 입장 줄. 상영 시각에 맞춰 손님을 불러 게이트 앞에 세우고, 게이트가 열리면 앞에서부터 들여보낸다.
+    /// 상영관 입장 줄. 모든 관이 하나를 함께 쓴다. <see cref="ScreeningManager"/>가 회차를 열면 손님을 불러
+    /// 게이트 앞에 세우고, 게이트가 열리면 앞에서부터 들여보내 그 회차의 관에 앉힌다.
     /// 직원(플레이어)이 검표 자리에 있으면 한 명씩 검표를 받고 들어가고, 없으면 그냥 들어간다.
     /// </summary>
     public class EntryQueue : MonoBehaviour
     {
         [SerializeField] private EntrySettings settings;
-        [SerializeField] private GameManager gameManager;
-        [SerializeField] private TimeManager timeManager;
         [SerializeField] private CustomerSpawner spawner;
-        [SerializeField] private ScreenRoom room;
-        [SerializeField] private TheaterSeats seats;
         [SerializeField] private TicketCheckpoint checkpoint;
         [SerializeField] private SwingDoor gate;
         [Tooltip("줄 맨 앞")]
@@ -27,97 +24,133 @@ namespace CinemaRush.Screening
         [Tooltip("게이트를 지난 곳")]
         [SerializeField] private Transform gatePassPoint;
 
+        // 아직 오는 중인 회차의 손님.
+        private class Arrivals
+        {
+            public ScreeningSession Session;
+            public int Left;
+            public float Next;
+            public float Interval;
+        }
+
+        private struct Ticket
+        {
+            public ScreeningSession Session;
+            public Seat Seat;
+        }
+
+        private readonly List<Arrivals> arrivals = new List<Arrivals>();
+        // 게이트가 아직 닫힐 때가 안 된 회차.
+        private readonly List<ScreeningSession> admitting = new List<ScreeningSession>();
         private readonly List<Customer> line = new List<Customer>();
-        private readonly Dictionary<Customer, Transform> seatOf = new Dictionary<Customer, Transform>();
-        private readonly List<Customer> standing = new List<Customer>();
+        private readonly Dictionary<Customer, Ticket> tickets = new Dictionary<Customer, Ticket>();
+        // 들여보냈지만 아직 게이트를 지나지 않은 손님.
+        private readonly HashSet<Customer> passing = new HashSet<Customer>();
+        private readonly List<Customer> closing = new List<Customer>();
         private Customer checking;
-        // 들여보냈지만 아직 게이트를 지나지 않은 손님 수.
-        private int passing;
-        private bool active;
-        // 디버그로 연 회차는 게임 시계가 멈춰 있어도 흐른다.
-        private bool manual;
-        // 상영 시작 시각 기준 게임 분.
-        private float clock;
-        private float nextArrival;
-        private float arrivalInterval;
-        private int arrivalsLeft;
         private float untilRelease;
-        private int nextShow;
-        private bool wasScreening;
 
         public bool IsGateOpen { get; private set; }
 
+        /// <summary>손님 한 명이 입장했을 때.</summary>
+        public event Action<ScreeningSession> Admitted;
+
         private void Awake() => gate.BlocksFrontAgents = true;
 
-        private void OnEnable() => gameManager.OnStateChanged += HandleState;
-
-        private void OnDisable() => gameManager.OnStateChanged -= HandleState;
-
-        /// <summary>시간표와 상관없이 지금 게이트를 열고 손님을 부른다(디버그).</summary>
-        public void StartNow()
+        /// <summary>이 회차의 손님이 오기 시작한다.</summary>
+        public void Open(ScreeningSession session)
         {
-            if (active) return;
-            Begin(-settings.OpenBefore);
-            manual = true;
+            int count = settings.NextCustomerCount();
+            arrivals.Add(new Arrivals
+            {
+                Session = session,
+                Left = count,
+                Next = session.Clock,
+                Interval = Mathf.Max(0f, settings.LastArrivalAfter - session.Clock) / Mathf.Max(1, count),
+            });
+            admitting.Add(session);
         }
 
-        private void Begin(float from)
+        /// <summary>상영이 끝났다. 앉은 손님은 일어나 나가고, 아직 못 앉은 손님도 돌아간다.</summary>
+        public void Close(ScreeningSession session)
         {
-            active = true;
-            manual = false;
-            clock = from;
-            arrivalsLeft = settings.NextCustomerCount();
-            arrivalInterval = Mathf.Max(0f, settings.LastArrivalAfter - from) / arrivalsLeft;
-            nextArrival = from;
-            untilRelease = 0f;
+            arrivals.RemoveAll(a => a.Session == session);
+            admitting.Remove(session);
+
+            closing.Clear();
+            foreach (var pair in tickets)
+                if (pair.Value.Session == session) closing.Add(pair.Key);
+
+            foreach (var customer in closing)
+            {
+                if (customer.State == CustomerState.Seated)
+                {
+                    Leave(customer);
+                    continue;
+                }
+
+                if (checking == customer) checking = null;
+                customer.CancelCheck();
+                passing.Remove(customer);
+                line.Remove(customer);
+                Release(customer);
+                spawner.SendOut(customer);
+            }
+            for (int i = 0; i < line.Count; i++) MoveToSlot(i);
+        }
+
+        /// <summary>이 회차의 손님이 아직 남아 있는지.</summary>
+        public bool Has(ScreeningSession session)
+        {
+            foreach (var ticket in tickets.Values)
+                if (ticket.Session == session) return true;
+            return false;
+        }
+
+        /// <summary>다음 날 준비. 손님 자체는 CustomerSpawner가 거둔다.</summary>
+        public void Clear()
+        {
+            foreach (var ticket in tickets.Values) ticket.Session.Room.Seats.Clear();
+            arrivals.Clear();
+            admitting.Clear();
+            line.Clear();
+            tickets.Clear();
+            passing.Clear();
+            checking = null;
         }
 
         private void Update()
         {
-            TickSchedule();
-            TickSession();
+            TickArrivals();
             TickLine();
-            TickScreeningEnd();
 
-            IsGateOpen = active && clock >= -settings.OpenBefore && (clock < settings.CloseAfter || line.Count > 0 || checking != null);
-            gate.BlocksFrontAgents = !IsGateOpen && passing == 0;
+            admitting.RemoveAll(s => s.Clock >= settings.CloseAfter);
+            IsGateOpen = checking != null || AnyGateTime();
+            gate.BlocksFrontAgents = !IsGateOpen && passing.Count == 0;
         }
 
-        private void TickSchedule()
+        private void TickArrivals()
         {
-            if (active || gameManager.State != DayState.Open) return;
-
-            var hours = settings.ShowStartHours;
-            float now = timeManager.GameMinutes;
-            // 문 닫을 때가 지난 회차(디버그로 시각을 건너뛴 경우)는 건너뛴다.
-            while (nextShow < hours.Length && now > hours[nextShow] * 60f + settings.CloseAfter) nextShow++;
-            if (nextShow >= hours.Length || now < hours[nextShow] * 60f - settings.ArriveBefore) return;
-
-            Begin(now - hours[nextShow] * 60f);
-            nextShow++;
-        }
-
-        private void TickSession()
-        {
-            if (!active || !(manual || timeManager.IsRunning)) return;
-
-            clock += Time.deltaTime * timeManager.Speed * 60f / gameManager.Config.SecondsPerGameHour;
-            while (arrivalsLeft > 0 && clock >= nextArrival && clock <= settings.LastArrivalAfter)
+            for (int i = arrivals.Count - 1; i >= 0; i--)
             {
-                arrivalsLeft--;
-                nextArrival += arrivalInterval;
-                Arrive();
+                var batch = arrivals[i];
+                // 도착 시각은 모두 LastArrivalAfter 앞이다. 시계가 건너뛰었거나 늦게 열린 회차는 남은 손님이 한꺼번에 온다.
+                while (batch.Left > 0 && batch.Session.Clock >= batch.Next)
+                {
+                    batch.Left--;
+                    batch.Next += batch.Interval;
+                    Arrive(batch.Session);
+                }
+                if (batch.Left == 0) arrivals.RemoveAt(i);
             }
-
-            if (clock >= settings.CloseAfter && line.Count == 0 && checking == null) active = false;
         }
 
-        private void Arrive()
+        private void Arrive(ScreeningSession session)
         {
-            if (!seats.TryReserve(out var seat)) return;
+            if (!session.Room.Seats.TryReserve(out var seat)) return;
 
             var customer = spawner.Rent();
-            seatOf[customer] = seat;
+            tickets[customer] = new Ticket { Session = session, Seat = seat };
             line.Add(customer);
             MoveToSlot(line.Count - 1);
         }
@@ -130,47 +163,64 @@ namespace CinemaRush.Screening
             line[index].Queue(queueHead.position + back * (settings.QueueSpacing * index), Quaternion.LookRotation(-back));
         }
 
+        private bool IsGateTime(ScreeningSession session) => session.Clock >= -settings.OpenBefore;
+
+        // 열어 둘 시간인 회차가 있거나, 줄에 입장할 수 있는 손님이 남았는지.
+        private bool AnyGateTime()
+        {
+            foreach (var session in admitting)
+                if (IsGateTime(session)) return true;
+            foreach (var customer in line)
+                if (IsGateTime(tickets[customer].Session)) return true;
+            return false;
+        }
+
         private void TickLine()
         {
             untilRelease -= Time.deltaTime;
 
             // 검표 중에 직원이 자리를 비우면 그 손님은 그냥 들어간다.
             if (checking != null && !checkpoint.StaffPresent) Admit(checking);
-            if (!IsGateOpen || checking != null || line.Count == 0 || untilRelease > 0f) return;
+            if (checking != null || untilRelease > 0f) return;
 
-            var head = line[0];
-            if (!head.Settled) return;
+            // 입장 시각이 된 회차의 손님 가운데 가장 앞사람.
+            int next = 0;
+            while (next < line.Count && !IsGateTime(tickets[line[next]].Session)) next++;
+            if (next == line.Count || !line[next].Settled) return;
 
-            line.RemoveAt(0);
-            for (int i = 0; i < line.Count; i++) MoveToSlot(i);
+            var customer = line[next];
+            line.RemoveAt(next);
+            for (int i = next; i < line.Count; i++) MoveToSlot(i);
 
             if (!checkpoint.StaffPresent)
             {
-                Admit(head);
+                Admit(customer);
                 return;
             }
 
-            checking = head;
+            checking = customer;
             var point = checkpoint.CustomerPoint;
-            head.WalkTo(point.position, point.rotation, () => head.AwaitCheck(() => Admit(head)));
+            customer.WalkTo(point.position, point.rotation, () => customer.AwaitCheck(() => Admit(customer)));
         }
 
         private void Admit(Customer customer)
         {
             if (checking == customer) checking = null;
             customer.CancelCheck();
-            untilRelease = settings.ReleaseSeconds;
-            passing++;
+            // 간격은 검표 없이 들여보낼 때만 둔다. 직원이 검표했으면 다음 손님을 바로 부른다.
+            untilRelease = checkpoint.StaffPresent ? 0f : settings.ReleaseSeconds;
+            passing.Add(customer);
+            Admitted?.Invoke(tickets[customer].Session);
             customer.WalkTo(gatePassPoint.position, gatePassPoint.rotation, () =>
             {
-                passing--;
+                passing.Remove(customer);
                 TakeSeat(customer);
             });
         }
 
         private void TakeSeat(Customer customer)
         {
-            var seat = seatOf[customer];
+            var seat = tickets[customer].Seat.transform;
             Vector3 wrist = settings.ArmRestWrist;
             // 의자 크기를 바꿔도 수치가 m 그대로이게 스케일을 뺀다.
             customer.Sit(seat.position + seat.forward * settings.StandDistance, seat.position + seat.rotation * settings.SitOffset,
@@ -178,41 +228,21 @@ namespace CinemaRush.Screening
                 seat.position + seat.rotation * wrist, settings.SitSlideSeconds);
         }
 
-        // 상영이 끝나면 앉아 있는 손님이 일어나 나간다.
-        private void TickScreeningEnd()
+        private void Leave(Customer customer)
         {
-            bool ended = wasScreening && !room.IsScreening;
-            wasScreening = room.IsScreening;
-            if (!ended) return;
-
-            standing.Clear();
-            foreach (var pair in seatOf)
-                if (pair.Key.State == CustomerState.Seated) standing.Add(pair.Key);
-
-            foreach (var customer in standing)
+            var seat = tickets[customer].Seat.transform;
+            customer.StandUp(seat.position + seat.forward * settings.StandDistance, settings.SitSlideSeconds, () =>
             {
-                var seat = seatOf[customer];
-                seatOf.Remove(customer);
-                customer.StandUp(seat.position + seat.forward * settings.StandDistance, settings.SitSlideSeconds, () =>
-                {
-                    seats.Release(seat);
-                    spawner.SendOut(customer);
-                });
-            }
+                Release(customer);
+                spawner.SendOut(customer);
+            });
         }
 
-        private void HandleState(DayState next)
+        private void Release(Customer customer)
         {
-            if (next == DayState.Open) nextShow = 0;
-            if (next != DayState.Prep) return;
-
-            // 다음 날 준비: 손님 자체는 CustomerSpawner가 거둔다.
-            line.Clear();
-            seatOf.Clear();
-            seats.Clear();
-            checking = null;
-            passing = 0;
-            active = false;
+            var ticket = tickets[customer];
+            ticket.Session.Room.Seats.Release(ticket.Seat);
+            tickets.Remove(customer);
         }
     }
 }

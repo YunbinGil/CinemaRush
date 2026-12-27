@@ -61,11 +61,10 @@ namespace CinemaRush.UI
         [SerializeField] private Button tutorialNextButton;
         [SerializeField] private Button tutorialSkipButton;
 
-        [Header("상영관 (시간표가 생기기 전까지 손으로 켜고 끈다)")]
-        [Tooltip("관 번호 순서. 같은 자리의 버튼이 그 관을 켜고 끈다")]
-        [SerializeField] private ScreenRoom[] screenRooms;
+        [Header("상영관")]
+        [SerializeField] private ScreeningManager screening;
+        [Tooltip("관 번호 순서. 누를 때마다 그 관의 회차가 입장 → 상영 → 퇴장으로 넘어간다")]
         [SerializeField] private Button[] screeningButtons;
-        [SerializeField] private EntryQueue entryQueue;
         [SerializeField] private Button entryButton;
 
         [Header("패널이 열린 동안 멈출 플레이어 조작")]
@@ -102,9 +101,9 @@ namespace CinemaRush.UI
             for (int i = 0; i < screeningButtons.Length; i++)
             {
                 int room = i;
-                Bind(screeningButtons[i], () => ToggleScreening(room));
+                Bind(screeningButtons[i], () => SkipSession(room));
             }
-            Bind(entryButton, () => entryQueue.StartNow());
+            Bind(entryButton, () => screening.StartNow(0));
             if (panel != null) panel.SetActive(false);
         }
 
@@ -147,11 +146,10 @@ namespace CinemaRush.UI
             if (statusLabel != null && IsOpen) statusLabel.text = $"팝퍼기: {phase}";
         }
 
-        private void ToggleScreening(int index)
+        private void SkipSession(int room)
         {
-            var room = screenRooms[index];
-            room.SetScreening(!room.IsScreening);
-            if (statusLabel != null) statusLabel.text = $"{index + 1}관: 상영 {(room.IsScreening ? "시작" : "끝")}";
+            var session = screening.Skip(room);
+            if (statusLabel != null && session != null) statusLabel.text = $"{room + 1}관: {session.Phase}";
         }
 
         private void ForEachBasket(System.Action<FryerBasket> action)

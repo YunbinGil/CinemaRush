@@ -1,0 +1,140 @@
+using System;
+using System.Collections.Generic;
+using CinemaRush.Core;
+using CinemaRush.Data;
+using UnityEngine;
+
+namespace CinemaRush.Screening
+{
+    /// <summary>
+    /// 편성표대로 회차를 진행한다. 영업을 시작할 때 그날 회차를 만들고, 게임 시계를 따라
+    /// 입장 → 상영 → 퇴장으로 넘기며 조명과 입장 줄을 부른다. 티켓 매출도 여기서 남긴다.
+    /// </summary>
+    public class ScreeningManager : MonoBehaviour
+    {
+        [SerializeField] private ScreeningSchedule schedule;
+        [SerializeField] private EntrySettings entry;
+        [SerializeField] private GameManager gameManager;
+        [SerializeField] private TimeManager timeManager;
+        [SerializeField] private EconomyManager economy;
+        [Tooltip("입장 줄은 하나이고 모든 관이 함께 쓴다")]
+        [SerializeField] private EntryQueue entryQueue;
+        [Tooltip("관 번호 순서")]
+        [SerializeField] private ScreenRoom[] rooms;
+
+        private readonly List<ScreeningSession> sessions = new List<ScreeningSession>();
+
+        public Timetable Timetable { get; private set; }
+        public IReadOnlyList<ScreeningSession> Sessions => sessions;
+
+        public event Action<ScreeningSession> OnScreeningStarted;
+        public event Action<ScreeningSession> OnScreeningEnded;
+
+        private void Awake() =>
+            Timetable = new Timetable(schedule, gameManager.Config.OpenHour * 60, gameManager.Config.CloseHour * 60);
+
+        private void OnEnable()
+        {
+            gameManager.OnStateChanged += HandleState;
+            entryQueue.Admitted += HandleAdmitted;
+        }
+
+        private void OnDisable()
+        {
+            gameManager.OnStateChanged -= HandleState;
+            entryQueue.Admitted -= HandleAdmitted;
+        }
+
+        private void Update()
+        {
+            float minutes = Time.deltaTime * timeManager.Speed * 60f / gameManager.Config.SecondsPerGameHour;
+            for (int i = 0; i < sessions.Count; i++)
+            {
+                var session = sessions[i];
+                if (session.Phase == SessionPhase.Done) continue;
+                if (session.Manual || timeManager.IsRunning) session.Advance(minutes);
+                Progress(session);
+            }
+        }
+
+        /// <summary>디버그: 그 관에 진행 중인 회차가 없으면 게이트가 열리는 시점부터 하나를 연다.</summary>
+        public void StartNow(int room)
+        {
+            if (Current(room) != null || schedule.DefaultShows.Length == 0) return;
+
+            var session = new ScreeningSession(rooms[room], schedule.DefaultShows[0].movie, -entry.OpenBefore, true);
+            sessions.Add(session);
+            Progress(session);
+        }
+
+        /// <summary>디버그: 그 관의 회차를 다음 단계로 넘긴다. 없으면 새로 연다. 바뀐 뒤의 회차를 준다.</summary>
+        public ScreeningSession Skip(int room)
+        {
+            var session = Current(room);
+            if (session == null)
+            {
+                StartNow(room);
+                return Current(room);
+            }
+
+            if (session.Phase == SessionPhase.Entrance) session.Advance(-session.Clock);
+            else if (session.Phase == SessionPhase.Screening) session.Advance(session.Movie.RunMinutes - session.Clock);
+            Progress(session);
+            return session;
+        }
+
+        private ScreeningSession Current(int room)
+        {
+            foreach (var session in sessions)
+                if (session.Room == rooms[room] && session.Phase != SessionPhase.Scheduled && session.Phase != SessionPhase.Done)
+                    return session;
+            return null;
+        }
+
+        // 배속이 높으면 한 프레임에 여러 단계를 지날 수 있으므로 차례로 모두 거친다.
+        private void Progress(ScreeningSession session)
+        {
+            if (session.Phase == SessionPhase.Scheduled && session.Clock >= -entry.ArriveBefore)
+            {
+                session.Phase = SessionPhase.Entrance;
+                entryQueue.Open(session);
+            }
+            if (session.Phase == SessionPhase.Entrance && session.Clock >= 0f)
+            {
+                session.Phase = SessionPhase.Screening;
+                session.Room.SetScreening(true);
+                OnScreeningStarted?.Invoke(session);
+            }
+            if (session.Phase == SessionPhase.Screening && session.Clock >= session.Movie.RunMinutes)
+            {
+                session.Phase = SessionPhase.Exit;
+                session.Room.SetScreening(false);
+                entryQueue.Close(session);
+                OnScreeningEnded?.Invoke(session);
+            }
+            if (session.Phase == SessionPhase.Exit && !entryQueue.Has(session)) session.Phase = SessionPhase.Done;
+        }
+
+        private void HandleAdmitted(ScreeningSession session) =>
+            economy.AddIncome(MoneySource.TicketSales, session.Movie.TicketPrice);
+
+        private void HandleState(DayState next)
+        {
+            if (next == DayState.Open)
+            {
+                // 준비 중에 디버그로 연 회차는 손님이 남아 있으므로 그대로 둔다.
+                float now = timeManager.GameMinutes;
+                foreach (var show in Timetable.Shows)
+                    sessions.Add(new ScreeningSession(rooms[show.room], show.movie, now - show.startMinute, false));
+            }
+            else if (next == DayState.Prep) Clear();
+        }
+
+        private void Clear()
+        {
+            foreach (var room in rooms) room.SetScreening(false);
+            entryQueue.Clear();
+            sessions.Clear();
+        }
+    }
+}

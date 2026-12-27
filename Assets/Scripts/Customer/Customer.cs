@@ -206,6 +206,8 @@ namespace CinemaRush.Customers
         /// <summary>출구로 나간다. 도착하면 <paramref name="onExited"/>를 부른다.</summary>
         public void Leave(Vector3 exitPoint, Action<Customer> onExited)
         {
+            // 자리에 앉으러 가던 중이면 그만둔다.
+            StopAllCoroutines();
             exit = exitPoint;
             exited = onExited;
             // 반응(Farewell)이 이어서 정해질 수 있으므로 다음 Update에서 움직인다.

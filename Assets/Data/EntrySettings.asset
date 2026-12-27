@@ -12,15 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6dc18512bf627ef49bdad700a6150a17, type: 3}
   m_Name: EntrySettings
   m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Data.EntrySettings
-  showStartHours:
-  - 10
-  - 13
-  - 16
-  - 19
   customersPerShow: {x: 8, y: 12}
   arriveBefore: 45
-  openBefore: 30
-  lastArrivalAfter: 30
+  openBefore: 20
+  lastArrivalAfter: -10
   closeAfter: 45
   queueSpacing: 0.7
   releaseSeconds: 1.5

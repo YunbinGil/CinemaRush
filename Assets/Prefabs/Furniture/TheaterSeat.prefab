@@ -67,5 +67,25 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 7575821255355034161, guid: 3ac8ee0a7fe29784fb2dbad972b9eb06, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4338585251201630711}
   m_SourcePrefab: {fileID: 100100000, guid: 3ac8ee0a7fe29784fb2dbad972b9eb06, type: 3}
+--- !u!1 &2851859059564907438 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7575821255355034161, guid: 3ac8ee0a7fe29784fb2dbad972b9eb06, type: 3}
+  m_PrefabInstance: {fileID: 5670436548547633567}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &4338585251201630711
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2851859059564907438}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 78a23c6d9ce9b5a47b49c706ccc3b1e8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Screening.Seat
