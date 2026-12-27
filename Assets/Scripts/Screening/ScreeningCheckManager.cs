@@ -108,6 +108,20 @@ namespace CinemaRush.Screening
             return true;
         }
 
+        /// <summary>디버그: 그 관을 점검 요청이 오는 시점으로 맞추고 새로 요청한다. 이미 끝난 점검도 다시 연다. 퇴장 중이면 false.</summary>
+        public bool DebugRequest(int room)
+        {
+            var session = screening.PlayTo(room, settings.RequestAfter);
+            var check = checks.Find(c => c.Session == session);
+            if (check == null) return false;
+            SetState(check, CheckState.Requested);
+            return true;
+        }
+
+        /// <summary>디버그: 그 관의 점검을 요청한 뒤 곧바로 마감 시각으로 넘긴다. 퇴장 중이면 false.</summary>
+        public bool DebugMiss(int room) =>
+            DebugRequest(room) && screening.PlayTo(room, settings.DeadlineAfter) != null;
+
         private void HandleStarted(ScreeningSession session)
         {
             session.Room.Temperature = settings.PickNormalTemperature();

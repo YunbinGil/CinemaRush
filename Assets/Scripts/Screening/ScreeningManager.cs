@@ -95,6 +95,17 @@ namespace CinemaRush.Screening
             return session;
         }
 
+        /// <summary>디버그: 그 관을 상영 시작 뒤 <paramref name="clock"/>분으로 맞춘다. 상영 전이면 상영부터 시작한다. 퇴장 중이면 null.</summary>
+        public ScreeningSession PlayTo(int room, float clock)
+        {
+            var session = Current(room) ?? Skip(room);
+            if (session?.Phase == SessionPhase.Entrance) Skip(room);
+            if (session?.Phase != SessionPhase.Screening) return null;
+
+            session.Advance(clock - session.Clock);
+            return session;
+        }
+
         private ScreeningSession Current(int room)
         {
             foreach (var session in sessions)

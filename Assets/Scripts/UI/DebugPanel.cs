@@ -14,11 +14,22 @@ namespace CinemaRush.UI
     /// <summary>
     /// 개발용 디버그 패널(이슈 #2). 백틱(`) 키로 열고 닫으며 개발 빌드·에디터에서만 동작한다.
     /// 오브젝트·레이아웃은 씬에 두고 이 스크립트는 버튼 연결과 상태 문구만 갱신한다.
-    /// 지금은 설비 항목(팝퍼기, 튀김기, 전자레인지)만 있고,
-    /// 튜토리얼·시간 건너뛰기, 돈·아이템 지급은 #2에서 이어서 붙인다.
+    /// 항목마다 머리글 아래에 버튼 한 줄을 둔다. 상영관 항목은 관마다 하나씩이다.
     /// </summary>
     public class DebugPanel : MonoBehaviour
     {
+        [System.Serializable]
+        private struct RoomButtons
+        {
+            public Button entry;
+            [Tooltip("누를 때마다 회차가 입장 → 상영 → 퇴장으로 넘어간다")]
+            public Button skip;
+            [Tooltip("상영 중으로 맞추고 점검을 새로 요청한다")]
+            public Button requestCheck;
+            [Tooltip("점검 마감 시각으로 넘겨 놓친 것으로 만든다")]
+            public Button missCheck;
+        }
+
         [Tooltip("열고 닫을 패널 루트. 이 컴포넌트가 붙은 오브젝트 자식이어야 닫혀도 단축키가 동작한다")]
         [SerializeField] private GameObject panel;
         [SerializeField] private TMP_Text statusLabel;
@@ -63,9 +74,9 @@ namespace CinemaRush.UI
 
         [Header("상영관")]
         [SerializeField] private ScreeningManager screening;
-        [Tooltip("관 번호 순서. 누를 때마다 그 관의 회차가 입장 → 상영 → 퇴장으로 넘어간다")]
-        [SerializeField] private Button[] screeningButtons;
-        [SerializeField] private Button entryButton;
+        [SerializeField] private ScreeningCheckManager checks;
+        [Tooltip("관 번호 순서")]
+        [SerializeField] private RoomButtons[] roomButtons;
 
         [Header("패널이 열린 동안 멈출 플레이어 조작")]
         [SerializeField] private PlayerController playerController;
@@ -98,12 +109,14 @@ namespace CinemaRush.UI
             Bind(addOrderButton, () => orderManager.Create());
             Bind(tutorialNextButton, () => tutorial.CompleteAndAdvance());
             Bind(tutorialSkipButton, () => tutorial.Skip());
-            for (int i = 0; i < screeningButtons.Length; i++)
+            for (int i = 0; i < roomButtons.Length; i++)
             {
                 int room = i;
-                Bind(screeningButtons[i], () => SkipSession(room));
+                Bind(roomButtons[i].entry, () => screening.StartNow(room));
+                Bind(roomButtons[i].skip, () => SkipSession(room));
+                Bind(roomButtons[i].requestCheck, () => ShowCheck(room, checks.DebugRequest(room), "점검 요청"));
+                Bind(roomButtons[i].missCheck, () => ShowCheck(room, checks.DebugMiss(room), "점검 놓침"));
             }
-            Bind(entryButton, () => screening.StartNow(0));
             if (panel != null) panel.SetActive(false);
         }
 
@@ -150,6 +163,11 @@ namespace CinemaRush.UI
         {
             var session = screening.Skip(room);
             if (statusLabel != null && session != null) statusLabel.text = $"{room + 1}관: {session.Phase}";
+        }
+
+        private void ShowCheck(int room, bool done, string result)
+        {
+            if (statusLabel != null) statusLabel.text = $"{room + 1}관: {(done ? result : "퇴장 중에는 점검할 수 없음")}";
         }
 
         private void ForEachBasket(System.Action<FryerBasket> action)
