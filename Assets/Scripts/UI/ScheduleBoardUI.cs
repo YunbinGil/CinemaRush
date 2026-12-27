@@ -54,7 +54,7 @@ namespace CinemaRush.UI
 
         private void Rebuild()
         {
-            StaffTimetable.Build(screening.Timetable, screening.Entry, checks.Settings, screening.CleanMinutes, tasks);
+            StaffTimetable.Build(screening.Timetable, screening.Entry, checks.Settings, tasks);
             minute = Mathf.FloorToInt(timeManager.GameMinutes);
             top = targetTop = FindTop();
             rollTime = -1f;

@@ -54,6 +54,10 @@ namespace CinemaRush.Screening
 
         /// <summary>손님 한 명이 입장했을 때.</summary>
         public event Action<ScreeningSession> Admitted;
+        /// <summary>손님이 좌석에 앉았을 때.</summary>
+        public event Action<ScreeningSession, Seat> Seated;
+        /// <summary>상영이 끝나 앉아 있던 손님이 일어났을 때.</summary>
+        public event Action<ScreeningSession, Seat> Vacated;
 
         private void Awake() => gate.BlocksFrontAgents = true;
 
@@ -220,20 +224,23 @@ namespace CinemaRush.Screening
 
         private void TakeSeat(Customer customer)
         {
-            var seat = tickets[customer].Seat.transform;
+            var ticket = tickets[customer];
+            var seat = ticket.Seat.transform;
             Vector3 wrist = settings.ArmRestWrist;
             // 의자 크기를 바꿔도 수치가 m 그대로이게 스케일을 뺀다.
             customer.Sit(seat.position + seat.forward * settings.StandDistance, seat.position + seat.rotation * settings.SitOffset,
                 seat.rotation, seat.position + seat.rotation * new Vector3(-wrist.x, wrist.y, wrist.z),
-                seat.position + seat.rotation * wrist, settings.SitSlideSeconds);
+                seat.position + seat.rotation * wrist, settings.SitSlideSeconds, () => Seated?.Invoke(ticket.Session, ticket.Seat));
         }
 
         private void Leave(Customer customer)
         {
-            var seat = tickets[customer].Seat.transform;
+            var ticket = tickets[customer];
+            var seat = ticket.Seat.transform;
             customer.StandUp(seat.position + seat.forward * settings.StandDistance, settings.SitSlideSeconds, () =>
             {
                 Release(customer);
+                Vacated?.Invoke(ticket.Session, ticket.Seat);
                 spawner.SendOut(customer);
             });
         }

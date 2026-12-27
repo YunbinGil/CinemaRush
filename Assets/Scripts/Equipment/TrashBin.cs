@@ -103,9 +103,10 @@ namespace CinemaRush.Kitchen
             return true;
         }
 
-        // 도구는 하나뿐이라 버리면 되찾을 수 없다.
+        // 도구는 하나뿐이라 버리면 되찾을 수 없고, 시트는 보관함에 꽂아야 한다.
         private static bool CanThrowAway(PlayerHands hands) =>
-            hands != null && hands.HasMainItem && hands.Inventory.MainSlot.Data.Kind != ItemKind.Tool;
+            hands != null && hands.HasMainItem
+            && hands.Inventory.MainSlot.Data.Kind is not (ItemKind.Tool or ItemKind.Sheet);
 
         /// <summary>통 비우기를 시작한다. 비었거나 이미 비우는 중이면 false.</summary>
         public override bool StartWork()

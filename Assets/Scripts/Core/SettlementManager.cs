@@ -53,6 +53,14 @@ namespace CinemaRush.Core
             incidents.Add(new IncidentRecord(type, resolved, reputation.Stars - before, Mathf.Max(0, reward)));
         }
 
+        /// <summary>건수는 늘리지 않고 그 사건 몫으로 평판만 바꾼다(더러운 좌석에 앉은 손님의 불평 등).</summary>
+        public void RecordIncidentStars(IncidentType type, float starsDelta)
+        {
+            float before = reputation.Stars;
+            reputation.Apply(starsDelta);
+            incidents.Add(new IncidentRecord(type, false, reputation.Stars - before, 0, false));
+        }
+
         private void HandleCompleted(Order order, JudgeResult result)
         {
             if (result.Success) succeeded++;

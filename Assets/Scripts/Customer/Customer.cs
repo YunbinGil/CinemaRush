@@ -149,10 +149,11 @@ namespace CinemaRush.Customers
 
         /// <summary>
         /// <paramref name="stand"/>까지 걸어가 <paramref name="look"/>을 보고 돌아선 뒤 <paramref name="seat"/>에 앉고,
-        /// 두 손을 팔걸이의 손목 위치에 올린다.
+        /// 두 손을 팔걸이의 손목 위치에 올린다. 앉기 시작할 때 <paramref name="onSat"/>을 부른다.
         /// </summary>
-        public void Sit(Vector3 stand, Vector3 seat, Quaternion look, Vector3 leftWrist, Vector3 rightWrist, float slideSeconds) =>
-            Walk(CustomerState.Walking, stand, look, () => StartCoroutine(SitDown(seat, look, leftWrist, rightWrist, slideSeconds)));
+        public void Sit(Vector3 stand, Vector3 seat, Quaternion look, Vector3 leftWrist, Vector3 rightWrist, float slideSeconds,
+            Action onSat) =>
+            Walk(CustomerState.Walking, stand, look, () => StartCoroutine(SitDown(seat, look, leftWrist, rightWrist, slideSeconds, onSat)));
 
         /// <summary>일어나 <paramref name="stand"/>로 나온 뒤 <paramref name="onStood"/>를 부른다.</summary>
         public void StandUp(Vector3 stand, float slideSeconds, Action onStood)
@@ -170,11 +171,13 @@ namespace CinemaRush.Customers
             });
         }
 
-        private IEnumerator SitDown(Vector3 seat, Quaternion look, Vector3 leftWrist, Vector3 rightWrist, float slideSeconds)
+        private IEnumerator SitDown(Vector3 seat, Quaternion look, Vector3 leftWrist, Vector3 rightWrist, float slideSeconds,
+            Action onSat)
         {
             while (!TurnTo(look)) yield return null;
 
             State = CustomerState.Seated;
+            onSat();
             animator.Moving = false;
             // 의자 위치는 NavMesh 밖이므로 직접 옮긴다.
             agent.enabled = false;

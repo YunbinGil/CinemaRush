@@ -22,7 +22,7 @@ namespace CinemaRush.EditorTools
         private const string DockPath = "Assets/Prefabs/Furniture/ToolDock.prefab";
         private const string FontPath = "Assets/Imported/Fonts/NanumGothicBold SDF.asset";
         // LowPolyModel은 아주 작은 삼각형을 버리므로 크게 만들고 메시로 옮길 때 되돌린다.
-        private const float ModelScale = 100f;
+        internal const float ModelScale = 100f;
         private const float FaceTilt = 20f;          // 온도계 뒷면이 위를 보는 각도
 
         private static readonly Color Black = Hex("26272B");
@@ -33,7 +33,7 @@ namespace CinemaRush.EditorTools
         private static readonly Color BacklightColor = Hex("7F8CFF");
         private static readonly Color Lens = Hex("8E1B1B");
 
-        private static readonly Dictionary<Color, string> MaterialNames = new Dictionary<Color, string>
+        internal static readonly Dictionary<Color, string> MaterialNames = new Dictionary<Color, string>
         {
             { Black, "Tool_Black" }, { Dark, "Tool_Dark" }, { Gray, "Tool_Gray" },
             { Yellow, "Tool_Yellow" }, { Lcd, "Tool_Lcd" }, { Lens, "Tool_Lens" },
@@ -288,7 +288,7 @@ namespace CinemaRush.EditorTools
 
         // ─── 프리팹 공통 ─────────────────────────────────────────────────────
 
-        private static GameObject Visual(Transform parent, string name, LowPolyModel model)
+        internal static GameObject Visual(Transform parent, string name, LowPolyModel model)
         {
             var vertices = new List<Vector3>();
             var materials = new List<Material>();
@@ -320,7 +320,7 @@ namespace CinemaRush.EditorTools
             return visual;
         }
 
-        private static void AddCollider(GameObject target, Vector3 center, Vector3 size)
+        internal static void AddCollider(GameObject target, Vector3 center, Vector3 size)
         {
             var box = target.AddComponent<BoxCollider>();
             box.center = center;
@@ -356,7 +356,7 @@ namespace CinemaRush.EditorTools
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        private static void Holdable(GameObject root, GameObject visual, Vector3 position, Vector3 euler)
+        internal static void Holdable(GameObject root, GameObject visual, Vector3 position, Vector3 euler)
         {
             Highlight(root, visual);
             root.AddComponent<ItemPickup>();
@@ -365,7 +365,7 @@ namespace CinemaRush.EditorTools
             Set(pose, "euler", euler);
         }
 
-        private static void Set(Object target, string field, object value)
+        internal static void Set(Object target, string field, object value)
         {
             var serialized = new SerializedObject(target);
             var property = serialized.FindProperty(field);
@@ -374,7 +374,7 @@ namespace CinemaRush.EditorTools
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        private static void MakeItem(string file, string id, string displayName, GameObject prefab)
+        internal static void MakeItem(string file, string id, string displayName, GameObject prefab, ItemKind kind = ItemKind.Tool)
         {
             string path = $"Assets/Data/Items/{file}.asset";
             var item = AssetDatabase.LoadAssetAtPath<ItemData>(path);
@@ -382,7 +382,7 @@ namespace CinemaRush.EditorTools
             var serialized = new SerializedObject(item);
             serialized.FindProperty("id").stringValue = id;
             serialized.FindProperty("displayName").stringValue = displayName;
-            serialized.FindProperty("kind").intValue = (int)ItemKind.Tool;
+            serialized.FindProperty("kind").intValue = (int)kind;
             serialized.FindProperty("prefab").objectReferenceValue = prefab;
             serialized.ApplyModifiedPropertiesWithoutUndo();
 
@@ -424,7 +424,7 @@ namespace CinemaRush.EditorTools
         }
 
         // 높이 y에 누운 단면
-        private static Vector3[] Slab(float y, float width, float depth, float cut, float z = 0f) =>
+        internal static Vector3[] Slab(float y, float width, float depth, float cut, float z = 0f) =>
             Array.ConvertAll(Octagon(width, depth, cut), p => new Vector3(p.x, y, p.y + z));
 
         // 앞뒤 위치 z에 선 단면. tilted면 뒷면 각도만큼 눕힌다.
@@ -435,7 +435,7 @@ namespace CinemaRush.EditorTools
         }
 
         // 단면을 차례로 이어 붙인다. 단면의 점 수와 순서는 같아야 한다.
-        private static void Loft(LowPolyModel m, Color color, bool capStart, bool capEnd, params Vector3[][] rings)
+        internal static void Loft(LowPolyModel m, Color color, bool capStart, bool capEnd, params Vector3[][] rings)
         {
             rings = Array.ConvertAll(rings, ring => Array.ConvertAll(ring, point => point * ModelScale));
 
@@ -466,9 +466,9 @@ namespace CinemaRush.EditorTools
             if (capEnd) Cap(rings[rings.Length - 1], axis);
         }
 
-        private static void Box(LowPolyModel m, Color color, Vector3 min, Vector3 max) => Box(m, color, min, max, Matrix4x4.identity);
+        internal static void Box(LowPolyModel m, Color color, Vector3 min, Vector3 max) => Box(m, color, min, max, Matrix4x4.identity);
 
-        private static void Box(LowPolyModel m, Color color, Vector3 min, Vector3 max, Matrix4x4 matrix)
+        internal static void Box(LowPolyModel m, Color color, Vector3 min, Vector3 max, Matrix4x4 matrix)
         {
             Vector3[] Level(float y) => Array.ConvertAll(new[]
             {
@@ -488,7 +488,7 @@ namespace CinemaRush.EditorTools
             return points;
         }
 
-        private static void Cylinder(LowPolyModel m, Color color, Vector3 bottom, float radiusBottom, float radiusTop, float height, int sides) =>
+        internal static void Cylinder(LowPolyModel m, Color color, Vector3 bottom, float radiusBottom, float radiusTop, float height, int sides) =>
             Loft(m, color, true, true, Circle(bottom, radiusBottom, sides, Vector3.right, Vector3.forward),
                 Circle(bottom + Vector3.up * height, radiusTop, sides, Vector3.right, Vector3.forward));
 
@@ -497,6 +497,6 @@ namespace CinemaRush.EditorTools
             Loft(m, color, true, true, Circle(back, radius, 12, Vector3.right, Vector3.up),
                 Circle(back + Vector3.forward * length, radius, 12, Vector3.right, Vector3.up));
 
-        private static Color Hex(string hex) => ColorUtility.TryParseHtmlString("#" + hex, out Color color) ? color : Color.magenta;
+        internal static Color Hex(string hex) => ColorUtility.TryParseHtmlString("#" + hex, out Color color) ? color : Color.magenta;
     }
 }

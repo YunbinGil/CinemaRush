@@ -57,7 +57,7 @@ flowchart TD
     EntryGate --> EQ["EntryQueue"]
     EntryGate --> Checker["TicketCheckPoint"]
 
-    Halls --> SeatBin["SeatReturnBin"]
+    Halls --> SheetRack["SheetRack"]
     Halls --> Screen1["ScreenRoom_1"]
     Halls --> Screen2["ScreenRoom_2 (locked)"]
     Halls --> Screen3["ScreenRoom_3 (locked)"]
@@ -92,8 +92,8 @@ Environment/
             Corridor, West, Storage, Office, East, Console, Restroom, StaffCorridor)
   Grid, NavMesh
 Lobby/
-  EntryGate/TicketCheckPoint
-  Counter/{DrawerUnit, CounterTop, OrderMonitor, Items, payment terminals, monitor, computer setup}
+  EntryGate/{TicketCheckPoint, Item_Broom}
+  Counter/{DrawerUnit, CounterTop, OrderMonitor, LostAndFoundBox, Items, payment terminals, monitor, computer setup}
   Kitchen/{Fryer, Microwave, PopperSet, SodaDispenser_Main, SodaDispenser_West, Fridge_Single,
            Fridge_Double, KitchenCabinet_01..06, tables, griller, props and stock piles}
   PickupArea/{PickupZone_1..5, PickupCustomerZone, PickupCrowdArea}
@@ -101,7 +101,7 @@ Lobby/
   Office/{OfficeRoom, OfficeWalls, OfficeInteriorWalls, ConsoleRoom/ControlPanel, ConsoleWalls,
           Door_Office_Tutorial, Door_Office}
   Customers/{SpawnPoint, ExitPoint}
-Hallway and Screens/{RestroomHall, Restroom, StaffCorridor, ...}  (StaffCorridor links the hall to ConsoleRoom;
+Hallway and Screens/{SheetRack, BroomStand, RestroomHall, Restroom, StaffCorridor, ...}  (StaffCorridor links the hall to ConsoleRoom;
   the closed area north of it is reserved for screen 3)
 UI
 _Debug

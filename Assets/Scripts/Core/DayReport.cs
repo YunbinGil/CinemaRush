@@ -24,12 +24,13 @@ namespace CinemaRush.Core
     /// <summary>사건 한 번의 결과.</summary>
     public readonly struct IncidentRecord
     {
-        public IncidentRecord(IncidentType type, bool resolved, float stars, int reward)
+        public IncidentRecord(IncidentType type, bool resolved, float stars, int reward, bool counted = true)
         {
             Type = type;
             Resolved = resolved;
             Stars = stars;
             Reward = reward;
+            Counted = counted;
         }
 
         public IncidentType Type { get; }
@@ -38,6 +39,8 @@ namespace CinemaRush.Core
         public float Stars { get; }
         /// <summary>받은 사례금(원).</summary>
         public int Reward { get; }
+        /// <summary>건수로 세는지. 평판만 바꾼 기록이면 false.</summary>
+        public bool Counted { get; }
     }
 
     /// <summary>하루 정산 결과. 정산 화면이 이것만 보고 그린다.</summary>

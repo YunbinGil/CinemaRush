@@ -15,6 +15,10 @@ namespace CinemaRush.Data
         Receipt,
         /// <summary>무전기, 온도계처럼 없어지면 안 되는 도구. 버리거나 트레이에 올려 내보낼 수 없다.</summary>
         Tool,
+        /// <summary>어린이용 시트. 복도 보관함에만 꽂고 버릴 수 없다.</summary>
+        Sheet,
+        /// <summary>손님이 두고 간 물건.</summary>
+        LostItem,
     }
 
     /// <summary>메뉴 카테고리 (game-design 4.1).</summary>

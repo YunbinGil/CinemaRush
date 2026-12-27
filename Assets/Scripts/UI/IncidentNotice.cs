@@ -1,3 +1,4 @@
+using CinemaRush.Data;
 using CinemaRush.Screening;
 using UnityEngine;
 
@@ -8,6 +9,7 @@ namespace CinemaRush.UI
     {
         [SerializeField] private IncidentManager incidents;
         [SerializeField] private HintPopup popup;
+        [SerializeField] private RadioLines lines;
 
         private void OnEnable() => incidents.Changed += HandleChanged;
 
@@ -15,12 +17,12 @@ namespace CinemaRush.UI
 
         private void HandleChanged(Incident incident)
         {
-            string room = $"{incident.RoomNumber}관";
+            int room = incident.RoomNumber;
             popup.Show("무전", incident.State switch
             {
-                IncidentState.Open => $"{room} 화면이 녹색입니다! 콘솔실 제어판 스위치를 올려 주세요",
-                IncidentState.Resolved => $"{room} 화면이 돌아왔습니다. 고맙습니다",
-                _ => $"{room} 영사 고장으로 손님들 불만이 큽니다",
+                IncidentState.Open => lines.ProjectorFault(room),
+                IncidentState.Resolved => lines.ProjectorFixed(room),
+                _ => lines.ProjectorMissed(room),
             });
         }
     }

@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: daf21d3525dbf9f44bd17468aca6a871, type: 3}
+  m_Name: CleaningSettings
+  m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Data.CleaningSettings
+  messes:
+  - kind: 1
+    prefab: {fileID: 3553121862379789528, guid: c3d96b328cf78f24f8b131c1b0d59be1, type: 3}
+    seconds: 1
+    offset: {x: -0.22, y: 0, z: 0.66}
+  - kind: 2
+    prefab: {fileID: 6731336269472215709, guid: 2bc3eaf5aab028e49aab3c3cd6d8f692, type: 3}
+    seconds: 2
+    offset: {x: 0.22, y: 0, z: 0.7}
+  - kind: 3
+    prefab: {fileID: 7742159522027234254, guid: fc090df3a0d06b340bf0d7eeebec2d21, type: 3}
+    seconds: 0.5
+    offset: {x: 0, y: 0, z: 0.86}
+  sheet: {fileID: 11400000, guid: 12fd6398895e47b41a52c8bc9d0f918c, type: 2}
+  sheetOffset: {x: 0, y: 0.4, z: 0.09}
+  lostItems:
+  - {fileID: 11400000, guid: a6b0f984891d68e4ca9519eab338f9d4, type: 2}
+  - {fileID: 11400000, guid: 9040a5c0e6329144284e09888e2df835, type: 2}
+  - {fileID: 11400000, guid: 60a3da1ce46b7f041ab9ee9b5322765a, type: 2}
+  lostItemOffset: {x: 0.3, y: 0, z: 0.95}
