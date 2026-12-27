@@ -62,6 +62,8 @@ namespace CinemaRush.Kitchen
                 Attach(receipt);
                 return;
             }
+            // 도구를 트레이에 담으면 손님에게 건넬 때 함께 사라지므로 위에 놓이기만 한다.
+            if (item.Data.Kind == ItemKind.Tool) return;
             item.View.transform.SetParent(tray.transform, true);
         }
 

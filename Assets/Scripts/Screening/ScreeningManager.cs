@@ -24,8 +24,12 @@ namespace CinemaRush.Screening
 
         private readonly List<ScreeningSession> sessions = new List<ScreeningSession>();
 
+        public EntrySettings Entry => entry;
+        /// <summary>상영이 끝난 뒤 다음 상영까지 비워 두는 최소 게임 분. 퇴장과 청소에 쓴다.</summary>
+        public int CleanMinutes => schedule.MinIntervalMinutes;
         public Timetable Timetable { get; private set; }
         public IReadOnlyList<ScreeningSession> Sessions => sessions;
+        public IReadOnlyList<ScreenRoom> Rooms => rooms;
 
         public event Action<ScreeningSession> OnScreeningStarted;
         public event Action<ScreeningSession> OnScreeningEnded;
@@ -57,6 +61,17 @@ namespace CinemaRush.Screening
             }
         }
 
+        /// <summary>1부터 센 관 번호.</summary>
+        public int NumberOf(ScreenRoom room) => Array.IndexOf(rooms, room) + 1;
+
+        /// <summary>이 위치가 들어 있는 관. 관 밖이면 null.</summary>
+        public ScreenRoom RoomAt(Vector3 position)
+        {
+            foreach (var room in rooms)
+                if (room.Contains(position)) return room;
+            return null;
+        }
+
         /// <summary>디버그: 그 관에 진행 중인 회차가 없으면 게이트가 열리는 시점부터 하나를 연다.</summary>
         public void StartNow(int room)
         {
@@ -80,6 +95,17 @@ namespace CinemaRush.Screening
             if (session.Phase == SessionPhase.Entrance) session.Advance(-session.Clock);
             else if (session.Phase == SessionPhase.Screening) session.Advance(session.Movie.RunMinutes - session.Clock);
             Progress(session);
+            return session;
+        }
+
+        /// <summary>디버그: 그 관을 상영 시작 뒤 <paramref name="clock"/>분으로 맞춘다. 상영 전이면 상영부터 시작한다. 퇴장 중이면 null.</summary>
+        public ScreeningSession PlayTo(int room, float clock)
+        {
+            var session = Current(room) ?? Skip(room);
+            if (session?.Phase == SessionPhase.Entrance) Skip(room);
+            if (session?.Phase != SessionPhase.Screening) return null;
+
+            session.Advance(clock - session.Clock);
             return session;
         }
 

@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a96a93880ca37514f93b7ceae53db7a1, type: 3}
+  m_Name: Item_radio
+  m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Data.ItemData
+  id: radio
+  displayName: "\uBB34\uC804\uAE30"
+  kind: 8
+  canInspect: 0
+  prefab: {fileID: 8246501267228761250, guid: 314dce0a18db72343bce065e466be981, type: 3}
+  icon: {fileID: 21300000, guid: ca57cff9ae978ab498b062507de39008, type: 3}
+  shelfLifeSeconds: 0

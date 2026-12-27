@@ -37,7 +37,7 @@ namespace CinemaRush.Kitchen
         public override int TimerSeconds => IsEmptying ? Mathf.CeilToInt(timer) : -1;
         public bool IsFull => settings != null && count >= settings.Capacity;
 
-        private bool Holding => aimingHands != null && aimingHands.HasMainItem;
+        private bool Holding => CanThrowAway(aimingHands);
 
         public HighlightEffect Highlight => highlight != null ? highlight : (highlight = GetComponent<HighlightEffect>());
         public string KeyHint => Holding && !IsFull && !IsEmptying ? "T·C" : "F";
@@ -95,13 +95,17 @@ namespace CinemaRush.Kitchen
         /// <summary>손의 메인 물건을 버린다. 가득 찼거나 손이 비었으면 false.</summary>
         public bool TryThrowAway(PlayerHands hands)
         {
-            if (IsEmptying || IsFull || hands == null || !hands.HasMainItem) return false;
+            if (IsEmptying || IsFull || !CanThrowAway(hands)) return false;
 
             hands.ConsumeMain();
             count++;
             RefreshRubbish();
             return true;
         }
+
+        // 도구는 하나뿐이라 버리면 되찾을 수 없다.
+        private static bool CanThrowAway(PlayerHands hands) =>
+            hands != null && hands.HasMainItem && hands.Inventory.MainSlot.Data.Kind != ItemKind.Tool;
 
         /// <summary>통 비우기를 시작한다. 비었거나 이미 비우는 중이면 false.</summary>
         public override bool StartWork()

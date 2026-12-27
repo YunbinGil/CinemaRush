@@ -44,6 +44,8 @@ namespace CinemaRush.EditorTools
                 case "Item_soda_cup": SodaCup(m); break;
                 case "Item_soda_lid": Lid(m); break;
                 case "Item_receipt": Receipt(m); break;
+                case "Item_radio": m = ScreeningToolBuilder.RadioIcon(); break;
+                case "Item_thermometer": m = ScreeningToolBuilder.ThermometerIcon(); break;
                 default: return null;
             }
             return m;

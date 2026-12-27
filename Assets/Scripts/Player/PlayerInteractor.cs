@@ -210,6 +210,13 @@ namespace CinemaRush.Player
                 else if (key == InteractKey.F && hands.HasMainItem
                          && hands.Inventory.MainSlot.View.TryGetComponent(out Packaged packaged))
                     handled = packaged.UnwrapInHands(hands);
+                // 손에 든 도구(온도계, 무전기) 쓰기. 키는 도구가 정한다.
+                else if (hands.HasMainItem
+                         && hands.Inventory.MainSlot.View.TryGetComponent(out IHeldUsable tool) && tool.UseKey == key)
+                {
+                    tool.Use(viewCamera.transform);
+                    handled = true;
+                }
             }
 
             if (handled)

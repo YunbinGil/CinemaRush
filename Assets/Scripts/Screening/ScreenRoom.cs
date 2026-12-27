@@ -42,6 +42,8 @@ namespace CinemaRush.Screening
         public float Dim { get; private set; }
         public Light[] HouseLights => houseLights;
         public TheaterSeats Seats => seats;
+        /// <summary>관 안 온도(℃). 온도계가 이 값을 읽는다. 냉난방 이상처럼 온도를 바꾸는 기능은 여기에 쓴다.</summary>
+        public float Temperature { get; set; }
 
         private void Awake()
         {
@@ -70,6 +72,8 @@ namespace CinemaRush.Screening
             screenLight.enabled = Dim > 0f;
             screenLight.intensity = settings.ScreenLightIntensity * Dim;
         }
+
+        public bool Contains(Vector3 position) => interior.Contains(position);
 
         /// <summary>
         /// 이 위치가 관 안인 정도(0~1). 관 밖이면 0이고,
