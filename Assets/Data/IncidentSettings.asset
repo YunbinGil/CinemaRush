@@ -19,3 +19,9 @@ MonoBehaviour:
   lastOwnerBeforeClose: 50
   ownerPatienceSeconds: 60
   noItemOwnerSeconds: 8
+  rudeCheckInterval: 60
+  firstRudeAfterOpen: 60
+  lastRudeBeforeClose: 80
+  witnessDistance: 4
+  kickReach: 2.6
+  kickStunSeconds: 2

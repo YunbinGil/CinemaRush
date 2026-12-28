@@ -21,6 +21,9 @@ MonoBehaviour:
   maleWalk: {fileID: 3094330708855449807, guid: c133e3c197c12e04a9dd23bd0966910f, type: 3}
   femaleWalk: {fileID: 3094330708855449807, guid: 2d87094962c8b48478651fa8fe1f7a5a, type: 3}
   walkPlaybackSpeed: 1.1
+  maleRun: {fileID: 3094330708855449807, guid: cf78dc5ec3b949d47839771b740e655a, type: 3}
+  femaleRun: {fileID: 3094330708855449807, guid: f19b58f90d2ec3f409b2fd86a79e7cc3, type: 3}
+  runPlaybackSpeed: 0.9
   fadeSeconds: 0.25
   turnLeft: {fileID: -203655887218126122, guid: 5ed8140dda2d77e42b56dad5cd85829a, type: 3}
   turnRight: {fileID: -203655887218126122, guid: a27a948a14f9ed34b9e371a921d088d6, type: 3}
@@ -745,6 +748,44 @@ MonoBehaviour:
       main: {fileID: 3094330708855449807, guid: cc7c6862519ec3647bf99eddd4741a23, type: 3}
       outro: {fileID: 3094330708855449807, guid: 30ded729c7d016c4ab0394f538ba2f52, type: 3}
     holdSeconds: {x: 100000, y: 100000}
+    maxSeconds: 0
+    needsSpace: 0
+    prop: {fileID: 0}
+    propHand: 18
+    propPosition: {x: 0, y: 0, z: 0}
+    propEuler: {x: 0, y: 0, z: 0}
+    propScale: 1
+  punched:
+    name: HeadHit
+    weight: 1
+    clips:
+      intro: {fileID: 0}
+      main: {fileID: -203655887218126122, guid: 50a50ed28053cca45ac496a16f5e27ba, type: 3}
+      outro: {fileID: 0}
+    femaleClips:
+      intro: {fileID: 0}
+      main: {fileID: 0}
+      outro: {fileID: 0}
+    holdSeconds: {x: 0, y: 0}
+    maxSeconds: 0.35
+    needsSpace: 0
+    prop: {fileID: 0}
+    propHand: 18
+    propPosition: {x: 0, y: 0, z: 0}
+    propEuler: {x: 0, y: 0, z: 0}
+    propScale: 1
+  knockedDown:
+    name: Knockdown01
+    weight: 1
+    clips:
+      intro: {fileID: 3094330708855449807, guid: 9b137246d561dc540b25d5d2e248a02e, type: 3}
+      main: {fileID: 3094330708855449807, guid: dc16ad01d2a511e458758c191e0184de, type: 3}
+      outro: {fileID: 3094330708855449807, guid: eacc54d9d8365904d94158fc710abf73, type: 3}
+    femaleClips:
+      intro: {fileID: 3094330708855449807, guid: 0a25c0df162034c45bf7090377c75713, type: 3}
+      main: {fileID: 3094330708855449807, guid: a5add0365f0ed0743b632d3a5f32c2f6, type: 3}
+      outro: {fileID: 3094330708855449807, guid: 358ba99f0aadce742a16b410af044e33, type: 3}
+    holdSeconds: {x: 1.5, y: 2.5}
     maxSeconds: 0
     needsSpace: 0
     prop: {fileID: 0}

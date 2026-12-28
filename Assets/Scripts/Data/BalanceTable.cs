@@ -102,6 +102,20 @@ namespace CinemaRush.Data
         [Tooltip("사례금은 최소에서 이 단위(원)로 커진다")]
         [SerializeField, Min(1)] private int lostRewardStep = 1000;
 
+        [Header("진상 손님")]
+        [Tooltip("등장 판정(IncidentSettings의 간격)마다 진상이 올 확률")]
+        [SerializeField, Range(0f, 1f)] private float rudeCustomerChance = 0.35f;
+        [Tooltip("난동 중에 주문 손님의 인내심이 줄어드는 배율")]
+        [SerializeField, Min(1f)] private float rudePatienceRate = 1.5f;
+        [Tooltip("매니저가 돌려보냈을 때 더하는 평판")]
+        [SerializeField] private float rudeSentAwayStars;
+        [Tooltip("아무도 못 볼 때 때려서 쫓아냈을 때 더하는 평판")]
+        [SerializeField] private float rudePunchedStars;
+        [Tooltip("때리는 것을 다른 손님이 보았을 때 더하는 평판. 본 사람이 여럿이어도 한 번만 더한다")]
+        [SerializeField] private float rudeWitnessedStars = -0.15f;
+        [Tooltip("말리지 않아 스스로 떠났을 때 더하는 평판")]
+        [SerializeField] private float rudeGaveUpStars = -0.2f;
+
         public float FirstOrderDelaySeconds => firstOrderDelaySeconds;
         public int MaxActiveOrders => maxActiveOrders;
         public OrderCandidate[] Candidates => candidates;
@@ -126,6 +140,12 @@ namespace CinemaRush.Data
         public float LostGaveUpStars => lostGaveUpStars;
         public float LostThrownStars => lostThrownStars;
         public float LostLeftStars => lostLeftStars;
+        public float RudeCustomerChance => rudeCustomerChance;
+        public float RudePatienceRate => rudePatienceRate;
+        public float RudeSentAwayStars => rudeSentAwayStars;
+        public float RudePunchedStars => rudePunchedStars;
+        public float RudeWitnessedStars => rudeWitnessedStars;
+        public float RudeGaveUpStars => rudeGaveUpStars;
         public int PickLostReward() =>
             lostReward.x + UnityEngine.Random.Range(0, (lostReward.y - lostReward.x) / lostRewardStep + 1) * lostRewardStep;
 

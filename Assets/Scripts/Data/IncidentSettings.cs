@@ -24,6 +24,33 @@ namespace CinemaRush.Data
         [Tooltip("물건을 버렸거나 보관하지 않았을 때 기다리는 시간(초)")]
         [SerializeField, Min(1f)] private float noItemOwnerSeconds = 8f;
 
+        [Header("진상 손님 (게임 분)")]
+        [Tooltip("올지 판정하는 간격")]
+        [SerializeField, Min(1f)] private float rudeCheckInterval = 60f;
+        [Tooltip("영업을 시작하고 이만큼 지나 처음 판정한다")]
+        [SerializeField, Min(0f)] private float firstRudeAfterOpen = 60f;
+        [Tooltip("영업 종료보다 이만큼 전까지만 온다. 걸어와서 난동을 부릴 시간이 들어가야 한다")]
+        [SerializeField, Min(0f)] private float lastRudeBeforeClose = 80f;
+
+        [Header("펀치 목격자")]
+        [Tooltip("맞는 손님에게서 이 거리(m) 안에서 쳐다보는 중이어야 목격한다")]
+        [SerializeField, Min(0f)] private float witnessDistance = 4f;
+
+        [Header("진상 손님의 반격")]
+        [Tooltip("발차기가 닿는 거리(m). 이보다 멀어지면 맞지 않는다")]
+        [SerializeField, Min(0f)] private float kickReach = 2.6f;
+        [Tooltip("발차기에 맞고 조작할 수 없는 시간(초)")]
+        [SerializeField, Min(0f)] private float kickStunSeconds = 2f;
+
+        public float KickReach => kickReach;
+        public float KickStunSeconds => kickStunSeconds;
+
+        public float WitnessDistance => witnessDistance;
+
+        public float RudeCheckInterval => rudeCheckInterval;
+        public float FirstRudeAfterOpen => firstRudeAfterOpen;
+        public float LastRudeBeforeClose => lastRudeBeforeClose;
+
         public float LastOwnerBeforeClose => lastOwnerBeforeClose;
         public float OwnerPatienceSeconds => ownerPatienceSeconds;
         public float NoItemOwnerSeconds => noItemOwnerSeconds;

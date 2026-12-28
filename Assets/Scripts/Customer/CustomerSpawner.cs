@@ -35,6 +35,8 @@ namespace CinemaRush.Customers
         private ObjectPool<Customer>[] pools;
         private ObjectPool<Customer>[] theaterPools;
         private float untilNext;
+        // 난동을 부려 다른 손님들이 쳐다보는 손님. 없으면 null.
+        private Customer spectacle;
         // 주문이 빠진 직후 수령·만료 이벤트가 이어지므로, 그 손님을 기억해 둔다.
         private (Order order, Customer customer) removed;
 
@@ -77,18 +79,46 @@ namespace CinemaRush.Customers
         }
 
         /// <summary>상영관 손님(입장 줄)을 입구에 꺼낸다. <see cref="SendOut"/>으로 돌려보낸다.</summary>
-        public Customer Rent() => Take(theaterPools);
+        public Customer Rent(bool maleOnly = false) => Take(theaterPools, maleOnly);
 
-        private Customer Take(ObjectPool<Customer>[] from)
+        private Customer Take(ObjectPool<Customer>[] from, bool maleOnly = false)
         {
             var customer = from[Random.Range(0, from.Length)].Get();
-            customer.Spawn(settings, animations, crowd, spawnPoint.position, spawnPoint.rotation);
+            customer.Spawn(settings, animations, crowd, spawnPoint.position, spawnPoint.rotation, maleOnly);
             active.Add(customer);
+            if (spectacle != null) customer.Gawk(spectacle);
             return customer;
+        }
+
+        /// <summary>
+        /// 지금 고개를 돌려 <paramref name="target"/>을 쳐다보는 손님이 <paramref name="distance"/> 안에 있는지.
+        /// 사이에 가리는 것이 없어야 한다.
+        /// </summary>
+        public bool IsWatched(Customer target, float distance)
+        {
+            foreach (var other in active)
+            {
+                if (!other.IsGawkingAt(target)) continue;
+                Vector3 to = target.transform.position - other.transform.position;
+                to.y = 0f;
+                if (to.sqrMagnitude > distance * distance) continue;
+                if (other.HasSightOf(target)) return true;
+            }
+            return false;
+        }
+
+        /// <summary>다른 손님들이 <paramref name="customer"/>를 가끔 쳐다보게 한다. 그 손님이 나가면 저절로 그만둔다.</summary>
+        public void DrawEyes(Customer customer)
+        {
+            spectacle = customer;
+            foreach (var other in active) other.Gawk(other == customer ? null : customer);
         }
 
         /// <summary>출구로 내보내고, 나가면 풀에 돌려놓는다.</summary>
         public void SendOut(Customer customer) => customer.Leave(exitPoint.position, Release);
+
+        /// <summary>출구로 뛰어 도망가게 하고, 나가면 풀에 돌려놓는다.</summary>
+        public void SendFleeing(Customer customer) => customer.Flee(exitPoint.position, Release);
 
         private ObjectPool<Customer> CreatePool(Customer prefab)
         {
@@ -148,6 +178,7 @@ namespace CinemaRush.Customers
         private void Release(Customer customer)
         {
             if (!active.Remove(customer)) return;
+            if (customer == spectacle) DrawEyes(null);
             poolOf[customer].Release(customer);
         }
 

@@ -24,6 +24,7 @@ namespace CinemaRush.Player
         [Tooltip("[C] 설치 미리보기. 비워두면 부모에서 찾는다")]
         [SerializeField] private PlacementPreview placementPreview;
 
+        private PlayerController controller;
         private InputAction interactAction;   // E
         private InputAction specialAction;    // F
         private InputAction placeAction;      // C
@@ -59,6 +60,7 @@ namespace CinemaRush.Player
             if (viewCamera == null) viewCamera = GetComponentInChildren<Camera>();
             if (hands == null) hands = GetComponentInParent<PlayerHands>();
             if (placementPreview == null) placementPreview = GetComponentInParent<PlacementPreview>();
+            controller = GetComponentInParent<PlayerController>();
 
             if (settings == null || inputActions == null || viewCamera == null || hands == null)
             {
@@ -112,6 +114,12 @@ namespace CinemaRush.Player
             {
                 // 설명 문구는 상태에 따라 바뀔 수 있으므로 매 프레임 비교한다.
                 RefreshHover();
+            }
+
+            if (controller != null && controller.Stunned)
+            {
+                StopPlacing();
+                return;
             }
 
             // 손이 직접 처리하는 키: 대상이 없어도 동작한다.
