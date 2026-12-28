@@ -4,6 +4,15 @@ using UnityEngine;
 
 namespace CinemaRush.Customers
 {
+    /// <summary>몸 하나와 부착물 고른 것. 신분증 사진처럼 같은 모습을 다시 만들 때 쓴다.</summary>
+    public class Outfit
+    {
+        public Outfit(int body) => Body = body;
+
+        public int Body { get; }
+        public List<(int slot, int item)> Items { get; } = new List<(int, int)>();
+    }
+
     /// <summary>모델의 몸 메시 하나를 켜고 부착물을 골라 붙인다. 풀에서 꺼낼 때마다 다시 고른다.</summary>
     public class CustomerAppearance : MonoBehaviour
     {
@@ -20,27 +29,64 @@ namespace CinemaRush.Customers
         /// <summary>지금 켠 몸이 여성인지. 애니메이션 클립을 고를 때 쓴다.</summary>
         public bool Female { get; private set; }
 
-        public void Randomize(bool maleOnly = false)
+        /// <summary>어느 외형 후보에서 고르는지.</summary>
+        public CustomerLook Look => look;
+
+        public Transform Head => head;
+
+        /// <summary>지금 입은 조합.</summary>
+        public Outfit Current { get; private set; }
+
+        public void Randomize(bool maleOnly = false) =>
+            Apply(Roll(i => maleOnly && look.Bodies[i].female ? 0f : look.Bodies[i].weight));
+
+        /// <summary><paramref name="other"/>와 몸이 다른 조합(성별은 가리지 않는다). 남의 신분증 사진에 쓴다. 그런 몸이 없으면 false.</summary>
+        public bool TryRollLookalike(Outfit other, out Outfit outfit)
+        {
+            float Weight(int i) => i != other.Body ? look.Bodies[i].weight : 0f;
+
+            float total = 0f;
+            for (int i = 0; i < look.Bodies.Length; i++) total += Weight(i);
+            outfit = total > 0f ? Roll(Weight) : null;
+            return outfit != null;
+        }
+
+        /// <summary>조합대로 입는다. 조합은 같은 <see cref="Look"/>에서 고른 것이어야 한다.</summary>
+        public void Apply(Outfit outfit)
         {
             if (meshes == null) Collect();
             foreach (var renderer in meshes.Values) renderer.gameObject.SetActive(false);
             foreach (var instance in attached.Values) instance.SetActive(false);
 
-            var body = look.Bodies[Pick(look.Bodies.Length, i => maleOnly && look.Bodies[i].female ? 0f : look.Bodies[i].weight)];
+            Current = outfit;
+            var body = look.Bodies[outfit.Body];
             Female = body.female;
             Show(body.mesh, body.materials);
 
-            bool covered = false;
-            foreach (var slot in look.Slots)
+            foreach (var (slot, index) in outfit.Items)
             {
+                var item = look.Slots[slot].items[index];
+                if (item.prefab != null) Attach(item.prefab);
+                else Show(item.mesh, body.materials);
+            }
+        }
+
+        private Outfit Roll(System.Func<int, float> bodyWeight)
+        {
+            var outfit = new Outfit(Pick(look.Bodies.Length, bodyWeight));
+            var body = look.Bodies[outfit.Body];
+
+            bool covered = false;
+            for (int i = 0; i < look.Slots.Length; i++)
+            {
+                var slot = look.Slots[i];
                 if (slot.isHair && covered) continue;
                 if (!body.Allows(slot.need) || slot.items.Length == 0) continue;
                 if (Random.value >= (body.female ? slot.femaleChance : slot.maleChance)) continue;
-                var item = slot.items[Pick(slot.items.Length, i => slot.items[i].weight)];
-                if (item.prefab != null) Attach(item.prefab);
-                else Show(item.mesh, body.materials);
+                outfit.Items.Add((i, Pick(slot.items.Length, j => slot.items[j].weight)));
                 covered |= slot.coversHair;
             }
+            return outfit;
         }
 
         private void Collect()

@@ -83,6 +83,20 @@ namespace CinemaRush.Player
             }
         }
 
+        /// <summary>
+        /// <paramref name="point"/>를 화면 가운데에서 세로 화각의 <paramref name="above"/>배만큼 위에 두고 바라본다.
+        /// 화면 아래를 가리는 창을 열 때 상대의 얼굴이 보이게 한다.
+        /// </summary>
+        public void LookToward(Vector3 point, float above)
+        {
+            Vector3 to = point - cameraPivot.position;
+            transform.rotation = Quaternion.Euler(0f, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, 0f);
+            float toPoint = -Mathf.Atan2(to.y, new Vector2(to.x, to.z).magnitude) * Mathf.Rad2Deg;
+            var view = cameraPivot.GetComponentInChildren<Camera>();
+            pitch = Mathf.Clamp(toPoint + view.fieldOfView * above, -settings.MaxPitch, settings.MaxPitch);
+            cameraPivot.localRotation = Quaternion.Euler(pitch, 0f, 0f);
+        }
+
         /// <summary>맞아서 <paramref name="from"/>의 반대쪽으로 밀려나고, <paramref name="seconds"/> 동안 조작할 수 없다.</summary>
         public void Stun(Vector3 from, float seconds)
         {

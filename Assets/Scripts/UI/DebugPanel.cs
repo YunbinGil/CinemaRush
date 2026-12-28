@@ -88,6 +88,13 @@ namespace CinemaRush.UI
         [Tooltip("관 번호 순서")]
         [SerializeField] private RoomButtons[] roomButtons;
 
+        [Header("청불 검표 (1관)")]
+        [SerializeField] private EntryQueue entryQueue;
+        [SerializeField] private Button adultEntryButton;
+        [Tooltip("누를 때마다 다음에 볼 손님 유형이 무작위 → 정상 → 미성년 → 도용 → 위조로 바뀐다")]
+        [SerializeField] private Button visitorKindButton;
+        [SerializeField] private TMP_Text visitorKindText;
+
         [Header("분실물")]
         [SerializeField] private LostItemManager lostItems;
         [Tooltip("주인을 바로 부른다. 보관한 물건이 없으면 보관함에 하나 넣는다")]
@@ -103,6 +110,9 @@ namespace CinemaRush.UI
         [Header("패널이 열린 동안 멈출 플레이어 조작")]
         [SerializeField] private PlayerController playerController;
         [SerializeField] private PlayerInteractor playerInteractor;
+
+        // VisitorKind 순서.
+        private static readonly string[] VisitorKindNames = { "정상", "미성년", "도용", "위조" };
 
         public bool IsOpen => panel != null && panel.activeSelf;
 
@@ -132,6 +142,8 @@ namespace CinemaRush.UI
             Bind(tutorialNextButton, () => tutorial.CompleteAndAdvance());
             Bind(tutorialSkipButton, () => tutorial.Skip());
             Bind(callOwnerButton, CallOwner);
+            Bind(adultEntryButton, StartAdult);
+            Bind(visitorKindButton, NextVisitorKind);
             for (int i = 0; i < callRudeButtons.Length; i++)
             {
                 int kind = i;
@@ -215,6 +227,19 @@ namespace CinemaRush.UI
         private void ShowClean(int room, bool done, string result)
         {
             if (statusLabel != null) statusLabel.text = $"{room + 1}관: {(done ? result : "치울 것이 없음")}";
+        }
+
+        private void StartAdult()
+        {
+            bool done = screening.StartAdultNow(0);
+            if (statusLabel != null) statusLabel.text = done ? "1관: 청불 입장 시작" : "1관: 진행 중인 회차가 있거나 청불 편성이 없음";
+        }
+
+        private void NextVisitorKind()
+        {
+            int next = entryQueue.DebugKind.HasValue ? (int)entryQueue.DebugKind.Value + 1 : 0;
+            entryQueue.DebugKind = next < VisitorKindNames.Length ? (VisitorKind?)next : null;
+            visitorKindText.text = "손님: " + (entryQueue.DebugKind.HasValue ? VisitorKindNames[next] : "무작위");
         }
 
         private void CallOwner()

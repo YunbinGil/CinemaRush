@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Data.MovieData
   id: star_sea
   title: "\uBCC4\uBC14\uB2E4 \uD56D\uD574"
+  englishTitle: Voyage of the Star Sea
   rating: 0
   runMinutes: 90
   ticketPrice: 12000

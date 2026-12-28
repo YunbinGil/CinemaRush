@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 422a12b70e8f510448d649ebeb676c34, type: 3}
+  m_Name: AgeCheckSettings
+  m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Data.AgeCheckSettings
+  legitWeight: 0.7
+  underageWeight: 0.12
+  borrowedWeight: 0.1
+  forgedWeight: 0.08
+  currentYear: 2027
+  minAge: 19
+  underageRange: {x: 16, y: 18}
+  adultRange: {x: 19, y: 34}
+  familyNames:
+  - "\uAE40"
+  - "\uC774"
+  - "\uBC15"
+  - "\uCD5C"
+  - "\uC815"
+  - "\uAC15"
+  - "\uC870"
+  - "\uC724"
+  givenNames:
+  - "\uD558\uB298"
+  - "\uB3C4\uC724"
+  - "\uC11C\uC5F0"
+  - "\uC9C0\uC6B0"
+  - "\uBBFC\uC900"
+  - "\uC218\uC544"
+  - "\uD604\uC6B0"
+  - "\uC608\uB9B0"
+  caughtStars: 0.05

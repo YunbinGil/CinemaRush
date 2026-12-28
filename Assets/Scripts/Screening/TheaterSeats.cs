@@ -22,6 +22,26 @@ namespace CinemaRush.Screening
             return true;
         }
 
+        /// <summary>표에 적는 좌석 이름. 스크린에 가까운 줄이 A열이고, 번호는 관 기준 왼쪽부터 센다.</summary>
+        public string LabelOf(Seat seat)
+        {
+            // 같은 줄로 보는 앞뒤 차이(m).
+            const float sameRow = 0.3f;
+            Vector3 at = transform.InverseTransformPoint(seat.transform.position);
+            var rowsAhead = new List<float>();
+            int number = 1;
+            foreach (var other in GetComponentsInChildren<Seat>())
+            {
+                Vector3 p = transform.InverseTransformPoint(other.transform.position);
+                if (p.z > at.z + sameRow)
+                {
+                    if (!rowsAhead.Exists(z => Mathf.Abs(z - p.z) <= sameRow)) rowsAhead.Add(p.z);
+                }
+                else if (p.z >= at.z - sameRow && p.x < at.x) number++;
+            }
+            return $"{(char)('A' + rowsAhead.Count)}열{number}번";
+        }
+
         public void Release(Seat seat)
         {
             if (!free.Contains(seat)) free.Add(seat);

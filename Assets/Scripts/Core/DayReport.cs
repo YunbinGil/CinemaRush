@@ -19,6 +19,8 @@ namespace CinemaRush.Core
         RefillComplaint,
         /// <summary>진상 손님.</summary>
         RudeCustomer,
+        /// <summary>청불 검표(잡아냈거나 들여보낸 손님).</summary>
+        AgeCheck,
     }
 
     /// <summary>사건 한 번의 결과.</summary>

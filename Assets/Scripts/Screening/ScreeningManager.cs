@@ -73,11 +73,25 @@ namespace CinemaRush.Screening
         /// <summary>디버그: 그 관에 진행 중인 회차가 없으면 게이트가 열리는 시점부터 하나를 연다.</summary>
         public void StartNow(int room)
         {
-            if (Current(room) != null || schedule.DefaultShows.Length == 0) return;
+            if (schedule.DefaultShows.Length > 0) StartNow(room, schedule.DefaultShows[0].movie);
+        }
 
-            var session = new ScreeningSession(rooms[room], schedule.DefaultShows[0].movie, -entry.OpenBefore, true);
+        /// <summary>디버그: 편성에 있는 청불 영화를 지금 연다. 관이 비어 있지 않거나 청불 편성이 없으면 false.</summary>
+        public bool StartAdultNow(int room)
+        {
+            foreach (var show in schedule.DefaultShows)
+                if (show.movie.Rating == MovieRating.Adult) return StartNow(room, show.movie);
+            return false;
+        }
+
+        private bool StartNow(int room, MovieData movie)
+        {
+            if (Current(room) != null) return false;
+
+            var session = new ScreeningSession(rooms[room], movie, -entry.OpenBefore, true);
             sessions.Add(session);
             Progress(session);
+            return true;
         }
 
         /// <summary>디버그: 그 관의 회차를 다음 단계로 넘긴다. 없으면 새로 연다. 바뀐 뒤의 회차를 준다.</summary>
@@ -139,8 +153,10 @@ namespace CinemaRush.Screening
             if (session.Phase == SessionPhase.Exit && !entryQueue.Has(session)) session.Phase = SessionPhase.Done;
         }
 
-        private void HandleAdmitted(ScreeningSession session) =>
-            economy.AddIncome(MoneySource.TicketSales, session.Movie.TicketPrice);
+        private void HandleAdmitted(ScreeningSession session, bool paid)
+        {
+            if (paid) economy.AddIncome(MoneySource.TicketSales, session.Movie.TicketPrice);
+        }
 
         private void HandleState(DayState next)
         {
