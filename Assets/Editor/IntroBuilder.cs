@@ -617,7 +617,7 @@ namespace CinemaRush.EditorTools
             // 복도 서쪽 벽에 붙인다. 로컬 -Z가 화면이 보는 쪽(+X)이다.
             var root = new GameObject(MachineName);
             root.transform.SetParent(parent, false);
-            root.transform.SetPositionAndRotation(new Vector3(17.915f, 1.38f, -3.55f), Quaternion.Euler(0f, 270f, 0f));
+            root.transform.SetPositionAndRotation(new Vector3(17.915f, 1.38f, -2.416f), Quaternion.Euler(0f, 270f, 0f));
             var box = root.AddComponent<BoxCollider>();
             box.center = new Vector3(0f, -0.02f, -0.04f);
             box.size = new Vector3(0.6f, 0.52f, 0.08f);
