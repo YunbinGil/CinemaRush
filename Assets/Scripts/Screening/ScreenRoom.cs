@@ -11,6 +11,7 @@ namespace CinemaRush.Screening
     public class ScreenRoom : MonoBehaviour
     {
         private static readonly int EmissionColor = Shader.PropertyToID("_EmissionColor");
+        private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
 
         [SerializeField] private ScreeningSettings settings;
 
@@ -41,10 +42,17 @@ namespace CinemaRush.Screening
         private Material idleMaterial;
         private Color normalLightColor;
         private MaterialPropertyBlock block;
+        private Vector3 screenRest;
+        private float noiseVolume;
+
+        [Tooltip("소리 이상이 났을 때 울리는 음원")]
+        [SerializeField] private AudioSource noise;
 
         public bool IsScreening { get; private set; }
         /// <summary>영사기가 고장 나 녹색 화면이 나오는 중인지. <see cref="IncidentManager"/>가 바꾼다.</summary>
         public bool IsFaulted { get; private set; }
+        /// <summary>점검 이상으로 화면이 흔들리는 중인지.</summary>
+        public bool IsShaking { get; private set; }
         /// <summary>0이면 불이 켜진 상태, 1이면 소등.</summary>
         public float Dim { get; private set; }
         public Light[] HouseLights => houseLights;
@@ -57,6 +65,34 @@ namespace CinemaRush.Screening
             idleMaterial = screen.sharedMaterial;
             normalLightColor = screenLight.color;
             screenLight.enabled = false;
+            screenRest = screen.transform.localPosition;
+        }
+
+        public void SetShaking(bool shaking)
+        {
+            if (IsShaking == shaking) return;
+            IsShaking = shaking;
+            if (shaking) return;
+
+            screen.transform.localPosition = screenRest;
+            screen.SetPropertyBlock(null);
+            screenLight.intensity = settings.ScreenLightIntensity * Dim;
+        }
+
+        /// <summary>반복해 낼 이상한 소리를 정한다. null이면 멎는다.</summary>
+        public void SetNoise(AudioClip clip, float volume)
+        {
+            noiseVolume = volume;
+            noise.Stop();
+            noise.clip = clip;
+            noise.volume = 0f;
+            if (clip != null) noise.Play();
+        }
+
+        /// <summary>듣는 위치에 맞춰 소리 크기를 바꾼다. 벽 너머에서는 들리지 않는다.</summary>
+        public void UpdateNoise(Vector3 listener)
+        {
+            if (noise.clip != null) noise.volume = noiseVolume * IndoorAt(listener);
         }
 
         public void SetScreening(bool on) => IsScreening = on;
@@ -72,8 +108,31 @@ namespace CinemaRush.Screening
         private void Update()
         {
             float target = IsScreening ? 1f : 0f;
-            if (Dim == target) return;
-            ApplyDim(Mathf.MoveTowards(Dim, target, Time.deltaTime / settings.DimSeconds));
+            if (Dim != target) ApplyDim(Mathf.MoveTowards(Dim, target, Time.deltaTime / settings.DimSeconds));
+            if (IsShaking && Dim > 0f) Shake();
+        }
+
+        // 스크린을 상하좌우로 떨고 밝기를 들쭉날쭉하게 한다.
+        private void Shake()
+        {
+            float time = Time.time * settings.ShakeRate;
+            var offset = new Vector3(Mathf.PerlinNoise(time, 0f) - 0.5f, Mathf.PerlinNoise(0f, time) - 0.5f, 0f);
+            screen.transform.position = screen.transform.parent.TransformPoint(screenRest)
+                + ScreenPlane(offset) * (settings.ShakeDistance * 2f);
+
+            float brightness = 1f - settings.ShakeFlicker * Mathf.PerlinNoise(time * 0.7f, 7f);
+            if (block == null) block = new MaterialPropertyBlock();
+            block.Clear();
+            block.SetColor(BaseColor, screen.sharedMaterial.GetColor(BaseColor) * brightness);
+            screen.SetPropertyBlock(block);
+            screenLight.intensity = settings.ScreenLightIntensity * Dim * brightness;
+        }
+
+        // 스크린 면을 따라 움직이게 가장 얇은 축(앞뒤)을 뺀다.
+        private Vector3 ScreenPlane(Vector3 offset)
+        {
+            Vector3 size = screen.bounds.size;
+            return size.x < size.z ? new Vector3(0f, offset.y, offset.x) : new Vector3(offset.x, offset.y, 0f);
         }
 
         /// <summary>발광 재질과 스크린을 주어진 소등 정도로 바로 맞춘다.</summary>
@@ -117,6 +176,7 @@ namespace CinemaRush.Screening
             }
 
             if (block == null) block = new MaterialPropertyBlock();
+            block.Clear();
             block.SetColor(EmissionColor, Color.Lerp(target.sharedMaterial.GetColor(EmissionColor), dark, Dim));
             target.SetPropertyBlock(block);
         }

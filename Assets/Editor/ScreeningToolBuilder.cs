@@ -345,7 +345,7 @@ namespace CinemaRush.EditorTools
             return text;
         }
 
-        private static void Highlight(GameObject root, GameObject visual)
+        internal static void Highlight(GameObject root, GameObject visual)
         {
             var serialized = new SerializedObject(root.AddComponent<HighlightEffect>());
             var renderers = serialized.FindProperty("renderers");

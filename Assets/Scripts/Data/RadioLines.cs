@@ -4,23 +4,32 @@ namespace CinemaRush.Data
 {
     /// <summary>
     /// 화면에 띄우는 무전 멘트. 중괄호 자리는 띄울 때 채운다.
-    /// {관}은 관 번호, {점검}은 점검 이름(<see cref="ScreeningCheckSettings"/>), {결과}는 확인한 값, {물건}은 분실물 이름이다.
+    /// {관}은 관 번호, {점검}은 이상 항목 이름(<see cref="ScreeningCheckSettings"/>), {물건}은 분실물 이름이다.
     /// </summary>
     [CreateAssetMenu(fileName = "RadioLines", menuName = "CinemaRush/Radio Lines")]
     public class RadioLines : ScriptableObject
     {
         private const string RoomSlot = "{관}";
         private const string CheckSlot = "{점검}";
-        private const string ResultSlot = "{결과}";
         private const string ItemSlot = "{물건}";
 
         [Header("상영 중 점검")]
-        [Tooltip("점검 요청. 쓸 수 있는 자리: {관}, {점검}")]
-        [SerializeField, TextArea] private string checkRequested = "{관}관 {점검} 확인 부탁드립니다";
-        [Tooltip("보고 없이 시간이 지났을 때. 쓸 수 있는 자리: {관}, {점검}")]
+        [Tooltip("점검 요청. 무엇을 볼지 알려 주지 않는다. 쓸 수 있는 자리: {관}")]
+        [SerializeField, TextArea] private string checkRequested = "{관}관 확인 보고 해주세요";
+        [Tooltip("보고 없이 시간이 지났을 때. 쓸 수 있는 자리: {관}")]
         [SerializeField, TextArea] private string checkMissed = "{관}관 점검 보고가 없었습니다";
-        [Tooltip("내가 보고할 때. {결과}에는 관 번호까지 들어간다. 예: 1관 22.6°C, 2관 23.1°C")]
-        [SerializeField, TextArea] private string checkReported = "{결과}, 이상 없습니다";
+        [Tooltip("내가 이상 없다고 보고할 때. 쓸 수 있는 자리: {관}")]
+        [SerializeField, TextArea] private string checkClear = "{관}관 이상 없습니다";
+        [Tooltip("내가 이상을 보고할 때. 쓸 수 있는 자리: {관}, {점검}")]
+        [SerializeField, TextArea] private string checkFound = "{관}관 {점검} 이상 있습니다";
+
+        [Header("보고 답신")]
+        [Tooltip("보고가 모두 맞았을 때. 쓸 수 있는 자리: {관}")]
+        [SerializeField, TextArea] private string replyExact = "{관}관 확인했습니다. 정확해요";
+        [Tooltip("빠뜨린 이상이 있을 때. 쓸 수 있는 자리: {점검}")]
+        [SerializeField, TextArea] private string replyOverlooked = "{점검} 이상도 있었어요";
+        [Tooltip("없는 이상을 보고했을 때. 쓸 수 있는 자리: {점검}")]
+        [SerializeField, TextArea] private string replyFalseAlarm = "{점검} 쪽은 멀쩡한데요";
 
         [Header("영사 고장")]
         [Tooltip("고장 났을 때. 쓸 수 있는 자리: {관}")]
@@ -60,9 +69,14 @@ namespace CinemaRush.Data
         [Tooltip("말리지 않아 스스로 떠났을 때")]
         [SerializeField, TextArea] private string rudeGaveUp = "진상 손님 때문에 손님들 불만이 큽니다";
 
-        public string CheckRequested(int room, string check) => ForRoom(checkRequested, room).Replace(CheckSlot, check);
-        public string CheckMissed(int room, string check) => ForRoom(checkMissed, room).Replace(CheckSlot, check);
-        public string CheckReported(string results) => checkReported.Replace(ResultSlot, results);
+        public string CheckRequested(int room) => ForRoom(checkRequested, room);
+        public string CheckMissed(int room) => ForRoom(checkMissed, room);
+        public string CheckClear(int room) => ForRoom(checkClear, room);
+        public string CheckFound(int room, string items) => ForRoom(checkFound, room).Replace(CheckSlot, items);
+
+        public string ReplyExact(int room) => ForRoom(replyExact, room);
+        public string ReplyOverlooked(string items) => replyOverlooked.Replace(CheckSlot, items);
+        public string ReplyFalseAlarm(string items) => replyFalseAlarm.Replace(CheckSlot, items);
 
         public string ProjectorFault(int room) => ForRoom(projectorFault, room);
         public string ProjectorFixed(int room) => ForRoom(projectorFixed, room);

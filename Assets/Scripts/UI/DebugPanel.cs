@@ -1,3 +1,4 @@
+using CinemaRush.Core;
 using CinemaRush.Data;
 using CinemaRush.Kitchen;
 using CinemaRush.Orders;
@@ -28,6 +29,8 @@ namespace CinemaRush.UI
             public Button requestCheck;
             [Tooltip("점검 마감 시각으로 넘겨 놓친 것으로 만든다")]
             public Button missCheck;
+            [Tooltip("누를 때마다 온도 → 화면 → 소리 → 모두 순서로 이상을 넣고 점검을 요청한다")]
+            public Button anomaly;
             [Tooltip("상영 중으로 맞추고 영사기를 고장 낸다")]
             public Button fault;
             [Tooltip("영사 고장을 제한 시각으로 넘겨 방치한 것으로 만든다")]
@@ -107,6 +110,12 @@ namespace CinemaRush.UI
         [Tooltip("난동 시간을 바로 끝내 방치한 것으로 만든다")]
         [SerializeField] private Button rudeGiveUpButton;
 
+        [Header("평판 (누르면 별 연출이 보이게 패널을 닫는다)")]
+        [SerializeField] private ReputationManager reputation;
+        [SerializeField] private Button[] starButtons;
+        [Tooltip("버튼마다 올리거나 내릴 별. starButtons와 같은 순서")]
+        [SerializeField] private float[] starSteps = { -0.5f, -0.1f, 0.1f, 0.5f };
+
         [Header("패널이 열린 동안 멈출 플레이어 조작")]
         [SerializeField] private PlayerController playerController;
         [SerializeField] private PlayerInteractor playerInteractor;
@@ -149,6 +158,11 @@ namespace CinemaRush.UI
                 int kind = i;
                 Bind(callRudeButtons[i], () => ShowRude(rudeCustomers.DebugCall(kind), "진상 손님이 오는 중", "영업 중이 아니거나 이미 와 있음"));
             }
+            for (int i = 0; i < starButtons.Length; i++)
+            {
+                float step = starSteps[i];
+                Bind(starButtons[i], () => ChangeStars(step));
+            }
             Bind(rudeGiveUpButton, () => ShowRude(rudeCustomers.DebugGiveUp(), "진상 손님 방치", "난동 중인 손님이 없음"));
             for (int i = 0; i < roomButtons.Length; i++)
             {
@@ -157,6 +171,7 @@ namespace CinemaRush.UI
                 Bind(roomButtons[i].skip, () => SkipSession(room));
                 Bind(roomButtons[i].requestCheck, () => ShowCheck(room, checks.DebugRequest(room), "점검 요청"));
                 Bind(roomButtons[i].missCheck, () => ShowCheck(room, checks.DebugMiss(room), "점검 놓침"));
+                Bind(roomButtons[i].anomaly, () => NextAnomaly(room));
                 Bind(roomButtons[i].fault, () => ShowFault(room, incidents.DebugFault(room), "영사 고장"));
                 Bind(roomButtons[i].mess, () =>
                 {
@@ -219,6 +234,19 @@ namespace CinemaRush.UI
             if (statusLabel != null) statusLabel.text = $"{room + 1}관: {(done ? result : "퇴장 중에는 점검할 수 없음")}";
         }
 
+        private int anomalyStep;
+
+        private void NextAnomaly(int room)
+        {
+            var kinds = new[]
+            {
+                (CheckKind.Temperature, "온도 이상"), (CheckKind.Screen, "화면 이상"), (CheckKind.Sound, "소리 이상"),
+                (CheckKind.Temperature | CheckKind.Screen | CheckKind.Sound, "모두 이상"),
+            };
+            var (kind, name) = kinds[anomalyStep++ % kinds.Length];
+            ShowCheck(room, checks.DebugAnomaly(room, kind), name);
+        }
+
         private void ShowFault(int room, bool done, string result)
         {
             if (statusLabel != null) statusLabel.text = $"{room + 1}관: {(done ? result : "퇴장 중이거나 이미 고장 남")}";
@@ -251,6 +279,13 @@ namespace CinemaRush.UI
         private void ShowRude(bool done, string result, string failed)
         {
             if (statusLabel != null) statusLabel.text = done ? result : failed;
+        }
+
+        private void ChangeStars(float step)
+        {
+            // 패널이 오른쪽 위의 별을 가린다.
+            SetOpen(false);
+            reputation.Apply(step);
         }
 
         private void ForEachBasket(System.Action<FryerBasket> action)

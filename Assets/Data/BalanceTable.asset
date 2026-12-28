@@ -158,6 +158,12 @@ MonoBehaviour:
   leaveStars: -0.2
   checkDoneStars: 0.1
   checkMissedStars: -0.2
+  checkOverlookedStars: -0.15
+  checkFalseAlarmStars: -0.05
+  checkUnfixedStars: -0.15
+  temperatureAnomalyChance: 0.15
+  screenAnomalyChance: 0.1
+  soundAnomalyChance: 0.1
   projectorFaultChance: 0.25
   projectorFixedStars: 0
   projectorMissedStars: -0.3
@@ -181,3 +187,9 @@ MonoBehaviour:
   lostLeftStars: -0.2
   lostReward: {x: 3000, y: 10000}
   lostRewardStep: 1000
+  rudeCustomerChance: 0.35
+  rudePatienceRate: 1.5
+  rudeSentAwayStars: 0
+  rudePunchedStars: 0
+  rudeWitnessedStars: -0.15
+  rudeGaveUpStars: -0.2
