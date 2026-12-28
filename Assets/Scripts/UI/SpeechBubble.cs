@@ -14,6 +14,8 @@ namespace CinemaRush.UI
         [SerializeField] private Transform head;
         [Tooltip("머리 뼈에서 말풍선 아래 끝까지의 높이(m)")]
         [SerializeField, Min(0f)] private float height = 0.4f;
+        [Tooltip("머리 뼈에서 정수리까지(m). 가까워져도 이만큼은 낮추지 않아 머리를 가리지 않는다")]
+        [SerializeField, Min(0f)] private float headTop = 0.25f;
         [Tooltip("벽이나 설비에 파묻히지 않게 카메라 쪽으로 당기는 거리(m)")]
         [SerializeField, Min(0f)] private float towardCamera = 0.35f;
         [Tooltip("커지며 나타나는 시간(초)")]
@@ -52,7 +54,8 @@ namespace CinemaRush.UI
             float near = viewCamera == null ? 1f
                 : Mathf.Clamp(Vector3.Distance(viewCamera.transform.position, head.position) / fullSizeDistance, 0.35f, 1f);
             transform.localScale = fullScale * (near * Mathf.SmoothStep(0f, 1f, shown / popSeconds));
-            Vector3 position = head.position + Vector3.up * (height * near);
+            float clearance = Mathf.Min(headTop, height);
+            Vector3 position = head.position + Vector3.up * (clearance + (height - clearance) * near);
             if (viewCamera != null)
             {
                 position = Vector3.MoveTowards(position, viewCamera.transform.position, towardCamera);
