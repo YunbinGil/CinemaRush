@@ -1,10 +1,11 @@
 using System.Collections.Generic;
+using CinemaRush.Core;
 using CinemaRush.Data;
 using UnityEngine;
 
 namespace CinemaRush.Orders
 {
-    /// <summary><see cref="BalanceTable"/>의 후보에서 가중치대로 골라 주문을 만든다. 주문을 막은 메뉴와 콤보는 뺀다.</summary>
+    /// <summary><see cref="BalanceTable"/>의 후보에서 가중치대로 골라 주문을 만든다. 잠긴 차수와 주문을 막은 메뉴·콤보는 뺀다.</summary>
     public static class OrderFactory
     {
         /// <summary>주문을 받을 수 있는 메뉴가 하나도 없으면 null.</summary>
@@ -31,8 +32,9 @@ namespace CinemaRush.Orders
 
         private static bool IsOnSale(BalanceTable.OrderCandidate candidate, SalesBlock block)
         {
-            if (candidate.combo != null) return block == null || block.BlockerOf(candidate.combo) == null;
-            return candidate.item != null && (block == null || block.BlockerOf(candidate.item) == null);
+            if (candidate.combo != null)
+                return MenuUnlocks.IsUnlocked(candidate.combo) && (block == null || block.BlockerOf(candidate.combo) == null);
+            return candidate.item != null && MenuUnlocks.IsUnlocked(candidate.item) && (block == null || block.BlockerOf(candidate.item) == null);
         }
 
         private static BalanceTable.OrderCandidate Take(List<BalanceTable.OrderCandidate> pool)

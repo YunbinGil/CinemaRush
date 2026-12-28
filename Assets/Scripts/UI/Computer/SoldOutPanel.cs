@@ -10,7 +10,7 @@ namespace CinemaRush.UI
 {
     /// <summary>
     /// 주문관리의 '품절 차단' 페이지. 왼쪽은 메뉴에 들어가는 품목(품절이 위), 오른쪽은 지금 주문에 나오는 메뉴다.
-    /// 품목과 메뉴는 BalanceTable의 주문 후보에서 모은다. 줄은 씬에 두고 여기서는 내용만 바꾼다.
+    /// 품목과 메뉴는 BalanceTable의 주문 후보 중 해금한 것에서 모은다. 줄은 씬에 두고 여기서는 내용만 바꾼다.
     /// </summary>
     public class SoldOutPanel : MonoBehaviour
     {
@@ -32,34 +32,48 @@ namespace CinemaRush.UI
 
         private void Awake()
         {
-            Collect();
             foreach (var row in itemRows) row.BlockRequested += salesBlock.SetBlocked;
+        }
+
+        private void Rebuild()
+        {
+            Collect();
             if (items.Count > itemRows.Length || singles.Count + combos.Count > menuRows.Length)
                 Debug.LogWarning("SoldOutPanel: 줄이 부족해 일부를 표시하지 못합니다. 씬에서 줄을 복제해 배열에 추가하세요.", this);
+            Refresh();
         }
 
         private void OnEnable()
         {
             stock.OnStockChanged += HandleStock;
             salesBlock.Changed += Refresh;
-            Refresh();
+            if (MenuUnlocks.Instance != null) MenuUnlocks.Instance.Changed += Rebuild;
+            Rebuild();
         }
 
         private void OnDisable()
         {
             stock.OnStockChanged -= HandleStock;
             salesBlock.Changed -= Refresh;
+            if (MenuUnlocks.Instance != null) MenuUnlocks.Instance.Changed -= Rebuild;
         }
 
         private void HandleStock(ItemData item, int count) => Refresh();
 
         private void Collect()
         {
+            singles.Clear();
+            combos.Clear();
+            items.Clear();
+            usedBy.Clear();
             foreach (var candidate in balance.Candidates)
             {
                 if (candidate.weight <= 0f) continue;
-                if (candidate.combo != null) combos.Add(candidate.combo);
-                else if (candidate.item != null) singles.Add(candidate.item);
+                if (candidate.combo != null)
+                {
+                    if (MenuUnlocks.IsUnlocked(candidate.combo)) combos.Add(candidate.combo);
+                }
+                else if (candidate.item != null && MenuUnlocks.IsUnlocked(candidate.item)) singles.Add(candidate.item);
             }
 
             foreach (var menu in singles) AddItems(menu);

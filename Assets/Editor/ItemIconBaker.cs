@@ -21,6 +21,11 @@ namespace CinemaRush.EditorTools
         private const int Size = 512;
         // 품목(ItemData)이 없는 그림. 파일만 굽고, 쓰는 쪽(PopperSettings 등)에서 직접 지정한다.
         private static readonly string[] LooseIcons = { "popcorn_burnt" };
+        // 코드로 만든 모델 대신 게임 속 프리팹을 그대로 찍는 품목.
+        private static readonly string[] PrefabIcons =
+        {
+            "Menu_zero_cola", "Menu_sprite", "Menu_water", "Menu_orange_juice", "Menu_fanta_pineapple", "Menu_beer",
+        };
         private const float Margin = 1.08f;
 
         [MenuItem("CinemaRush/아이템 아이콘 굽기")]
@@ -32,15 +37,7 @@ namespace CinemaRush.EditorTools
             {
                 var item = AssetDatabase.LoadAssetAtPath<ItemData>(AssetDatabase.GUIDToAssetPath(guid));
                 if (item.Icon != null && !AssetDatabase.GetAssetPath(item.Icon).StartsWith(OutputFolder)) continue;
-
-                LowPolyModel model = LowPolyIconModels.Create(item.name);
-                if (model == null) continue;
-
-                string path = $"{OutputFolder}/Icon_{item.name}.png";
-                File.WriteAllBytes(path, Render(model));
-                Import(path);
-                Assign(item, AssetDatabase.LoadAssetAtPath<Sprite>(path));
-                count++;
+                if (BakeItem(item)) count++;
             }
             foreach (string name in LooseIcons)
             {
@@ -51,6 +48,25 @@ namespace CinemaRush.EditorTools
             }
             AssetDatabase.SaveAssets();
             Debug.Log($"ItemIconBaker: 아이콘 {count}개를 {OutputFolder}에 저장했습니다.");
+        }
+
+        /// <summary>품목 하나의 아이콘을 구워 지정한다. 모델도 프리팹 지정도 없는 품목이면 false.</summary>
+        internal static bool BakeItem(ItemData item)
+        {
+            byte[] png;
+            if (System.Array.IndexOf(PrefabIcons, item.name) >= 0) png = Render(item.Prefab);
+            else
+            {
+                LowPolyModel model = LowPolyIconModels.Create(item.name);
+                if (model == null) return false;
+                png = Render(model);
+            }
+
+            string path = $"{OutputFolder}/Icon_{item.name}.png";
+            File.WriteAllBytes(path, png);
+            Import(path);
+            Assign(item, AssetDatabase.LoadAssetAtPath<Sprite>(path));
+            return true;
         }
 
         private static void Import(string path)
@@ -71,14 +87,30 @@ namespace CinemaRush.EditorTools
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        internal static byte[] Render(LowPolyModel model)
+        internal static byte[] Render(LowPolyModel model) => Render((scene, created) => Spawn(scene, model, created));
+
+        // 손에 들었을 때 보이는 면(-Z)을 찍는다.
+        private static byte[] Render(GameObject prefab) => Render((scene, created) =>
+        {
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
+            go.transform.position = Vector3.zero;
+            var points = new List<Vector3>();
+            foreach (var renderer in go.GetComponentsInChildren<MeshRenderer>())
+            {
+                points.Add(renderer.bounds.min);
+                points.Add(renderer.bounds.max);
+            }
+            return points;
+        });
+
+        private static byte[] Render(System.Func<Scene, List<Object>, List<Vector3>> spawn)
         {
             Scene scene = EditorSceneManager.NewPreviewScene();
             var target = new RenderTexture(Size, Size, 24, RenderTextureFormat.ARGB32) { antiAliasing = 8 };
             var created = new List<Object> { target };
             try
             {
-                List<Vector3> points = Spawn(scene, model, created);
+                List<Vector3> points = spawn(scene, created);
                 Camera camera = CreateCamera(scene);
                 camera.targetTexture = target;
                 CreateLight(scene, new Vector3(42f, 38f, 0f), 1.15f, new Color(1f, 0.95f, 0.86f));

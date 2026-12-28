@@ -25,15 +25,22 @@ namespace CinemaRush.Data
     public enum MenuCategory
     {
         Popcorn,
+        /// <summary>컵에 담는 탄산. 소다타워가 켜져 있어야 내줄 수 있다.</summary>
         Drink,
         Snack,
+        /// <summary>냉장고에서 꺼내는 병 음료(PET, 맥주).</summary>
+        BottledDrink,
     }
 
-    /// <summary>메뉴 해금 단계 (game-design 4.1: 기본 / 1차 확장 / 2차 확장).</summary>
+    /// <summary>메뉴 해금 단계 (game-design 4.1: 기본 / 1차~6차 확장).</summary>
     public enum UnlockTier
     {
         Basic,
         Tier1,
         Tier2,
+        Tier3,
+        Tier4,
+        Tier5,
+        Tier6,
     }
 }

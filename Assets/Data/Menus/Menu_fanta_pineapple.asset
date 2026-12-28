@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 081e8f2e73becce40a56bc0f037b1406, type: 3}
+  m_Name: Menu_fanta_pineapple
+  m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Data.MenuItemData
+  id: fanta_pineapple
+  displayName: "(PET) \uD658\uD0C0 \uD30C\uC778"
+  kind: 5
+  canInspect: 0
+  prefab: {fileID: 4580398552768160643, guid: e83697fd67625894581299cbebdeabf2, type: 3}
+  icon: {fileID: 21300000, guid: 5385c2226c6ddec479cf6946592db042, type: 3}
+  shelfLifeSeconds: 0
+  category: 3
+  price: 3500
+  cookRecipes: []
+  requiredSides: []
+  stockItems:
+  - {fileID: 11400000}
+  tier: 4

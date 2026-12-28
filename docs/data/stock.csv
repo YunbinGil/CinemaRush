@@ -12,3 +12,9 @@ soda_cup,소다 컵,10,30,800
 soda_lid,뚜껑,10,30,300
 sausage_raw,생소시지,10,10,10000
 bun_packed,포장 핫도그빵,10,10,5000
+zero_cola,(PET) 제로 콜라,10,10,10000
+sprite,(PET) 스프라이트,10,10,10000
+water,(PET) 생수,10,10,5000
+orange_juice,(PET) 오렌지주스,10,10,10000
+fanta_pineapple,(PET) 환타 파인,10,10,10000
+beer,병맥주,10,10,20000

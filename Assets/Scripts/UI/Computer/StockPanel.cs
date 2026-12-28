@@ -10,7 +10,7 @@ namespace CinemaRush.UI
 {
     /// <summary>
     /// 재고관리의 '재고 구매' 페이지. 왼쪽에서 묶음 수를 담고 오른쪽에서 합계를 확인해 산다.
-    /// 줄은 씬에 두고 여기서는 내용만 바꾼다.
+    /// 아직 해금하지 않은 메뉴의 품목은 보이지 않는다. 줄은 씬에 두고 여기서는 내용만 바꾼다.
     /// </summary>
     public class StockPanel : MonoBehaviour
     {
@@ -43,6 +43,7 @@ namespace CinemaRush.UI
         [SerializeField] private Button cancelButton;
 
         private readonly Dictionary<ItemData, int> cart = new Dictionary<ItemData, int>();
+        private readonly List<ItemData> items = new List<ItemData>();
         private readonly StringBuilder names = new StringBuilder();
         private readonly StringBuilder amounts = new StringBuilder();
 
@@ -62,6 +63,7 @@ namespace CinemaRush.UI
             confirmPopup.SetActive(false);
             stock.OnStockChanged += HandleStock;
             store.Changed += Refresh;
+            if (MenuUnlocks.Instance != null) MenuUnlocks.Instance.Changed += Refresh;
             Refresh();
         }
 
@@ -69,6 +71,7 @@ namespace CinemaRush.UI
         {
             stock.OnStockChanged -= HandleStock;
             store.Changed -= Refresh;
+            if (MenuUnlocks.Instance != null) MenuUnlocks.Instance.Changed -= Refresh;
         }
 
         private void HandleStock(ItemData item, int count) => Refresh();
@@ -112,7 +115,9 @@ namespace CinemaRush.UI
 
             names.Clear();
             amounts.Clear();
-            var items = stock.Purchasables;
+            items.Clear();
+            foreach (var item in stock.Purchasables)
+                if (MenuUnlocks.IsUnlocked(item)) items.Add(item);
             for (int i = 0; i < rows.Length; i++)
             {
                 if (i >= items.Count)

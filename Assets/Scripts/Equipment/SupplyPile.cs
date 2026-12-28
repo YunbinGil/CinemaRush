@@ -7,9 +7,10 @@ using UnityEngine;
 namespace CinemaRush.Kitchen
 {
     /// <summary>
-    /// 컵·통을 겹쳐 쌓은 재고 더미. [E]를 누를 때마다 하나를 꺼내 손에 들고 재고를 1개 차감한다.
+    /// 컵·통·음료를 쌓은 재고 더미. [E]를 누를 때마다 하나를 꺼내 손에 들고 재고를 1개 차감한다.
     /// 쓰지 않은 것을 손(메인)에 들고 [F]를 누르면 다시 넣고 재고를 1개 되돌린다.
     /// 쌓인 모양은 남은 재고에 따라 <see cref="StockPileSettings"/>의 단계로 보인다.
+    /// 아직 해금하지 않은 메뉴는 보이기만 하고 꺼낼 수 없다.
     /// 재고 관리자가 없는 씬에서는 재고 검사를 하지 않는다(디버그용).
     /// </summary>
     [RequireComponent(typeof(HighlightEffect))]
@@ -25,10 +26,12 @@ namespace CinemaRush.Kitchen
         private StockManager stock;
         private string takeDescription;
         private string putDescription;
+        private string lockedDescription;
         private bool holdingSame;
 
         public string KeyHint => holdingSame ? "F" : "E";
-        public string Description => holdingSame ? putDescription : takeDescription;
+        public string Description => holdingSame ? putDescription
+            : MenuUnlocks.IsUnlocked(item) ? takeDescription : lockedDescription;
         public HighlightEffect Highlight => highlight != null ? highlight : (highlight = GetComponent<HighlightEffect>());
 
         private void Awake()
@@ -66,6 +69,7 @@ namespace CinemaRush.Kitchen
             PlayerHands hands = player.Hands;
             if (key == InteractKey.F) return TryPutBack(hands);
             if (key != InteractKey.E) return false;
+            if (!MenuUnlocks.IsUnlocked(item)) return true;   // 잠긴 메뉴: 키만 소비
             if (!hands.CanPickUp)
             {
                 hands.NotifyBusy();
@@ -109,6 +113,7 @@ namespace CinemaRush.Kitchen
             for (int i = 0; i < pile.Length; i++)
                 if (pile[i] != null) pile[i].SetActive(i < visible);
 
+            lockedDescription = $"{item.DisplayName} (메뉴 해금 필요)";
             putDescription = $"{item.DisplayName} 넣기";
             takeDescription = count == 0 ? $"{item.DisplayName} 재고 없음"
                 : count > 0 ? $"{item.DisplayName} 꺼내기 (재고 {count})"

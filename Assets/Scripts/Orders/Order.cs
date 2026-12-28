@@ -66,8 +66,8 @@ namespace CinemaRush.Orders
             Remaining = patience;
         }
 
-        /// <summary>음료가 든 주문인지. 음료는 디스펜서가 켜져 있어야 내줄 수 있다.</summary>
-        public bool HasDrink
+        /// <summary>탄산이 든 주문인지. 탄산은 디스펜서가 켜져 있어야 내줄 수 있다. 병 음료는 세지 않는다.</summary>
+        public bool HasSoda
         {
             get
             {
