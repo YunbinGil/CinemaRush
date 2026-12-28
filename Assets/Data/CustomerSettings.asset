@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: CustomerSettings
   m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Data.CustomerSettings
   walkSpeed: 1.6
+  fleeSpeed: 5
   travelTimeoutSeconds: 40
   spacing: 0.9
   joinChance: 0.6
@@ -24,3 +25,9 @@ MonoBehaviour:
   lookAngle: 35
   lookInterval: {x: 3, y: 9}
   lookTurnSpeed: 90
+  gawkDistance: 9
+  gawkReactionSeconds: 1.5
+  gawkSeconds: {x: 1.2, y: 3}
+  gawkPause: {x: 1.5, y: 5}
+  gawkTurnChance: 0.5
+  eyeHeight: 1.5

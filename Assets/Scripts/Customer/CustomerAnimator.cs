@@ -16,15 +16,21 @@ namespace CinemaRush.Customers
     {
         private enum Phase { None, Intro, Main, Outro }
 
+        [SerializeField] private SprawlPose pointing;
+
         private PlayableGraph graph;
         private AnimationMixerPlayable mixer;
         private readonly AnimationClipPlayable[] slots = new AnimationClipPlayable[2];
         private int current;
         private float fade = 1f;
+        private float fadeSeconds;
 
         private CustomerAnimationSet set;
         private bool female;
         private AnimationClip idle;
+        // 정해 주면 기본 걷기 대신 쓴다.
+        private AnimationClip walk;
+        private float walkPlaybackSpeed;
 
         private Phase phase;
         private CustomerAnimationSet.Action action;
@@ -38,6 +44,9 @@ namespace CinemaRush.Customers
         /// <summary>걷는 중인지. 동작이 없을 때의 클립을 정한다.</summary>
         public bool Moving { get; set; }
 
+        /// <summary>움직일 때 걷는 대신 뛰는지.</summary>
+        public bool Running { get; set; }
+
         /// <summary>제자리에서 발을 옮기며 도는 방향. -1은 왼쪽, 1은 오른쪽, 0은 아님.</summary>
         public int TurnDirection { get; set; }
 
@@ -49,16 +58,27 @@ namespace CinemaRush.Customers
         {
             set = animationSet;
             female = isFemale;
+            walk = null;
             Moving = false;
+            Running = false;
             TurnDirection = 0;
             phase = Phase.None;
             done = null;
+            fadeSeconds = set.FadeSeconds;
+            pointing.Clear();
             HideProp();
             Build();
             PickIdle();
             Show(idle, 1f);
             // 손님마다 다른 박자로 숨 쉬게 한다.
             slots[current].SetTime(Random.value * idle.length);
+        }
+
+        /// <summary>다시 꺼낼 때까지 걷기 클립을 바꾼다.</summary>
+        public void SetWalk(AnimationClip clip, float playbackSpeed)
+        {
+            walk = clip;
+            walkPlaybackSpeed = playbackSpeed;
         }
 
         /// <summary>동작을 재생하고 끝나면 <paramref name="onDone"/>을 부른다. 동작이 없으면 바로 부른다.</summary>
@@ -111,12 +131,17 @@ namespace CinemaRush.Customers
         {
             phase = next;
             left = seconds;
+            fadeSeconds = next != Phase.Intro && action.blendSeconds > 0f ? action.blendSeconds : set.FadeSeconds;
+            if (next == Phase.Main && action.pointsAtPlayer) pointing.Point();
+            else pointing.Release();
             Show(clip, 1f);
         }
 
         private void Finish()
         {
             phase = Phase.None;
+            fadeSeconds = set.FadeSeconds;
+            pointing.Release();
             HideProp();
             var callback = done;
             done = null;
@@ -150,7 +175,6 @@ namespace CinemaRush.Customers
         {
             if (!graph.IsValid()) return;
 
-            float fadeSeconds = set.FadeSeconds;
             fade = fadeSeconds > 0f ? Mathf.Min(1f, fade + Time.deltaTime / fadeSeconds) : 1f;
             mixer.SetInputWeight(current, fade);
             mixer.SetInputWeight(1 - current, slots[1 - current].IsValid() ? 1f - fade : 0f);
@@ -174,7 +198,9 @@ namespace CinemaRush.Customers
         {
             if (Moving)
             {
-                Show(set.Walk(female), set.WalkPlaybackSpeed);
+                if (Running) Show(set.Run(female), set.RunPlaybackSpeed);
+                else if (walk != null) Show(walk, walkPlaybackSpeed);
+                else Show(set.Walk(female), set.WalkPlaybackSpeed);
                 return;
             }
             if (TurnDirection != 0)

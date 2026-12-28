@@ -24,7 +24,7 @@ MonoBehaviour:
   - mesh: SM_Chr_Boss_Male_01
     materials:
     - {fileID: 2100000, guid: 2f834016e53f12c42a12baecd4450e34, type: 2}
-    weight: 1
+    weight: 0
     female: 0
     bareHead: 0
     hatFree: 1

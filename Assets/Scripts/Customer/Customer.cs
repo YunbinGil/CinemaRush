@@ -27,6 +27,12 @@ namespace CinemaRush.Customers
         Walking,
         /// <summary>좌석에 앉아 있거나 앉고 일어서는 중.</summary>
         Seated,
+        /// <summary>카운터 앞이나 주방에서 난동을 부린다(진상 손님).</summary>
+        Ranting,
+        /// <summary>맞고 버틴 뒤 반격하는 중.</summary>
+        FightingBack,
+        /// <summary>맞고 쓰러졌다가 일어나는 중.</summary>
+        KnockedDown,
     }
 
     /// <summary>
@@ -34,7 +40,7 @@ namespace CinemaRush.Customers
     /// 외형은 <see cref="CustomerAppearance"/>, 클립 재생은 <see cref="CustomerAnimator"/>가 맡는다.
     /// </summary>
     [RequireComponent(typeof(NavMeshAgent), typeof(CapsuleCollider))]
-    public class Customer : MonoBehaviour, IInteractable
+    public partial class Customer : MonoBehaviour, IInteractable, IPunchTarget
     {
         private const float ArriveTolerance = 0.05f;
         private const float MovingSpeed = 0.2f;
@@ -48,10 +54,16 @@ namespace CinemaRush.Customers
         [SerializeField] private CapsuleCollider body;
         [SerializeField] private SeatedArms arms;
         [SerializeField] private RequestBubble request;
+        [SerializeField] private SpeechBubble speech;
+        [SerializeField] private HeadGlance glance;
 
         private CustomerSettings settings;
         private CustomerAnimationSet animations;
         private PickupCrowd crowd;
+        // 누워서 자리를 넓게 차지하는 동안, 걸을 때의 값을 적어 둔다.
+        private bool takingSpace;
+        private float walkRadius;
+        private int walkPriority;
         private Func<float> patienceLeft;
         private Func<Vector3, Quaternion> lookFrom;
         private Action arrived;
@@ -59,6 +71,13 @@ namespace CinemaRush.Customers
         private float travelled;
         private float lookIn;
         private float actIn;
+        // 난동을 부리는 손님. 없으면 null.
+        private Customer spectacle;
+        private float gawkIn;
+        // 난동 중에 말을 걸어온 매니저. 없으면 null.
+        private Customer partner;
+        private CustomerAnimationSet.Action[] rants;
+        private Vector2 rantPause;
         // 걷기 전에 갈 방향으로 먼저 도는 중.
         private bool departing;
 
@@ -77,7 +96,12 @@ namespace CinemaRush.Customers
         /// <summary>줄의 자리에 다 걸어가 섰는지.</summary>
         public bool Settled { get; private set; }
 
-        public string KeyHint => serveKey == InteractKey.F ? "F" : "E";
+        public string KeyHint => serveKey switch
+        {
+            InteractKey.F => "F",
+            InteractKey.Click => "좌클릭",
+            _ => "E",
+        };
         public string Description => servePrompt;
         public HighlightEffect Highlight => null;
         public bool CanInteract(PlayerHands hands) => served != null && (canServe == null || canServe(hands));
@@ -94,7 +118,7 @@ namespace CinemaRush.Customers
 
         /// <summary>풀에서 꺼낸 직후 부른다. 외형을 새로 고르고 입구에 놓아 켠다.</summary>
         public void Spawn(CustomerSettings customerSettings, CustomerAnimationSet animationSet, PickupCrowd pickupCrowd,
-            Vector3 position, Quaternion rotation)
+            Vector3 position, Quaternion rotation, bool maleOnly = false)
         {
             settings = customerSettings;
             animations = animationSet;
@@ -103,15 +127,21 @@ namespace CinemaRush.Customers
             exited = null;
             leaving = false;
             farewell = null;
+            kitchen = null;
             State = CustomerState.Entering;
             Settled = false;
             StopAllCoroutines();
             CancelAwait();
             agent.enabled = true;
+            GiveBackSpace();
             arms.Clear();
 
             resultPopup.Hide();
-            appearance.Randomize();
+            speech.Hide();
+            spectacle = null;
+            partner = null;
+            glance.Clear();
+            appearance.Randomize(maleOnly);
             transform.SetPositionAndRotation(position, rotation);
             gameObject.SetActive(true);
             animator.ResetFor(animations, appearance.Female);
@@ -140,6 +170,155 @@ namespace CinemaRush.Customers
 
         /// <summary>정해 준 곳으로 걸어가고, 도착하면 <paramref name="onArrived"/>를 한 번 부른다.</summary>
         public void WalkTo(Vector3 point, Quaternion look, Action onArrived) => Walk(CustomerState.Walking, point, look, onArrived);
+
+        /// <summary>
+        /// <paramref name="spot"/>으로 가서 <paramref name="actions"/>를 돌아가며 한다. 떠나보낼 때까지 그치지 않는다.
+        /// 도착하면 <paramref name="onStarted"/>를 한 번 부른다.
+        /// </summary>
+        public void Rant(Vector3 spot, Quaternion look, CustomerAnimationSet.Action[] actions, Vector2 pause, Action onStarted)
+        {
+            // 하던 동작이 있으면 끊고 걷는다.
+            animator.Interrupt(() => Walk(CustomerState.Walking, spot, look, () =>
+            {
+                rants = actions;
+                rantPause = pause;
+                State = CustomerState.Ranting;
+                actIn = 0f;
+                onStarted();
+            }));
+        }
+
+        /// <summary>떠날 때까지 이 걸음으로 걷는다.</summary>
+        public void SetGait(AnimationClip walk, float speed, float playbackSpeed)
+        {
+            agent.speed = speed;
+            animator.SetWalk(walk, playbackSpeed);
+        }
+
+        /// <summary>누워 있는 동안 다른 손님이 <paramref name="radius"/>(m)만큼 돌아가게 한다. 다시 걸으면 풀린다.</summary>
+        public void TakeSpace(float radius)
+        {
+            if (!takingSpace)
+            {
+                walkRadius = agent.radius;
+                walkPriority = agent.avoidancePriority;
+                takingSpace = true;
+            }
+            agent.radius = radius;
+            agent.avoidancePriority = 0;
+        }
+
+        private void GiveBackSpace()
+        {
+            if (!takingSpace) return;
+            takingSpace = false;
+            agent.radius = walkRadius;
+            agent.avoidancePriority = walkPriority;
+        }
+
+        /// <summary>맞고 쓰러진다. 다시 일어나면 <paramref name="onStood"/>를 부른다.</summary>
+        public void KnockDown(Action onStood)
+        {
+            CancelAwait();
+            Stop();
+            State = CustomerState.KnockedDown;
+            animator.Moving = false;
+            if (kitchen != null)
+            {
+                StopAllCoroutines();
+                StartCoroutine(TurnAlongLane());
+            }
+            animator.Play(animations.Punched, () => animator.Play(animations.KnockedDown, onStood));
+        }
+
+        /// <summary>근처에서 <paramref name="other"/>가 난동을 부리는 동안 가끔 쳐다본다. null이면 그만둔다.</summary>
+        public void Gawk(Customer other)
+        {
+            spectacle = other;
+            gawkIn = settings.NextGawkReaction();
+            if (other == null) glance.Release();
+            else if (State == CustomerState.Waiting) lookIn = Mathf.Min(lookIn, gawkIn);
+        }
+
+        /// <summary>눈높이에서 <paramref name="other"/>까지 가리는 것이 없는지. 손님의 몸은 평소 트리거라서 가리지 않는다.</summary>
+        public bool HasSightOf(Customer other)
+        {
+            Vector3 eye = Vector3.up * settings.EyeHeight;
+            // 상대가 응대를 기다리는 중이면 몸이 트리거가 아니므로, 상대의 몸에 닿은 것은 본 것으로 친다.
+            return !Physics.Linecast(transform.position + eye, other.transform.position + eye, out var hit,
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) || hit.collider == other.body;
+        }
+
+        /// <summary>난동을 부리는 <paramref name="other"/>에게 고개를 돌려 쳐다보는 중인지.</summary>
+        public bool IsGawkingAt(Customer other) => spectacle == other && glance.Facing;
+
+        private bool CanGawk() =>
+            spectacle != null
+            && (spectacle.transform.position - transform.position).sqrMagnitude <= settings.GawkDistance * settings.GawkDistance
+            && HasSightOf(spectacle);
+
+        private void TickGawk()
+        {
+            if (spectacle == null) return;
+            // 플레이어나 카운터를 상대하는 중에는 한눈팔지 않는다.
+            if (State != CustomerState.Entering && State != CustomerState.Waiting && State != CustomerState.Queueing
+                && State != CustomerState.Walking && State != CustomerState.Leaving)
+            {
+                glance.Release();
+                return;
+            }
+            if (glance.Looking) return;
+
+            gawkIn -= Time.deltaTime;
+            if (gawkIn > 0f) return;
+            gawkIn = settings.NextGawkPause();
+            if (glance.CanReach(spectacle.transform.position) && CanGawk())
+                glance.Look(spectacle.glance.Head, settings.NextGawkSeconds());
+        }
+
+        /// <summary>난동을 부리면서 <paramref name="other"/>를 상대한다. 누워 있지 않으면 그쪽으로 돌아서고, 자리를 옮기지 않는다.</summary>
+        public void TalkWith(Customer other)
+        {
+            partner = other;
+            speech.Hide();
+            if (!takingSpace) facing = Facing(other.transform.position - transform.position);
+        }
+
+        /// <summary>머리 위 말풍선으로 말한다.</summary>
+        public void Say(string line, float seconds) => speech.Say(line, seconds);
+
+        /// <summary>
+        /// 맞고 버틴 뒤 <paramref name="opponent"/>에게 발차기를 한다. 발이 닿을 때 <paramref name="onHit"/>을,
+        /// 다 차면 하던 난동으로 돌아가며 <paramref name="onDone"/>을 부른다. 그 사이에 떠나보내면 둘 다 부르지 않는다.
+        /// </summary>
+        public void FightBack(RudeCustomerData kind, Transform opponent, Action onHit, Action onDone)
+        {
+            CancelAwait();
+            Stop();
+            State = CustomerState.FightingBack;
+            animator.Moving = false;
+            StartCoroutine(Kick(kind, opponent, onHit, onDone));
+        }
+
+        private IEnumerator Kick(RudeCustomerData kind, Transform opponent, Action onHit, Action onDone)
+        {
+            animator.Play(kind.Withstand, null);
+            while (animator.Busy) yield return null;
+
+            animator.Play(kind.Kick, null);
+            for (float t = 0f; t < kind.KickHitDelay; t += Time.deltaTime)
+            {
+                var aim = Facing(opponent.position - transform.position) * Quaternion.Euler(0f, kind.KickAngle, 0f);
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, aim, agent.angularSpeed * Time.deltaTime);
+                yield return null;
+            }
+            onHit();
+            while (animator.Busy) yield return null;
+
+            State = CustomerState.Ranting;
+            actIn = 0f;
+            onDone();
+        }
 
         /// <summary>검표를 기다린다. 플레이어가 조준해 통과시키면 <paramref name="onPass"/>를 부른다.</summary>
         public void AwaitCheck(Action onPass) => Await(InteractKey.E, "티켓 확인 후 통과", null, _ => onPass());
@@ -229,10 +408,24 @@ namespace CinemaRush.Customers
         {
             // 자리에 앉으러 가던 중이면 그만둔다.
             StopAllCoroutines();
+            partner = null;
             exit = exitPoint;
             exited = onExited;
+            if (kitchen != null)
+            {
+                StartCoroutine(LeaveKitchen());
+                return;
+            }
             // 반응(Farewell)이 이어서 정해질 수 있으므로 다음 Update에서 움직인다.
             leaving = true;
+        }
+
+        /// <summary>출구로 뛰어 나간다. 도착하면 <paramref name="onExited"/>를 부른다.</summary>
+        public void Flee(Vector3 exitPoint, Action<Customer> onExited)
+        {
+            agent.speed = settings.FleeSpeed;
+            animator.Running = true;
+            Leave(exitPoint, onExited);
         }
 
         /// <summary>떠나기 전에 할 반응을 정한다. <see cref="Leave"/>와 같은 프레임에 부른다.</summary>
@@ -257,7 +450,7 @@ namespace CinemaRush.Customers
             arrived = null;
             departing = false;
             animator.TurnDirection = 0;
-            agent.ResetPath();
+            if (agent.enabled) agent.ResetPath();
         }
 
         private void Walk(CustomerState next, Vector3 destination, Quaternion look, Action onArrived)
@@ -268,6 +461,7 @@ namespace CinemaRush.Customers
             arrived = onArrived;
             travelled = 0f;
             departing = true;
+            GiveBackSpace();
             agent.isStopped = true;
             agent.velocity = Vector3.zero;
             agent.SetDestination(destination);
@@ -280,7 +474,8 @@ namespace CinemaRush.Customers
 
             Vector3 to = agent.steeringTarget - transform.position;
             to.y = 0f;
-            if (to.sqrMagnitude > 0.01f)
+            // 도망갈 때는 제자리에서 돌지 않고 뛰면서 방향을 튼다.
+            if (!animator.Running && to.sqrMagnitude > 0.01f)
             {
                 var heading = Quaternion.LookRotation(to);
                 if (Quaternion.Angle(transform.rotation, heading) > animations.StepTurnAbove)
@@ -313,8 +508,9 @@ namespace CinemaRush.Customers
 
         private void Update()
         {
-            // 앉아 있는 동안은 에이전트를 끄고 코루틴이 움직인다.
+            // 앉아 있거나 주방에 있는 동안은 에이전트를 끄고 코루틴이 움직인다.
             if (!agent.enabled) return;
+            TickGawk();
             if (leaving) StartLeaving();
 
             animator.Moving = !agent.isStopped && agent.velocity.sqrMagnitude > MovingSpeed * MovingSpeed;
@@ -345,11 +541,23 @@ namespace CinemaRush.Customers
 
             if (animator.Busy) return;
             if (State == CustomerState.Waiting) TickWaiting();
+            if (State == CustomerState.Ranting) TickRanting();
             // 걸음이 끝났으면 바라볼 방향으로 돌아선다.
             if (State == CustomerState.Waiting || State == CustomerState.Queueing || State == CustomerState.ToPickup)
             {
                 if (!animator.Moving) TurnTo(facing);
             }
+        }
+
+        // 카운터 쪽으로 돌아선 뒤에 시작한다.
+        private void TickRanting()
+        {
+            if (animator.Moving || !TurnTo(facing)) return;
+
+            actIn -= Time.deltaTime;
+            if (actIn > 0f) return;
+            actIn = UnityEngine.Random.Range(rantPause.x, rantPause.y);
+            animator.Play(CustomerAnimationSet.Pick(rants, true), null);
         }
 
         private void TickWaiting()
@@ -358,7 +566,9 @@ namespace CinemaRush.Customers
             if (lookIn <= 0f)
             {
                 lookIn = settings.NextLookInterval();
-                facing = lookFrom(transform.position);
+                facing = UnityEngine.Random.value < settings.GawkTurnChance && CanGawk()
+                    ? Facing(spectacle.transform.position - transform.position)
+                    : lookFrom(transform.position);
             }
 
             actIn -= Time.deltaTime;

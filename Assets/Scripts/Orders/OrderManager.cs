@@ -68,7 +68,7 @@ namespace CinemaRush.Orders
             // 게임 시간이 멈춰 있으면 주문도 들어오지 않는다.
             if (!timeManager.IsRunning) return;
 
-            TickPatience(Time.deltaTime * timeManager.Speed);
+            TickPatience(Time.deltaTime * timeManager.Speed * PatienceRate);
         }
 
         /// <summary>주문을 하나 만든다. 받을 수 있는 메뉴가 없으면 만들지 않고 null.</summary>
@@ -228,6 +228,9 @@ namespace CinemaRush.Orders
             Removed?.Invoke(order);
             AssignmentChanged?.Invoke();
         }
+
+        /// <summary>모든 주문의 인내심이 줄어드는 배율. 진상 손님이 난동을 부리는 동안 커진다.</summary>
+        public float PatienceRate { get; set; } = 1f;
 
         // 뒤에서부터 돌아야 도중에 주문이 빠져도 건너뛰지 않는다.
         private void TickPatience(float delta)

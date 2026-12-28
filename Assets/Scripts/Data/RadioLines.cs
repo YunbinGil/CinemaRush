@@ -42,6 +42,24 @@ namespace CinemaRush.Data
         [Tooltip("보관하지 않은 물건의 주인이 떠났을 때. 쓸 수 있는 자리: {물건}")]
         [SerializeField, TextArea] private string ownerFoundNothing = "분실물({물건})이 없어 손님이 화내고 가셨습니다";
 
+        [Header("진상 손님")]
+        [Tooltip("난동을 시작했을 때")]
+        [SerializeField, TextArea] private string rudeStarted = "카운터에서 진상 손님이 난동을 부리고 있습니다!";
+        [Tooltip("카운터를 넘어 주방에 들어왔을 때")]
+        [SerializeField, TextArea] private string rudeEnteredKitchen = "진상 손님이 카운터를 넘어 주방에 들어갔습니다!";
+        [Tooltip("바닥에 드러누웠을 때")]
+        [SerializeField, TextArea] private string rudeLaidDown = "진상 손님이 바닥에 드러누웠습니다! 사무실 매니저를 불러 주세요";
+        [Tooltip("사무실에서 매니저를 불렀을 때")]
+        [SerializeField, TextArea] private string managerCalled = "매니저가 진상 손님에게 가고 있습니다";
+        [Tooltip("매니저가 돌려보냈을 때")]
+        [SerializeField, TextArea] private string rudeSentAway = "진상 손님을 돌려보냈습니다";
+        [Tooltip("아무도 못 볼 때 때려서 쫓아냈을 때")]
+        [SerializeField, TextArea] private string rudePunched = "진상 손님이 도망갔습니다. 본 사람은 없는 것 같습니다";
+        [Tooltip("때리는 것을 다른 손님이 보았을 때")]
+        [SerializeField, TextArea] private string rudePunchSeen = "손님들이 때리는 걸 봤습니다! 소문이 나겠는데요";
+        [Tooltip("말리지 않아 스스로 떠났을 때")]
+        [SerializeField, TextArea] private string rudeGaveUp = "진상 손님 때문에 손님들 불만이 큽니다";
+
         public string CheckRequested(int room, string check) => ForRoom(checkRequested, room).Replace(CheckSlot, check);
         public string CheckMissed(int room, string check) => ForRoom(checkMissed, room).Replace(CheckSlot, check);
         public string CheckReported(string results) => checkReported.Replace(ResultSlot, results);
@@ -55,6 +73,15 @@ namespace CinemaRush.Data
         public string OwnerGaveUp(string item) => ownerGaveUp.Replace(ItemSlot, item);
         public string OwnerFoundThrown(string item) => ownerFoundThrown.Replace(ItemSlot, item);
         public string OwnerFoundNothing(string item) => ownerFoundNothing.Replace(ItemSlot, item);
+
+        public string RudeStarted => rudeStarted;
+        public string RudeEnteredKitchen => rudeEnteredKitchen;
+        public string RudeLaidDown => rudeLaidDown;
+        public string ManagerCalled => managerCalled;
+        public string RudeSentAway => rudeSentAway;
+        public string RudePunched => rudePunched;
+        public string RudePunchSeen => rudePunchSeen;
+        public string RudeGaveUp => rudeGaveUp;
 
         private static string ForRoom(string line, int room) => line.Replace(RoomSlot, room.ToString());
     }

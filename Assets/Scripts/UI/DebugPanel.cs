@@ -93,6 +93,13 @@ namespace CinemaRush.UI
         [Tooltip("주인을 바로 부른다. 보관한 물건이 없으면 보관함에 하나 넣는다")]
         [SerializeField] private Button callOwnerButton;
 
+        [Header("진상 손님")]
+        [SerializeField] private RudeCustomerManager rudeCustomers;
+        [Tooltip("그 종류를 바로 부른다. RudeCustomerManager의 종류 순서")]
+        [SerializeField] private Button[] callRudeButtons;
+        [Tooltip("난동 시간을 바로 끝내 방치한 것으로 만든다")]
+        [SerializeField] private Button rudeGiveUpButton;
+
         [Header("패널이 열린 동안 멈출 플레이어 조작")]
         [SerializeField] private PlayerController playerController;
         [SerializeField] private PlayerInteractor playerInteractor;
@@ -125,6 +132,12 @@ namespace CinemaRush.UI
             Bind(tutorialNextButton, () => tutorial.CompleteAndAdvance());
             Bind(tutorialSkipButton, () => tutorial.Skip());
             Bind(callOwnerButton, CallOwner);
+            for (int i = 0; i < callRudeButtons.Length; i++)
+            {
+                int kind = i;
+                Bind(callRudeButtons[i], () => ShowRude(rudeCustomers.DebugCall(kind), "진상 손님이 오는 중", "영업 중이 아니거나 이미 와 있음"));
+            }
+            Bind(rudeGiveUpButton, () => ShowRude(rudeCustomers.DebugGiveUp(), "진상 손님 방치", "난동 중인 손님이 없음"));
             for (int i = 0; i < roomButtons.Length; i++)
             {
                 int room = i;
@@ -208,6 +221,11 @@ namespace CinemaRush.UI
         {
             bool done = lostItems.DebugCallOwner();
             if (statusLabel != null) statusLabel.text = done ? "분실물 주인이 오는 중" : "영업 중이 아니거나 이미 와 있음";
+        }
+
+        private void ShowRude(bool done, string result, string failed)
+        {
+            if (statusLabel != null) statusLabel.text = done ? result : failed;
         }
 
         private void ForEachBasket(System.Action<FryerBasket> action)

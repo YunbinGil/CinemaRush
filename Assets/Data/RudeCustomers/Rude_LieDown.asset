@@ -1,0 +1,199 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 05467256f7c48104a938c042490ef474, type: 3}
+  m_Name: Rude_LieDown
+  m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Data.RudeCustomerData
+  displayName: "\uB4DC\uB7EC\uB215\uAE30"
+  weight: 1
+  rantSeconds: 45
+  rants:
+  - name: Yelling Out
+    weight: 1
+    clips:
+      intro: {fileID: 0}
+      main: {fileID: -203655887218126122, guid: a1f5631d4d1658146a1455c1df96d3a0, type: 3}
+      outro: {fileID: 0}
+    femaleClips:
+      intro: {fileID: 0}
+      main: {fileID: 0}
+      outro: {fileID: 0}
+    holdSeconds: {x: 0, y: 0}
+    maxSeconds: 0
+    needsSpace: 0
+    blendSeconds: 0
+    pointsAtPlayer: 0
+    prop: {fileID: 0}
+    propHand: 18
+    propPosition: {x: 0, y: 0, z: 0}
+    propEuler: {x: 0, y: 0, z: 0}
+    propScale: 1
+  - name: Angry Point
+    weight: 1
+    clips:
+      intro: {fileID: 0}
+      main: {fileID: -203655887218126122, guid: 5241e5c00a615d64f80be64cbb629d07, type: 3}
+      outro: {fileID: 0}
+    femaleClips:
+      intro: {fileID: 0}
+      main: {fileID: 0}
+      outro: {fileID: 0}
+    holdSeconds: {x: 0, y: 0}
+    maxSeconds: 0
+    needsSpace: 0
+    blendSeconds: 0
+    pointsAtPlayer: 0
+    prop: {fileID: 0}
+    propHand: 18
+    propPosition: {x: 0, y: 0, z: 0}
+    propEuler: {x: 0, y: 0, z: 0}
+    propScale: 1
+  - name: Crazy Gesture
+    weight: 1
+    clips:
+      intro: {fileID: 0}
+      main: {fileID: -203655887218126122, guid: 9e51b18d7d9347842b403b4b392c65b5, type: 3}
+      outro: {fileID: 0}
+    femaleClips:
+      intro: {fileID: 0}
+      main: {fileID: 0}
+      outro: {fileID: 0}
+    holdSeconds: {x: 0, y: 0}
+    maxSeconds: 0
+    needsSpace: 0
+    blendSeconds: 0
+    pointsAtPlayer: 0
+    prop: {fileID: 0}
+    propHand: 18
+    propPosition: {x: 0, y: 0, z: 0}
+    propEuler: {x: 0, y: 0, z: 0}
+    propScale: 1
+  rantPause: {x: 0.3, y: 1.2}
+  lieDownAfter: 10
+  lieDown:
+    name: LieDown
+    weight: 1
+    clips:
+      intro: {fileID: 3094330708855449807, guid: 9b137246d561dc540b25d5d2e248a02e, type: 3}
+      main: {fileID: -203655887218126122, guid: cae89026d9bb44441b4ca4609fb65990, type: 3}
+      outro: {fileID: 3094330708855449807, guid: eacc54d9d8365904d94158fc710abf73, type: 3}
+    femaleClips:
+      intro: {fileID: 3094330708855449807, guid: 0a25c0df162034c45bf7090377c75713, type: 3}
+      main: {fileID: -203655887218126122, guid: cae89026d9bb44441b4ca4609fb65990, type: 3}
+      outro: {fileID: 3094330708855449807, guid: 358ba99f0aadce742a16b410af044e33, type: 3}
+    holdSeconds: {x: 9999, y: 9999}
+    maxSeconds: 0
+    needsSpace: 0
+    blendSeconds: 0.4
+    pointsAtPlayer: 1
+    prop: {fileID: 0}
+    propHand: 18
+    propPosition: {x: 0, y: 0, z: 0}
+    propEuler: {x: 0, y: 0, z: 0}
+    propScale: 1
+  lieDownRadius: 0.95
+  maleOnly: 0
+  walkClip: {fileID: 0}
+  walkSpeed: 0.9
+  walkPlaybackSpeed: 2
+  entersKitchen: 0
+  nagsPerSpot: {x: 1, y: 2}
+  personalSpace: 0.8
+  landingWait: 3
+  jump:
+    name: 
+    weight: 1
+    clips:
+      intro: {fileID: 0}
+      main: {fileID: 0}
+      outro: {fileID: 0}
+    femaleClips:
+      intro: {fileID: 0}
+      main: {fileID: 0}
+      outro: {fileID: 0}
+    holdSeconds: {x: 0, y: 0}
+    maxSeconds: 0
+    needsSpace: 0
+    blendSeconds: 0
+    pointsAtPlayer: 0
+    prop: {fileID: 0}
+    propHand: 18
+    propPosition: {x: 0, y: 0, z: 0}
+    propEuler: {x: 0, y: 0, z: 0}
+    propScale: 1
+  leapDelay: 0.17
+  leapSeconds: 0.7
+  leapClearance: 0.2
+  fightBackChance: 0
+  withstand:
+    name: 
+    weight: 1
+    clips:
+      intro: {fileID: 0}
+      main: {fileID: 0}
+      outro: {fileID: 0}
+    femaleClips:
+      intro: {fileID: 0}
+      main: {fileID: 0}
+      outro: {fileID: 0}
+    holdSeconds: {x: 0, y: 0}
+    maxSeconds: 0
+    needsSpace: 0
+    blendSeconds: 0
+    pointsAtPlayer: 0
+    prop: {fileID: 0}
+    propHand: 18
+    propPosition: {x: 0, y: 0, z: 0}
+    propEuler: {x: 0, y: 0, z: 0}
+    propScale: 1
+  kick:
+    name: 
+    weight: 1
+    clips:
+      intro: {fileID: 0}
+      main: {fileID: 0}
+      outro: {fileID: 0}
+    femaleClips:
+      intro: {fileID: 0}
+      main: {fileID: 0}
+      outro: {fileID: 0}
+    holdSeconds: {x: 0, y: 0}
+    maxSeconds: 0
+    needsSpace: 0
+    blendSeconds: 0
+    pointsAtPlayer: 0
+    prop: {fileID: 0}
+    propHand: 18
+    propPosition: {x: 0, y: 0, z: 0}
+    propEuler: {x: 0, y: 0, z: 0}
+    propScale: 1
+  kickHitDelay: 0.55
+  kickAngle: 38
+  lineSeconds: 2.8
+  linePause: {x: 0.8, y: 2.2}
+  rantLines:
+  - "\uB098 \uC774\uB300\uB85C \uBABB \uAC00!"
+  - "\uCC45\uC784\uC790 \uBD88\uB7EC!"
+  - "\uB0B4\uAC00 \uB204\uAD70\uC9C0 \uC54C\uC544?"
+  lyingLines:
+  - "\uBC30 \uC9F8!"
+  - "\uB098 \uC5EC\uAE30\uC11C \uC0B4 \uAC70\uC57C!"
+  - "\uD658\uBD88\uD574 \uC904 \uB54C\uAE4C\uC9C0\n\uC548 \uC77C\uC5B4\uB098!"
+  - "\uC544\uC774\uACE0, \uB098 \uC8FD\uB124!"
+  - "\uB108! \uB108 \uB9D0\uC774\uC57C, \uB108!"
+  punchedLines:
+  - "\uC5B4\uB51C \uB54C\uB824!"
+  - "\uC544\uC774\uACE0, \uC0AC\uB78C \uC7A1\uB124!"
+  fightBackLines: []
+  leavingLines:
+  - "\uD5C8\uB9AC \uC544\uD30C\uC11C \uAC04\uB2E4\u2026"
+  - "\uBC14\uB2E5\uC774 \uCC28\uB124."
+  - "\uC5D0\uC774, \uCE58\uC0AC\uD574\uC11C \uAC04\uB2E4!"

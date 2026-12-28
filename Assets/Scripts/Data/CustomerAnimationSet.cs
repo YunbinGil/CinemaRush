@@ -30,6 +30,10 @@ namespace CinemaRush.Data
             [Min(0f)] public float maxSeconds;
             [Tooltip("눕거나 앉는 등 자리를 차지해서 주변이 비어 있어야 하는 동작")]
             public bool needsSpace;
+            [Tooltip("main과 끝 동작으로 넘어갈 때 섞는 시간(초). 자세가 크게 바뀔 때 늘린다. 0이면 기본값")]
+            [Min(0f)] public float blendSeconds;
+            [Tooltip("main을 유지하는 동안 오른손으로 플레이어를 삿대질한다")]
+            public bool pointsAtPlayer;
             [Tooltip("동작하는 동안 손에 드는 소품. 비워 두면 없음")]
             public GameObject prop;
             public HumanBodyBones propHand = HumanBodyBones.RightHand;
@@ -48,6 +52,11 @@ namespace CinemaRush.Data
         [SerializeField] private AnimationClip femaleWalk;
         [Tooltip("걷기 클립 재생 속도. 발이 미끄러지면 조절한다")]
         [SerializeField, Min(0.1f)] private float walkPlaybackSpeed = 1.1f;
+        [Tooltip("도망갈 때")]
+        [SerializeField] private AnimationClip maleRun;
+        [SerializeField] private AnimationClip femaleRun;
+        [Tooltip("달리기 클립 재생 속도. 발이 미끄러지면 조절한다")]
+        [SerializeField, Min(0.1f)] private float runPlaybackSpeed = 0.9f;
         [Tooltip("클립 사이를 섞는 시간(초)")]
         [SerializeField, Min(0f)] private float fadeSeconds = 0.25f;
 
@@ -72,6 +81,12 @@ namespace CinemaRush.Data
         [Tooltip("좌석에 앉기. 유지 시간을 아주 길게 두면 일어날 때까지 앉아 있는다")]
         [SerializeField] private Action sit;
 
+        [Header("펀치")]
+        [Tooltip("맞는 순간. 고개가 젖혀지는 앞부분만 쓰고 쓰러지기로 잇는다")]
+        [SerializeField] private Action punched;
+        [Tooltip("쓰러지기 → 누워 있기 → 일어나기")]
+        [SerializeField] private Action knockedDown;
+
         [Header("빈도")]
         [SerializeField] private Vector2 fidgetInterval = new Vector2(3f, 12f);
         [SerializeField] private Vector2 impatientInterval = new Vector2(1f, 4f);
@@ -82,6 +97,8 @@ namespace CinemaRush.Data
 
         public AnimationClip[] Idles(bool female) => female ? femaleIdles : maleIdles;
         public AnimationClip Walk(bool female) => female ? femaleWalk : maleWalk;
+        public AnimationClip Run(bool female) => female ? femaleRun : maleRun;
+        public float RunPlaybackSpeed => runPlaybackSpeed;
         public float WalkPlaybackSpeed => walkPlaybackSpeed;
         public float FadeSeconds => fadeSeconds;
         /// <summary><paramref name="direction"/>이 음수면 왼쪽.</summary>
@@ -94,6 +111,8 @@ namespace CinemaRush.Data
         public Action[] Thanks => thanks;
         public Action[] Angry => angry;
         public Action Sit => sit;
+        public Action Punched => punched;
+        public Action KnockedDown => knockedDown;
         public float ImpatientBelow => impatientBelow;
         public float SpaceRadius => spaceRadius;
 

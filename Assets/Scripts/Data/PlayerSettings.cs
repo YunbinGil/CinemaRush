@@ -25,6 +25,21 @@ namespace CinemaRush.Data
         [SerializeField, Min(0.001f)] private float maxLookSensitivity = 0.3f;
         [SerializeField, Range(0f, 89f)] private float maxPitch = 85f;
 
+        [Header("맞았을 때")]
+        [Tooltip("뒤로 밀려나는 처음 속도(m/s)")]
+        [SerializeField, Min(0f)] private float knockbackSpeed = 4f;
+        [Tooltip("밀려나다 멈추는 감속도(m/s²)")]
+        [SerializeField, Min(0.1f)] private float knockbackDrag = 10f;
+        [Tooltip("시점이 뒤로 젖혀지는 각도와 옆으로 기우는 각도(도)")]
+        [SerializeField] private Vector2 stunTilt = new Vector2(20f, 14f);
+        [Tooltip("시점이 젖혀지는 시간(초). 나머지 시간 동안 천천히 돌아온다")]
+        [SerializeField, Min(0.01f)] private float stunTiltSeconds = 0.12f;
+
+        public float KnockbackSpeed => knockbackSpeed;
+        public float KnockbackDrag => knockbackDrag;
+        public Vector2 StunTilt => stunTilt;
+        public float StunTiltSeconds => stunTiltSeconds;
+
         public float WalkSpeed => walkSpeed;
         public float SprintSpeed => sprintSpeed;
         public float Acceleration => acceleration;

@@ -48,6 +48,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2956628297610743622, guid: 7c533ab2a05b90e4fbcc1aafd9bfa709, type: 3}
+      propertyPath: head
+      value: 
+      objectReference: {fileID: 5621429917507703525}
     - target: {fileID: 3718171308066367398, guid: 7c533ab2a05b90e4fbcc1aafd9bfa709, type: 3}
       propertyPath: m_Name
       value: Customer_Office
@@ -76,6 +80,10 @@ PrefabInstance:
       propertyPath: body
       value: 
       objectReference: {fileID: 1825515822088414540}
+    - target: {fileID: 9114620259856110384, guid: 7c533ab2a05b90e4fbcc1aafd9bfa709, type: 3}
+      propertyPath: glance
+      value: 
+      objectReference: {fileID: 6719637344570540176}
     - target: {fileID: 9114620259856110384, guid: 7c533ab2a05b90e4fbcc1aafd9bfa709, type: 3}
       propertyPath: animator
       value: 
@@ -356,6 +364,12 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 100008, guid: 318840a7e38980943bb4c508fa842265, type: 3}
       insertIndex: -1
       addedObject: {fileID: 7664601242406029168}
+    - targetCorrespondingSourceObject: {fileID: 100008, guid: 318840a7e38980943bb4c508fa842265, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8729916698603298255}
+    - targetCorrespondingSourceObject: {fileID: 100008, guid: 318840a7e38980943bb4c508fa842265, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6719637344570540176}
   m_SourcePrefab: {fileID: 100100000, guid: 318840a7e38980943bb4c508fa842265, type: 3}
 --- !u!95 &5621429917500194095 stripped
 Animator:
@@ -379,6 +393,42 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8c10bea067548ad4b954f4b7895b92e3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Customers.CustomerAnimator
+  pointing: {fileID: 8729916698603298255}
+--- !u!114 &8729916698603298255
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5621429917507604199}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9f63572862bd18a4ead8062bcf09a353, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Customers.PointingArm
+  animator: {fileID: 5621429917500194095}
+  blendSeconds: 0.4
+  elbowLift: 55
+  elbowLean: 35
+  jabDegrees: 14
+  jabsPerSecond: 2.5
+  burstSeconds: 2.4
+  headTurnLimit: 70
+--- !u!114 &6719637344570540176
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5621429917507604199}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fd6bd4a91c5c0034e8c941c68ba8d556, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Customers.HeadGlance
+  animator: {fileID: 5621429917500194095}
+  blendSeconds: 0.35
+  turnLimit: 75
 --- !u!4 &5621429917507703495 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 400008, guid: 318840a7e38980943bb4c508fa842265, type: 3}

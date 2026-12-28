@@ -1,0 +1,218 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 05467256f7c48104a938c042490ef474, type: 3}
+  m_Name: Rude_Backseat
+  m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Data.RudeCustomerData
+  displayName: "\uD6C8\uC218 \uC544\uC7AC"
+  weight: 1
+  rantSeconds: 45
+  rants:
+  - name: Angry Point
+    weight: 1
+    clips:
+      intro: {fileID: 0}
+      main: {fileID: -203655887218126122, guid: 5241e5c00a615d64f80be64cbb629d07, type: 3}
+      outro: {fileID: 0}
+    femaleClips:
+      intro: {fileID: 0}
+      main: {fileID: 0}
+      outro: {fileID: 0}
+    holdSeconds: {x: 0, y: 0}
+    maxSeconds: 0
+    needsSpace: 0
+    blendSeconds: 0
+    pointsAtPlayer: 0
+    prop: {fileID: 0}
+    propHand: 18
+    propPosition: {x: 0, y: 0, z: 0}
+    propEuler: {x: 0, y: 0, z: 0}
+    propScale: 1
+  - name: Yelling Out
+    weight: 1
+    clips:
+      intro: {fileID: 0}
+      main: {fileID: -203655887218126122, guid: a1f5631d4d1658146a1455c1df96d3a0, type: 3}
+      outro: {fileID: 0}
+    femaleClips:
+      intro: {fileID: 0}
+      main: {fileID: 0}
+      outro: {fileID: 0}
+    holdSeconds: {x: 0, y: 0}
+    maxSeconds: 0
+    needsSpace: 0
+    blendSeconds: 0
+    pointsAtPlayer: 0
+    prop: {fileID: 0}
+    propHand: 18
+    propPosition: {x: 0, y: 0, z: 0}
+    propEuler: {x: 0, y: 0, z: 0}
+    propScale: 1
+  - name: Dismissing Gesture
+    weight: 1
+    clips:
+      intro: {fileID: 0}
+      main: {fileID: -203655887218126122, guid: 7aacffdf48a6dff45baafa05059aa709, type: 3}
+      outro: {fileID: 0}
+    femaleClips:
+      intro: {fileID: 0}
+      main: {fileID: 0}
+      outro: {fileID: 0}
+    holdSeconds: {x: 0, y: 0}
+    maxSeconds: 0
+    needsSpace: 0
+    blendSeconds: 0
+    pointsAtPlayer: 0
+    prop: {fileID: 0}
+    propHand: 18
+    propPosition: {x: 0, y: 0, z: 0}
+    propEuler: {x: 0, y: 0, z: 0}
+    propScale: 1
+  - name: Head Gesture
+    weight: 1
+    clips:
+      intro: {fileID: 0}
+      main: {fileID: -203655887218126122, guid: 4d2f9edb7a17f144cb55b2a9c78c7c55, type: 3}
+      outro: {fileID: 0}
+    femaleClips:
+      intro: {fileID: 0}
+      main: {fileID: 0}
+      outro: {fileID: 0}
+    holdSeconds: {x: 0, y: 0}
+    maxSeconds: 0
+    needsSpace: 0
+    blendSeconds: 0
+    pointsAtPlayer: 0
+    prop: {fileID: 0}
+    propHand: 18
+    propPosition: {x: 0, y: 0, z: 0}
+    propEuler: {x: 0, y: 0, z: 0}
+    propScale: 1
+  rantPause: {x: 0.3, y: 1.2}
+  lieDownAfter: 0
+  lieDown:
+    name: 
+    weight: 1
+    clips:
+      intro: {fileID: 0}
+      main: {fileID: 0}
+      outro: {fileID: 0}
+    femaleClips:
+      intro: {fileID: 0}
+      main: {fileID: 0}
+      outro: {fileID: 0}
+    holdSeconds: {x: 0, y: 0}
+    maxSeconds: 0
+    needsSpace: 0
+    blendSeconds: 0
+    pointsAtPlayer: 0
+    prop: {fileID: 0}
+    propHand: 18
+    propPosition: {x: 0, y: 0, z: 0}
+    propEuler: {x: 0, y: 0, z: 0}
+    propScale: 1
+  lieDownRadius: 0.95
+  maleOnly: 1
+  walkClip: {fileID: -203655887218126122, guid: 463d5fca8c57f7344bf0e08522e81e4b, type: 3}
+  walkSpeed: 0.9
+  walkPlaybackSpeed: 2
+  entersKitchen: 1
+  nagsPerSpot: {x: 1, y: 2}
+  personalSpace: 0.8
+  landingWait: 3
+  jump:
+    name: Leap
+    weight: 1
+    clips:
+      intro: {fileID: 3094330708855449807, guid: b1844fbe628f5bf4ab29e6c68912a708, type: 3}
+      main: {fileID: 8908273484855622883, guid: 1455f282db7117d419994bb5c5f3acc2, type: 3}
+      outro: {fileID: 3094330708855449807, guid: c969c57136eab8b48b882fdc45e975c4, type: 3}
+    femaleClips:
+      intro: {fileID: 3094330708855449807, guid: abfd5440ec4350b46bdc9de604553b7a, type: 3}
+      main: {fileID: 3094330708855449807, guid: 73f1e892de373654ea6e3fff3ca15f76, type: 3}
+      outro: {fileID: 3094330708855449807, guid: 1dce3ce39fd4c0f4d9d2dbd5929a328c, type: 3}
+    holdSeconds: {x: 0.2, y: 0.2}
+    maxSeconds: 0
+    needsSpace: 0
+    blendSeconds: 0
+    pointsAtPlayer: 0
+    prop: {fileID: 0}
+    propHand: 18
+    propPosition: {x: 0, y: 0, z: 0}
+    propEuler: {x: 0, y: 0, z: 0}
+    propScale: 1
+  leapDelay: 0.17
+  leapSeconds: 0.7
+  leapClearance: 0.2
+  fightBackChance: 0
+  withstand:
+    name: 
+    weight: 1
+    clips:
+      intro: {fileID: 0}
+      main: {fileID: 0}
+      outro: {fileID: 0}
+    femaleClips:
+      intro: {fileID: 0}
+      main: {fileID: 0}
+      outro: {fileID: 0}
+    holdSeconds: {x: 0, y: 0}
+    maxSeconds: 0
+    needsSpace: 0
+    blendSeconds: 0
+    pointsAtPlayer: 0
+    prop: {fileID: 0}
+    propHand: 18
+    propPosition: {x: 0, y: 0, z: 0}
+    propEuler: {x: 0, y: 0, z: 0}
+    propScale: 1
+  kick:
+    name: 
+    weight: 1
+    clips:
+      intro: {fileID: 0}
+      main: {fileID: 0}
+      outro: {fileID: 0}
+    femaleClips:
+      intro: {fileID: 0}
+      main: {fileID: 0}
+      outro: {fileID: 0}
+    holdSeconds: {x: 0, y: 0}
+    maxSeconds: 0
+    needsSpace: 0
+    blendSeconds: 0
+    pointsAtPlayer: 0
+    prop: {fileID: 0}
+    propHand: 18
+    propPosition: {x: 0, y: 0, z: 0}
+    propEuler: {x: 0, y: 0, z: 0}
+    propScale: 1
+  kickHitDelay: 0.55
+  kickAngle: 38
+  lineSeconds: 2.8
+  linePause: {x: 0.8, y: 2.2}
+  rantLines:
+  - "\uBD88\uC774 \uB108\uBB34 \uC138\uC796\uC544!"
+  - "\uB098 \uB54C\uB294 \uB9D0\uC774\uC57C\u2026"
+  - "\uC5D0\uD5E4\uC774, \uADF8\uB807\uAC8C\n\uD558\uB294 \uAC70 \uC544\uB2C8\uC57C!"
+  - "\uB0B4\uAC00 \uD31D\uCF58\uB9CC\n30\uB144 \uD280\uACBC\uC5B4!"
+  - "\uC18C\uAE08\uC740 \uB354 \uB123\uACE0!"
+  - "\uC80A\uC740 \uC0AC\uB78C\uC774\n\uC190\uC774 \uC65C \uADF8\uB798?"
+  - "\uBE44\uCF1C \uBD10, \uB0B4\uAC00 \uD560\uAC8C!"
+  lyingLines: []
+  punchedLines:
+  - "\uC5B4\uB978\uC744 \uCCD0!?"
+  - "\uB9D0\uC138\uB2E4, \uB9D0\uC138\uC57C!"
+  - "\uC544\uC774\uACE0, \uB0B4 \uD5C8\uB9AC!"
+  fightBackLines: []
+  leavingLines:
+  - "\uCBE7\uCBE7, \uC54C\uC544\uC11C \uD574 \uBD10."
+  - "\uB0B4 \uB9D0 \uB4E4\uC744\uAC78\n\uD560 \uAC70\uB2E4!"

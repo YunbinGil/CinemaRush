@@ -20,13 +20,13 @@ namespace CinemaRush.Customers
         /// <summary>지금 켠 몸이 여성인지. 애니메이션 클립을 고를 때 쓴다.</summary>
         public bool Female { get; private set; }
 
-        public void Randomize()
+        public void Randomize(bool maleOnly = false)
         {
             if (meshes == null) Collect();
             foreach (var renderer in meshes.Values) renderer.gameObject.SetActive(false);
             foreach (var instance in attached.Values) instance.SetActive(false);
 
-            var body = look.Bodies[Pick(look.Bodies.Length, i => look.Bodies[i].weight)];
+            var body = look.Bodies[Pick(look.Bodies.Length, i => maleOnly && look.Bodies[i].female ? 0f : look.Bodies[i].weight)];
             Female = body.female;
             Show(body.mesh, body.materials);
 

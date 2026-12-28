@@ -8,6 +8,8 @@ namespace CinemaRush.Data
     {
         [Header("이동")]
         [SerializeField, Min(0.1f)] private float walkSpeed = 1.6f;
+        [Tooltip("맞고 도망갈 때의 속도")]
+        [SerializeField, Min(0.1f)] private float fleeSpeed = 5f;
         [Tooltip("이 시간(초) 안에 목적지에 못 닿으면 도착한 것으로 친다. 길이 막혀 주문이 멈추지 않게 하는 안전장치")]
         [SerializeField, Min(1f)] private float travelTimeoutSeconds = 20f;
 
@@ -34,7 +36,31 @@ namespace CinemaRush.Data
         [Tooltip("대기 중 몸을 돌리는 속도(도/초)")]
         [SerializeField, Min(1f)] private float lookTurnSpeed = 90f;
 
+        [Header("난동 구경")]
+        [Tooltip("이 거리(m) 안에서 난동이 벌어지면 가끔 쳐다본다")]
+        [SerializeField, Min(0f)] private float gawkDistance = 9f;
+        [Tooltip("난동이 시작되고 처음 돌아보기까지 최대 시간(초). 손님마다 다르다")]
+        [SerializeField, Min(0f)] private float gawkReactionSeconds = 1.5f;
+        [Tooltip("한 번 쳐다보는 시간(초). 최소·최대")]
+        [SerializeField] private Vector2 gawkSeconds = new Vector2(1.2f, 3f);
+        [Tooltip("다시 쳐다보기까지(초). 최소·최대")]
+        [SerializeField] private Vector2 gawkPause = new Vector2(1.5f, 5f);
+        [Tooltip("대기 손님이 방향을 바꿀 때 난동 쪽으로 몸을 돌리는 확률")]
+        [SerializeField, Range(0f, 1f)] private float gawkTurnChance = 0.5f;
+
+        public float GawkDistance => gawkDistance;
+        public float GawkTurnChance => gawkTurnChance;
+        public float NextGawkReaction() => Random.Range(0f, gawkReactionSeconds);
+        public float NextGawkSeconds() => Random.Range(gawkSeconds.x, gawkSeconds.y);
+        public float NextGawkPause() => Random.Range(gawkPause.x, gawkPause.y);
+
+        [Header("목격")]
+        [Tooltip("무엇을 보았는지 판정할 때의 눈높이(m)")]
+        [SerializeField, Min(0f)] private float eyeHeight = 1.5f;
+
         public float WalkSpeed => walkSpeed;
+        public float FleeSpeed => fleeSpeed;
+        public float EyeHeight => eyeHeight;
         public float TravelTimeoutSeconds => travelTimeoutSeconds;
         public float Spacing => spacing;
         public float JoinChance => joinChance;

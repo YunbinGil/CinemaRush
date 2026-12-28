@@ -19,6 +19,11 @@ namespace CinemaRush.Customers
         [Tooltip("대기 구역의 가로·세로(m). 이 오브젝트가 중심이다")]
         [SerializeField] private Vector2 size = new Vector2(9f, 5f);
 
+        [Tooltip("진상이 드러눕는 자리. 대기 손님은 이곳을 늘 비워 둔다")]
+        [SerializeField] private Transform keepClear;
+        [Tooltip("비워 두는 가로·세로(m)")]
+        [SerializeField] private Vector2 keepClearSize = new Vector2(2.6f, 1.3f);
+
         private struct Place
         {
             public Vector3 Spot;
@@ -145,6 +150,9 @@ namespace CinemaRush.Customers
             Vector3 local = point - transform.position;
             if (Mathf.Abs(local.x) > size.x * 0.5f || Mathf.Abs(local.z) > size.y * 0.5f) return false;
 
+            Vector3 fromClear = point - keepClear.position;
+            if (Mathf.Abs(fromClear.x) < keepClearSize.x * 0.5f && Mathf.Abs(fromClear.z) < keepClearSize.y * 0.5f) return false;
+
             foreach (var other in taken.Values)
             {
                 float min = other.Group == group ? settings.Spacing * 0.95f : settings.GroupGap;
@@ -163,6 +171,9 @@ namespace CinemaRush.Customers
         {
             Gizmos.color = Color.cyan;
             Gizmos.DrawWireCube(transform.position, new Vector3(size.x, 0.05f, size.y));
+            if (keepClear == null) return;
+            Gizmos.color = Color.red;
+            Gizmos.DrawWireCube(keepClear.position, new Vector3(keepClearSize.x, 0.05f, keepClearSize.y));
         }
     }
 }

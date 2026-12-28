@@ -54,6 +54,7 @@ namespace CinemaRush.Player
         private Transform leftShoulder;
         private bool touchWithFinger;
         private bool touchPull;          // 왼손으로 당기는 조작. 팔이 닿게 허리 위도 굽힌다
+        private bool punching;           // 누르는 대신 주먹을 날린다
         private Transform spine;
         private float bend;              // 허리를 굽힌 각도(도)
         private float pointing;          // 검지를 편 정도. 손을 뻗은 만큼
@@ -134,6 +135,7 @@ namespace CinemaRush.Player
             if (heldView != null && action != null && action.UsesHeldItem(key)) return;
             touchWithFinger = touched.GetComponentInParent<IFingerTouch>() != null;
             touchPull = key == InteractKey.F && touched.GetComponentInParent<ILeftHandPull>() != null;
+            punching = key == InteractKey.Click && touched.GetComponentInParent<IPunchTarget>() != null;
             touchTarget = touched.transform;
             touchPoint = touchTarget.InverseTransformPoint(point);
             touchPending = true;
@@ -152,7 +154,7 @@ namespace CinemaRush.Player
                 }
             }
             if (touchProgress < 1f)
-                touchProgress = Mathf.Min(1f, touchProgress + Time.deltaTime / settings.TouchTime);
+                touchProgress = Mathf.Min(1f, touchProgress + Time.deltaTime / (punching ? settings.PunchTime : settings.TouchTime));
         }
 
         // 알림은 물건이 옮겨지기 전에 올 수 있어, 처리는 다음 Update에서 한다.
@@ -333,7 +335,9 @@ namespace CinemaRush.Player
         private HandIK.Target Touch(HandIK.Target from, Transform shoulder, float side, Vector3 previousLean, float previousBend)
         {
             // 잠깐 머물도록 사인 곡선의 꼭대기를 눌러 편다.
-            float amount = Mathf.Clamp01(Mathf.Sin(touchProgress * Mathf.PI) * 1.4f);
+            // 주먹은 빨리 나가고 천천히 돌아온다.
+            float progress = punching ? Mathf.Sqrt(touchProgress) : touchProgress;
+            float amount = Mathf.Clamp01(Mathf.Sin(progress * Mathf.PI) * 1.4f);
             Vector3 point = touchTarget.TransformPoint(touchPoint);
             // 검지로 누를 때는 손목이 아니라 손끝이 지점에 닿아야 한다.
             Finger finger = side > 0f ? rightIndex : leftIndex;
@@ -342,13 +346,15 @@ namespace CinemaRush.Player
             {
                 point -= anchor.TransformVector(finger.Tip);
                 pointing = amount;
+            }
+            if (poke || punching)
+            {
                 // 어깨 뼈 위치에는 지난 프레임에 숙인 만큼이 이미 들어 있다.
                 Vector3 upright = shoulder.position - previousLean;
                 Vector3 toWrist = point - upright;
                 float shortfall = Mathf.Max(0f, toWrist.magnitude - settings.ArmReach);
-                lean = toWrist.normalized * (Mathf.Min(shortfall, settings.PointLean) * amount);
+                lean = toWrist.normalized * (Mathf.Min(shortfall, punching ? settings.PunchLean : settings.PointLean) * amount);
             }
-
 
             Vector3 reachFrom = shoulder.position - previousLean + lean;
             if (touchPull && spine != null)
@@ -361,7 +367,7 @@ namespace CinemaRush.Player
             point = reachFrom + Vector3.ClampMagnitude(point - reachFrom, settings.ArmReach);
 
             var mirror = new Vector3(side, 1f, 1f);
-            Vector3 euler = poke ? settings.PointEuler : settings.HandEuler;
+            Vector3 euler = punching ? settings.PunchEuler : poke ? settings.PointEuler : settings.HandEuler;
             Quaternion rotation = anchor.rotation * Quaternion.Euler(euler.x, euler.y * side, euler.z * side);
             Vector3 elbow = point + anchor.rotation * Vector3.Scale(settings.ElbowOffset, mirror);
             bool free = from.Weight <= 0f;
@@ -372,7 +378,7 @@ namespace CinemaRush.Player
                 Rotation = free ? rotation : Quaternion.Slerp(from.Rotation, rotation, amount),
                 ElbowHint = free ? elbow : Vector3.Lerp(from.ElbowHint, elbow, amount),
                 Weight = Mathf.Lerp(from.Weight, 1f, amount),
-                Grip = Mathf.Lerp(from.Grip, poke ? 1f : 0.4f, amount),
+                Grip = Mathf.Lerp(from.Grip, poke || punching ? 1f : 0.4f, amount),
             };
         }
 

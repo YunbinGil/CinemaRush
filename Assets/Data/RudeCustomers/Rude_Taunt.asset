@@ -1,0 +1,221 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 05467256f7c48104a938c042490ef474, type: 3}
+  m_Name: Rude_Taunt
+  m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Data.RudeCustomerData
+  displayName: "\uC2DC\uBE44\xB7\uC870\uB871"
+  weight: 1
+  rantSeconds: 45
+  rants:
+  - name: Taunt Gesture
+    weight: 1
+    clips:
+      intro: {fileID: 0}
+      main: {fileID: -203655887218126122, guid: f63f697e1492fa246bb9b0d9c47ff0c9, type: 3}
+      outro: {fileID: 0}
+    femaleClips:
+      intro: {fileID: 0}
+      main: {fileID: 0}
+      outro: {fileID: 0}
+    holdSeconds: {x: 0, y: 0}
+    maxSeconds: 0
+    needsSpace: 0
+    blendSeconds: 0
+    pointsAtPlayer: 0
+    prop: {fileID: 0}
+    propHand: 18
+    propPosition: {x: 0, y: 0, z: 0}
+    propEuler: {x: 0, y: 0, z: 0}
+    propScale: 1
+  - name: Loser
+    weight: 1
+    clips:
+      intro: {fileID: 0}
+      main: {fileID: -203655887218126122, guid: 1246ac09e9f5f2a4c8dc8fd2c7d8f234, type: 3}
+      outro: {fileID: 0}
+    femaleClips:
+      intro: {fileID: 0}
+      main: {fileID: 0}
+      outro: {fileID: 0}
+    holdSeconds: {x: 0, y: 0}
+    maxSeconds: 0
+    needsSpace: 0
+    blendSeconds: 0
+    pointsAtPlayer: 0
+    prop: {fileID: 0}
+    propHand: 18
+    propPosition: {x: 0, y: 0, z: 0}
+    propEuler: {x: 0, y: 0, z: 0}
+    propScale: 1
+  - name: Insult
+    weight: 1
+    clips:
+      intro: {fileID: 0}
+      main: {fileID: -203655887218126122, guid: 7cde4e26723f761468f4cdf4e33f24e9, type: 3}
+      outro: {fileID: 0}
+    femaleClips:
+      intro: {fileID: 0}
+      main: {fileID: 0}
+      outro: {fileID: 0}
+    holdSeconds: {x: 0, y: 0}
+    maxSeconds: 0
+    needsSpace: 0
+    blendSeconds: 0
+    pointsAtPlayer: 0
+    prop: {fileID: 0}
+    propHand: 18
+    propPosition: {x: 0, y: 0, z: 0}
+    propEuler: {x: 0, y: 0, z: 0}
+    propScale: 1
+  - name: Boxing
+    weight: 0.5
+    clips:
+      intro: {fileID: 0}
+      main: {fileID: -203655887218126122, guid: 67cfd7ba568fac44ab9051543fb42be4, type: 3}
+      outro: {fileID: 0}
+    femaleClips:
+      intro: {fileID: 0}
+      main: {fileID: 0}
+      outro: {fileID: 0}
+    holdSeconds: {x: 0, y: 0}
+    maxSeconds: 0
+    needsSpace: 0
+    blendSeconds: 0
+    pointsAtPlayer: 0
+    prop: {fileID: 0}
+    propHand: 18
+    propPosition: {x: 0, y: 0, z: 0}
+    propEuler: {x: 0, y: 0, z: 0}
+    propScale: 1
+  rantPause: {x: 0.3, y: 1.2}
+  lieDownAfter: 0
+  lieDown:
+    name: 
+    weight: 1
+    clips:
+      intro: {fileID: 0}
+      main: {fileID: 0}
+      outro: {fileID: 0}
+    femaleClips:
+      intro: {fileID: 0}
+      main: {fileID: 0}
+      outro: {fileID: 0}
+    holdSeconds: {x: 0, y: 0}
+    maxSeconds: 0
+    needsSpace: 0
+    blendSeconds: 0
+    pointsAtPlayer: 0
+    prop: {fileID: 0}
+    propHand: 18
+    propPosition: {x: 0, y: 0, z: 0}
+    propEuler: {x: 0, y: 0, z: 0}
+    propScale: 1
+  lieDownRadius: 0.95
+  maleOnly: 0
+  walkClip: {fileID: 0}
+  walkSpeed: 0.9
+  walkPlaybackSpeed: 2
+  entersKitchen: 0
+  nagsPerSpot: {x: 1, y: 2}
+  personalSpace: 0.8
+  landingWait: 3
+  jump:
+    name: 
+    weight: 1
+    clips:
+      intro: {fileID: 0}
+      main: {fileID: 0}
+      outro: {fileID: 0}
+    femaleClips:
+      intro: {fileID: 0}
+      main: {fileID: 0}
+      outro: {fileID: 0}
+    holdSeconds: {x: 0, y: 0}
+    maxSeconds: 0
+    needsSpace: 0
+    blendSeconds: 0
+    pointsAtPlayer: 0
+    prop: {fileID: 0}
+    propHand: 18
+    propPosition: {x: 0, y: 0, z: 0}
+    propEuler: {x: 0, y: 0, z: 0}
+    propScale: 1
+  leapDelay: 0.17
+  leapSeconds: 0.7
+  leapClearance: 0.2
+  fightBackChance: 0.3
+  withstand:
+    name: Withstand
+    weight: 1
+    clips:
+      intro: {fileID: 0}
+      main: {fileID: -203655887218126122, guid: 50a50ed28053cca45ac496a16f5e27ba, type: 3}
+      outro: {fileID: 0}
+    femaleClips:
+      intro: {fileID: 0}
+      main: {fileID: 0}
+      outro: {fileID: 0}
+    holdSeconds: {x: 0, y: 0}
+    maxSeconds: 0
+    needsSpace: 0
+    blendSeconds: 0
+    pointsAtPlayer: 0
+    prop: {fileID: 0}
+    propHand: 18
+    propPosition: {x: 0, y: 0, z: 0}
+    propEuler: {x: 0, y: 0, z: 0}
+    propScale: 1
+  kick:
+    name: Kick
+    weight: 1
+    clips:
+      intro: {fileID: 0}
+      main: {fileID: -203655887218126122, guid: 8d00fd94c50f3784eaa5fc0d6f8b6169, type: 3}
+      outro: {fileID: 0}
+    femaleClips:
+      intro: {fileID: 0}
+      main: {fileID: 0}
+      outro: {fileID: 0}
+    holdSeconds: {x: 0, y: 0}
+    maxSeconds: 0
+    needsSpace: 0
+    blendSeconds: 0
+    pointsAtPlayer: 0
+    prop: {fileID: 0}
+    propHand: 18
+    propPosition: {x: 0, y: 0, z: 0}
+    propEuler: {x: 0, y: 0, z: 0}
+    propScale: 1
+  kickHitDelay: 0.55
+  kickAngle: 38
+  lineSeconds: 2.8
+  linePause: {x: 0.8, y: 2.2}
+  rantLines:
+  - "\uC54C\uBC14\uC57C, \uC878\uC558\uB0D0?"
+  - "\uC190\uC774 \uC65C \uC774\uB807\uAC8C \uB290\uB824?"
+  - "\uCCD0 \uBD10, \uCCD0 \uBD10!"
+  - "\uC5EC\uAE30 \uC0AC\uC7A5 \uB098\uC624\uB77C \uADF8\uB798!"
+  - "\uD31D\uCF58 \uD280\uAE30\uB294 \uAC70\n\uCC98\uC74C \uBC30\uC6E0\uC5B4?"
+  - "\uD45C\uC815\uC774 \uC65C \uADF8\uB798?\n\uBD88\uB9CC \uC788\uC5B4?"
+  lyingLines: []
+  punchedLines:
+  - "\uC9C4\uC9DC \uB54C\uB838\uC5B4!?"
+  - "\uC73C\uC545, \uC0AC\uB78C \uC0B4\uB824!"
+  - "\uC2E0\uACE0\uD560 \uAC70\uC57C!!"
+  fightBackLines:
+  - "\uAC04\uC9C0\uB7FD\uC9C0\uB3C4 \uC54A\uB124?"
+  - "\uC5B4\uCB48, \uB54C\uB838\uC5B4?"
+  - "\uC774\uAC8C \uB2E4\uC57C?"
+  leavingLines:
+  - "\uD765, \uC7AC\uBBF8\uC5C6\uC5B4."
+  - "\uC624\uB298\uC740 \uBD10\uC900\uB2E4."
+  - "\uBCC4\uC810 \uD14C\uB7EC \uAC01\uC774\uB2E4."
