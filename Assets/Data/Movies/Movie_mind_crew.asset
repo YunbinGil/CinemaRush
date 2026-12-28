@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Data.MovieData
   id: mind_crew
   title: "\uB9C8\uC74C \uD0D0\uD5D8\uB300"
+  englishTitle: Mind Crew
   rating: 0
   runMinutes: 90
   ticketPrice: 12000

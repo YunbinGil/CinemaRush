@@ -93,6 +93,8 @@ namespace CinemaRush.Customers
 
         public CustomerState State { get; private set; }
 
+        public CustomerAppearance Appearance => appearance;
+
         /// <summary>줄의 자리에 다 걸어가 섰는지.</summary>
         public bool Settled { get; private set; }
 
@@ -321,7 +323,7 @@ namespace CinemaRush.Customers
         }
 
         /// <summary>검표를 기다린다. 플레이어가 조준해 통과시키면 <paramref name="onPass"/>를 부른다.</summary>
-        public void AwaitCheck(Action onPass) => Await(InteractKey.E, "티켓 확인 후 통과", null, _ => onPass());
+        public void AwaitCheck(string prompt, Action onCheck) => Await(InteractKey.E, prompt, null, _ => onCheck());
 
         /// <summary>
         /// 플레이어의 응대를 기다린다. <paramref name="can"/>이 참일 때(null이면 언제나) 조준하면 <paramref name="prompt"/>가 뜨고,

@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using CinemaRush.Core;
 using CinemaRush.Customers;
 using CinemaRush.Data;
+using CinemaRush.UI;
 using UnityEngine;
 
 namespace CinemaRush.Screening
@@ -9,13 +11,17 @@ namespace CinemaRush.Screening
     /// <summary>
     /// 상영관 입장 줄. 모든 관이 하나를 함께 쓴다. <see cref="ScreeningManager"/>가 회차를 열면 손님을 불러
     /// 게이트 앞에 세우고, 게이트가 열리면 앞에서부터 들여보내 그 회차의 관에 앉힌다.
-    /// 직원(플레이어)이 검표 자리에 있으면 한 명씩 검표를 받고 들어가고, 없으면 그냥 들어간다.
+    /// 청불 회차의 손님은 직원(플레이어)이 검표 자리에 있으면 한 명씩 신분증을 보이고, 통과해야 들어간다.
+    /// 일반 영화 손님과 직원이 없을 때의 손님은 그냥 들어간다. 들어가면 안 되는 손님이 들어가면 티켓 매출이 없다.
     /// </summary>
     public class EntryQueue : MonoBehaviour
     {
         [SerializeField] private EntrySettings settings;
         [SerializeField] private CustomerSpawner spawner;
         [SerializeField] private TicketCheckpoint checkpoint;
+        [SerializeField] private AgeCheckSettings ageSettings;
+        [SerializeField] private AgeCheckMinigame minigame;
+        [SerializeField] private SettlementManager settlement;
         [SerializeField] private SwingDoor gate;
         [Tooltip("줄 맨 앞")]
         [SerializeField] private Transform queueHead;
@@ -37,6 +43,8 @@ namespace CinemaRush.Screening
         {
             public ScreeningSession Session;
             public Seat Seat;
+            // 청불 회차의 손님만 있다. 처음 검표할 때까지 신분증 내용은 정해진 유형뿐이다.
+            public VisitorKind Kind;
         }
 
         private readonly List<Arrivals> arrivals = new List<Arrivals>();
@@ -52,8 +60,11 @@ namespace CinemaRush.Screening
 
         public bool IsGateOpen { get; private set; }
 
-        /// <summary>손님 한 명이 입장했을 때.</summary>
-        public event Action<ScreeningSession> Admitted;
+        /// <summary>디버그: 값이 있으면 다음 신분증 확인부터 손님을 이 유형으로 본다.</summary>
+        public VisitorKind? DebugKind { get; set; }
+
+        /// <summary>손님 한 명이 입장했을 때. 뒤의 값은 티켓 매출로 치는지.</summary>
+        public event Action<ScreeningSession, bool> Admitted;
         /// <summary>손님이 좌석에 앉았을 때.</summary>
         public event Action<ScreeningSession, Seat> Seated;
         /// <summary>상영이 끝나 앉아 있던 손님이 일어났을 때.</summary>
@@ -93,8 +104,7 @@ namespace CinemaRush.Screening
                     continue;
                 }
 
-                if (checking == customer) checking = null;
-                customer.CancelAwait();
+                EndCheck(customer);
                 passing.Remove(customer);
                 line.Remove(customer);
                 Release(customer);
@@ -121,6 +131,7 @@ namespace CinemaRush.Screening
             tickets.Clear();
             passing.Clear();
             checking = null;
+            minigame.Hide();
         }
 
         private void Update()
@@ -154,7 +165,8 @@ namespace CinemaRush.Screening
             if (!session.Room.Seats.TryReserve(out var seat)) return;
 
             var customer = spawner.Rent();
-            tickets[customer] = new Ticket { Session = session, Seat = seat };
+            var kind = session.Movie.Rating == MovieRating.Adult ? ageSettings.NextKind() : VisitorKind.Legit;
+            tickets[customer] = new Ticket { Session = session, Seat = seat, Kind = kind };
             line.Add(customer);
             MoveToSlot(line.Count - 1);
         }
@@ -196,7 +208,8 @@ namespace CinemaRush.Screening
             line.RemoveAt(next);
             for (int i = next; i < line.Count; i++) MoveToSlot(i);
 
-            if (!checkpoint.StaffPresent)
+            var session = tickets[customer].Session;
+            if (session.Movie.Rating != MovieRating.Adult || !checkpoint.StaffPresent)
             {
                 Admit(customer);
                 return;
@@ -204,17 +217,58 @@ namespace CinemaRush.Screening
 
             checking = customer;
             var point = checkpoint.CustomerPoint;
-            customer.WalkTo(point.position, point.rotation, () => customer.AwaitCheck(() => Admit(customer)));
+            customer.WalkTo(point.position, point.rotation,
+                () => customer.AwaitCheck("신분증 확인", () => Inspect(customer)));
+        }
+
+        private void Inspect(Customer customer)
+        {
+            var ticket = tickets[customer];
+            if (DebugKind.HasValue)
+            {
+                ticket.Kind = DebugKind.Value;
+                tickets[customer] = ticket;
+            }
+            string seat = ticket.Session.Room.Seats.LabelOf(ticket.Seat);
+            minigame.Show(ticket.Session, ticket.Kind, seat, customer.Appearance, pass =>
+            {
+                // 걸러야 할 손님을 잡아내면 평판이 오른다.
+                if (!pass && !AgeCheckMinigame.IsValid(ticket.Kind))
+                    settlement.RecordIncident(IncidentType.AgeCheck, true, ageSettings.CaughtStars);
+                if (pass) Admit(customer);
+                else Refuse(customer);
+            });
+        }
+
+        // 검표를 거절당한 손님은 좌석을 내놓고 돌아간다.
+        private void Refuse(Customer customer)
+        {
+            EndCheck(customer);
+            Release(customer);
+            spawner.SendOut(customer);
+        }
+
+        private void EndCheck(Customer customer)
+        {
+            if (checking == customer)
+            {
+                checking = null;
+                minigame.Hide();
+            }
+            customer.CancelAwait();
         }
 
         private void Admit(Customer customer)
         {
-            if (checking == customer) checking = null;
-            customer.CancelAwait();
+            EndCheck(customer);
+            var ticket = tickets[customer];
+            bool valid = AgeCheckMinigame.IsValid(ticket.Kind);
+            if (!valid) settlement.RecordIncident(IncidentType.AgeCheck, false);
             // 간격은 검표 없이 들여보낼 때만 둔다. 직원이 검표했으면 다음 손님을 바로 부른다.
-            untilRelease = checkpoint.StaffPresent ? 0f : settings.ReleaseSeconds;
+            bool checkedByStaff = ticket.Session.Movie.Rating == MovieRating.Adult && checkpoint.StaffPresent;
+            untilRelease = checkedByStaff ? 0f : settings.ReleaseSeconds;
             passing.Add(customer);
-            Admitted?.Invoke(tickets[customer].Session);
+            Admitted?.Invoke(ticket.Session, valid);
             customer.WalkTo(gatePassPoint.position, gatePassPoint.rotation, () =>
             {
                 passing.Remove(customer);

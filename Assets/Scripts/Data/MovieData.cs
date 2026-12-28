@@ -17,6 +17,8 @@ namespace CinemaRush.Data
     {
         [SerializeField] private string id;
         [SerializeField] private string title;
+        [Tooltip("표에 작게 적는 영문 제목")]
+        [SerializeField] private string englishTitle;
         [SerializeField] private MovieRating rating;
         [Tooltip("상영 시간(게임 분)")]
         [SerializeField, Min(1)] private int runMinutes = 90;
@@ -24,6 +26,7 @@ namespace CinemaRush.Data
 
         public string Id => id;
         public string Title => title;
+        public string EnglishTitle => englishTitle;
         public MovieRating Rating => rating;
         public int RunMinutes => runMinutes;
         public int TicketPrice => ticketPrice;

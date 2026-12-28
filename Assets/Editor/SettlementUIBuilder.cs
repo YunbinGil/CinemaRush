@@ -50,13 +50,14 @@ namespace CinemaRush.EditorTools
             (IncidentType.ProjectorFault, "영사 고장", "Electronics/Icon_Camera_Tv_LP"),
             (IncidentType.ScreeningCheck, "상영관 점검", "Tools/Icon_Magnifying_Glass_LP"),
             (IncidentType.RudeCustomer, "진상 손님", "Tools/Icon_Megaphone_LP"),
+            (IncidentType.AgeCheck, "청불 검표", "Tools/Icon_Magnifying_Glass_LP"),
             (IncidentType.LostCustomer, "길 잃은 손님", "Tools/Icon_Map_LP"),
             (IncidentType.RefillComplaint, "컴플레인 리필", "Food/Icon_Cup_Drink_LP"),
             (IncidentType.SeatCleaning, "좌석 청소", "Broom"),
             (IncidentType.LostItem, "분실물", "Survival/Icon_Backbag_LP"),
         };
 
-        private static TMP_FontAsset font;
+        internal static TMP_FontAsset font;
         private static Sprite rounded;
 
         [MenuItem("CinemaRush/정산 화면 만들기")]
@@ -411,7 +412,7 @@ namespace CinemaRush.EditorTools
 
         // ── 화면 조각 ─────────────────────────────────────────────
 
-        private static RectTransform Node(string name, Transform parent)
+        internal static RectTransform Node(string name, Transform parent)
         {
             var go = new GameObject(name, typeof(RectTransform));
             go.layer = parent.gameObject.layer;
@@ -419,13 +420,13 @@ namespace CinemaRush.EditorTools
             return (RectTransform)go.transform;
         }
 
-        private static RectTransform Place(RectTransform rect, float x, float y, float width, float height)
+        internal static RectTransform Place(RectTransform rect, float x, float y, float width, float height)
         {
             var center = new Vector2(0.5f, 0.5f);
             return At(rect, center, center, x, y, width, height);
         }
 
-        private static RectTransform At(RectTransform rect, Vector2 anchor, Vector2 pivot, float x, float y, float width, float height)
+        internal static RectTransform At(RectTransform rect, Vector2 anchor, Vector2 pivot, float x, float y, float width, float height)
         {
             rect.anchorMin = rect.anchorMax = anchor;
             rect.pivot = pivot;
@@ -434,7 +435,7 @@ namespace CinemaRush.EditorTools
             return rect;
         }
 
-        private static void Stretch(RectTransform rect)
+        internal static void Stretch(RectTransform rect)
         {
             rect.anchorMin = Vector2.zero;
             rect.anchorMax = Vector2.one;
@@ -452,7 +453,7 @@ namespace CinemaRush.EditorTools
             return rect;
         }
 
-        private static Image Box(string name, Transform parent, Color color, Sprite sprite = null, float pixelsPerUnit = 1f)
+        internal static Image Box(string name, Transform parent, Color color, Sprite sprite = null, float pixelsPerUnit = 1f)
         {
             var image = Node(name, parent).gameObject.AddComponent<Image>();
             image.color = color;
@@ -466,7 +467,7 @@ namespace CinemaRush.EditorTools
             return image;
         }
 
-        private static TMP_Text Label(string name, Transform parent, string content, float size, Color color, TextAlignmentOptions alignment)
+        internal static TMP_Text Label(string name, Transform parent, string content, float size, Color color, TextAlignmentOptions alignment)
         {
             var text = Node(name, parent).gameObject.AddComponent<TextMeshProUGUI>();
             text.font = font;
@@ -533,7 +534,7 @@ namespace CinemaRush.EditorTools
 
         // ── 연결 ─────────────────────────────────────────────────
 
-        private static T Find<T>() where T : Object => Object.FindAnyObjectByType<T>(FindObjectsInactive.Include);
+        internal static T Find<T>() where T : Object => Object.FindAnyObjectByType<T>(FindObjectsInactive.Include);
 
         private static T Component<T>(GameObject target) where T : Component =>
             target.TryGetComponent(out T found) ? found : Undo.AddComponent<T>(target);
@@ -545,7 +546,7 @@ namespace CinemaRush.EditorTools
             so.ApplyModifiedProperties();
         }
 
-        private static void Set(SerializedObject so, string name, Object value)
+        internal static void Set(SerializedObject so, string name, Object value)
         {
             var property = so.FindProperty(name);
             if (property == null || value == null)
@@ -553,14 +554,14 @@ namespace CinemaRush.EditorTools
             else property.objectReferenceValue = value;
         }
 
-        private static void SetArray(SerializedObject so, string name, Object[] values)
+        internal static void SetArray(SerializedObject so, string name, Object[] values)
         {
             var property = so.FindProperty(name);
             property.arraySize = values.Length;
             for (int i = 0; i < values.Length; i++) property.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
         }
 
-        private static Color Hex(string rgb) =>
+        internal static Color Hex(string rgb) =>
             ColorUtility.TryParseHtmlString("#" + rgb, out var color) ? color : Color.magenta;
 
         // ── 그림 ─────────────────────────────────────────────────

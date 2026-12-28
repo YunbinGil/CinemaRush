@@ -291,20 +291,20 @@ namespace CinemaRush.EditorTools
 
         // ── 모델 조각 ─────────────────────────────────────────────
 
-        private static float Wobble(Random random, float amount) => ((float)random.NextDouble() * 2f - 1f) * amount;
+        internal static float Wobble(Random random, float amount) => ((float)random.NextDouble() * 2f - 1f) * amount;
 
-        private static void Front(LowPolyModel model, Color color, Vector3 a, Vector3 b, Vector3 c) =>
+        internal static void Front(LowPolyModel model, Color color, Vector3 a, Vector3 b, Vector3 c) =>
             model.Triangle(a, b, c, color, Vector3.back);
 
         // 네 점(왼쪽 아래부터 반시계 방향)을 아무 대각선으로나 나눈다.
-        private static void Facets(LowPolyModel model, Color color, Random random, Vector3 a, Vector3 b, Vector3 c, Vector3 d)
+        internal static void Facets(LowPolyModel model, Color color, Random random, Vector3 a, Vector3 b, Vector3 c, Vector3 d)
         {
             if (random.Next(2) == 0) model.Quad(a, b, c, d, color, Vector3.back);
             else model.Quad(b, c, d, a, color, Vector3.back);
         }
 
         // 반시계 방향 외곽선을 offset만큼 뒤로 밀어 옆면을 만든다. 보는 쪽을 향한 면만 그려진다.
-        private static void Sides(LowPolyModel model, Color color, IReadOnlyList<Vector3> outline, Vector3 offset)
+        internal static void Sides(LowPolyModel model, Color color, IReadOnlyList<Vector3> outline, Vector3 offset)
         {
             for (int i = 0; i < outline.Count; i++)
             {
@@ -313,7 +313,7 @@ namespace CinemaRush.EditorTools
             }
         }
 
-        private static void Box(LowPolyModel model, Color color, Vector3 center, Vector3 half)
+        internal static void Box(LowPolyModel model, Color color, Vector3 center, Vector3 half)
         {
             for (int axis = 0; axis < 3; axis++)
                 foreach (float sign in new[] { -1f, 1f })
@@ -330,7 +330,7 @@ namespace CinemaRush.EditorTools
         // ── 찍고 저장하기 ─────────────────────────────────────────
 
         // view(모델 좌표)를 그대로 화면으로 삼아 두 배 크기로 찍고, 넓은 정면이 front 색이 되도록 밝기를 맞춘다.
-        private static byte[] Shoot(LowPolyModel model, Rect view, Color front)
+        internal static byte[] Shoot(LowPolyModel model, Rect view, Color front)
         {
             int width = Mathf.RoundToInt(view.width * Scale), height = Mathf.RoundToInt(view.height * Scale);
             Scene stage = EditorSceneManager.NewPreviewScene();
@@ -384,7 +384,7 @@ namespace CinemaRush.EditorTools
             return toned;
         }
 
-        private static Sprite Save(string path, byte[] png, Vector4 border = default,
+        internal static Sprite Save(string path, byte[] png, Vector4 border = default,
             TextureImporterCompression compression = TextureImporterCompression.Uncompressed)
         {
             File.WriteAllBytes(path, png);
