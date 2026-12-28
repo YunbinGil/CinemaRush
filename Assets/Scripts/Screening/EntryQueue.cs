@@ -94,7 +94,7 @@ namespace CinemaRush.Screening
                 }
 
                 if (checking == customer) checking = null;
-                customer.CancelCheck();
+                customer.CancelAwait();
                 passing.Remove(customer);
                 line.Remove(customer);
                 Release(customer);
@@ -210,7 +210,7 @@ namespace CinemaRush.Screening
         private void Admit(Customer customer)
         {
             if (checking == customer) checking = null;
-            customer.CancelCheck();
+            customer.CancelAwait();
             // 간격은 검표 없이 들여보낼 때만 둔다. 직원이 검표했으면 다음 손님을 바로 부른다.
             untilRelease = checkpoint.StaffPresent ? 0f : settings.ReleaseSeconds;
             passing.Add(customer);

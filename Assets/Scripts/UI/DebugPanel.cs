@@ -88,6 +88,11 @@ namespace CinemaRush.UI
         [Tooltip("관 번호 순서")]
         [SerializeField] private RoomButtons[] roomButtons;
 
+        [Header("분실물")]
+        [SerializeField] private LostItemManager lostItems;
+        [Tooltip("주인을 바로 부른다. 보관한 물건이 없으면 보관함에 하나 넣는다")]
+        [SerializeField] private Button callOwnerButton;
+
         [Header("패널이 열린 동안 멈출 플레이어 조작")]
         [SerializeField] private PlayerController playerController;
         [SerializeField] private PlayerInteractor playerInteractor;
@@ -119,6 +124,7 @@ namespace CinemaRush.UI
             Bind(addOrderButton, () => orderManager.Create());
             Bind(tutorialNextButton, () => tutorial.CompleteAndAdvance());
             Bind(tutorialSkipButton, () => tutorial.Skip());
+            Bind(callOwnerButton, CallOwner);
             for (int i = 0; i < roomButtons.Length; i++)
             {
                 int room = i;
@@ -196,6 +202,12 @@ namespace CinemaRush.UI
         private void ShowClean(int room, bool done, string result)
         {
             if (statusLabel != null) statusLabel.text = $"{room + 1}관: {(done ? result : "치울 것이 없음")}";
+        }
+
+        private void CallOwner()
+        {
+            bool done = lostItems.DebugCallOwner();
+            if (statusLabel != null) statusLabel.text = done ? "분실물 주인이 오는 중" : "영업 중이 아니거나 이미 와 있음";
         }
 
         private void ForEachBasket(System.Action<FryerBasket> action)

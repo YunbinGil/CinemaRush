@@ -88,6 +88,20 @@ namespace CinemaRush.Data
         [Tooltip("안 치운 좌석에 다음 손님이 앉을 때마다 더하는 평판")]
         [SerializeField] private float dirtySeatStars = -0.05f;
 
+        [Header("분실물 주인")]
+        [Tooltip("돌려주었을 때 더하는 평판")]
+        [SerializeField] private float lostReturnedStars = 0.1f;
+        [Tooltip("주인이 기다리다 떠났을 때 더하는 평판")]
+        [SerializeField] private float lostGaveUpStars = -0.1f;
+        [Tooltip("쓰레기통에 버렸을 때 더하는 평판")]
+        [SerializeField] private float lostThrownStars = -0.2f;
+        [Tooltip("줍지 않았거나 보관하지 않아 주인이 화내고 떠났을 때 더하는 평판. 주인이 오기 전에 영업이 끝나도 같다")]
+        [SerializeField] private float lostLeftStars = -0.2f;
+        [Tooltip("사례금(원). 최소·최대")]
+        [SerializeField] private Vector2Int lostReward = new Vector2Int(3000, 10000);
+        [Tooltip("사례금은 최소에서 이 단위(원)로 커진다")]
+        [SerializeField, Min(1)] private int lostRewardStep = 1000;
+
         public float FirstOrderDelaySeconds => firstOrderDelaySeconds;
         public int MaxActiveOrders => maxActiveOrders;
         public OrderCandidate[] Candidates => candidates;
@@ -108,6 +122,12 @@ namespace CinemaRush.Data
         public float CleanDoneStars => cleanDoneStars;
         public float CleanMissedStars => cleanMissedStars;
         public float DirtySeatStars => dirtySeatStars;
+        public float LostReturnedStars => lostReturnedStars;
+        public float LostGaveUpStars => lostGaveUpStars;
+        public float LostThrownStars => lostThrownStars;
+        public float LostLeftStars => lostLeftStars;
+        public int PickLostReward() =>
+            lostReward.x + UnityEngine.Random.Range(0, (lostReward.y - lostReward.x) / lostRewardStep + 1) * lostRewardStep;
 
         /// <summary>좌석 하나에 그 일이 생길 확률. 표에 없으면 0.</summary>
         public float SeatEventChance(SeatEventKind kind) => Array.Find(seatEventChance, entry => entry.kind == kind).chance;

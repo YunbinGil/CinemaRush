@@ -10,7 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7768222829103155002}
   - component: {fileID: 7096941838510543312}
-  - component: {fileID: 2701308328380450270}
+  - component: {fileID: 615724308571112945}
   m_Layer: 0
   m_Name: LostAndFoundBox
   m_TagString: Untagged
@@ -32,12 +32,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 25349590937829297}
-  - {fileID: 7422639848170776419}
-  - {fileID: 3656941819983897585}
-  - {fileID: 1227202904280541680}
-  - {fileID: 2059047111453653435}
-  - {fileID: 7394451792387543859}
-  - {fileID: 1345105209880167522}
+  - {fileID: 4714298297303864131}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &7096941838510543312
@@ -52,11 +47,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ea67a82bb869b11468137f4c39d89f75, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Interaction.HighlightEffect
-  renderers: []
+  renderers:
+  - {fileID: 4578816121730152503}
   settings: {fileID: 0}
   widthScale: 0.4
   cornerSmoothing: 0
---- !u!114 &2701308328380450270
+--- !u!114 &615724308571112945
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -65,18 +61,13 @@ MonoBehaviour:
   m_GameObject: {fileID: 565108057962452609}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: eb38c293eb342e84b902ce2f95507422, type: 3}
+  m_Script: {fileID: 11500000, guid: 624110b57a4df0340999d4f68da49526, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Screening.LostAndFoundBox
-  gameManager: {fileID: 0}
-  cleaning: {fileID: 0}
-  places:
-  - {fileID: 7422639848170776419}
-  - {fileID: 3656941819983897585}
-  - {fileID: 1227202904280541680}
-  - {fileID: 2059047111453653435}
-  - {fileID: 7394451792387543859}
-  - {fileID: 1345105209880167522}
+  m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Kitchen.DrawerBox
+  slideOffset: {x: 0, y: 0, z: -0.26}
+  delaySeconds: 0.12
+  moveSeconds: 0.25
+  doors: []
 --- !u!1 &692434971662226041
 GameObject:
   m_ObjectHideFlags: 0
@@ -106,7 +97,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 7768222829103155002}
+  m_Father: {fileID: 4714298297303864131}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2619612097950762507
 GameObject:
@@ -137,7 +128,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 7768222829103155002}
+  m_Father: {fileID: 4714298297303864131}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &3074958051135810790
 GameObject:
@@ -168,7 +159,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 7768222829103155002}
+  m_Father: {fileID: 4714298297303864131}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &4319850388859991009
 GameObject:
@@ -199,7 +190,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 7768222829103155002}
+  m_Father: {fileID: 4714298297303864131}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &4911173212922490497
 GameObject:
@@ -312,8 +303,107 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.58, y: 0.17, z: 0.34}
-  m_Center: {x: 0, y: 0.085, z: 0}
+  m_Size: {x: 0.58, y: 0.17, z: 0.026}
+  m_Center: {x: 0, y: 0.085, z: -0.16}
+--- !u!1 &5081712849330077299
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4714298297303864131}
+  - component: {fileID: 1737379266191799466}
+  - component: {fileID: 8385339436204211337}
+  - component: {fileID: 5415690961806971671}
+  m_Layer: 0
+  m_Name: Inside
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4714298297303864131
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5081712849330077299}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 7422639848170776419}
+  - {fileID: 3656941819983897585}
+  - {fileID: 1227202904280541680}
+  - {fileID: 2059047111453653435}
+  - {fileID: 7394451792387543859}
+  - {fileID: 1345105209880167522}
+  m_Father: {fileID: 7768222829103155002}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &1737379266191799466
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5081712849330077299}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.56, y: 0.012, z: 0.29999998}
+  m_Center: {x: 0, y: 0.006, z: 0.01}
+--- !u!114 &8385339436204211337
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5081712849330077299}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea67a82bb869b11468137f4c39d89f75, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Interaction.HighlightEffect
+  renderers:
+  - {fileID: 4578816121730152503}
+  settings: {fileID: 0}
+  widthScale: 0.4
+  cornerSmoothing: 0
+--- !u!114 &5415690961806971671
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5081712849330077299}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eb38c293eb342e84b902ce2f95507422, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Screening.LostAndFoundBox
+  lostItems: {fileID: 0}
+  playerHands: {fileID: 0}
+  places:
+  - {fileID: 7422639848170776419}
+  - {fileID: 3656941819983897585}
+  - {fileID: 1227202904280541680}
+  - {fileID: 2059047111453653435}
+  - {fileID: 7394451792387543859}
+  - {fileID: 1345105209880167522}
 --- !u!1 &8184659939535651292
 GameObject:
   m_ObjectHideFlags: 0
@@ -343,7 +433,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 7768222829103155002}
+  m_Father: {fileID: 4714298297303864131}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &8188138521103349517
 GameObject:
@@ -374,5 +464,5 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 7768222829103155002}
+  m_Father: {fileID: 4714298297303864131}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}

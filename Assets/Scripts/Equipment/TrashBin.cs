@@ -1,3 +1,4 @@
+using System;
 using CinemaRush.Data;
 using CinemaRush.Interaction;
 using CinemaRush.Player;
@@ -28,6 +29,9 @@ namespace CinemaRush.Kitchen
         private int describedCount = -1;
         private bool describedHolding;
         private string description = string.Empty;
+
+        /// <summary>물건을 버렸을 때. 물건은 이 뒤에 없어진다.</summary>
+        public event Action<ItemInstance> ThrownAway;
 
         public int Count => count;
         public bool IsEmptying => State == EquipState.Working;
@@ -97,6 +101,7 @@ namespace CinemaRush.Kitchen
         {
             if (IsEmptying || IsFull || !CanThrowAway(hands)) return false;
 
+            ThrownAway?.Invoke(hands.Inventory.MainSlot);
             hands.ConsumeMain();
             count++;
             RefreshRubbish();

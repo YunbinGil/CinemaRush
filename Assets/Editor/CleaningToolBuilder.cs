@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using CinemaRush.Data;
 using CinemaRush.Interaction;
+using CinemaRush.Kitchen;
 using CinemaRush.Screening;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -305,6 +306,7 @@ namespace CinemaRush.EditorTools
             finally { Object.DestroyImmediate(root); }
         }
 
+        // 앞면은 당기는 손잡이, 안쪽은 넣는 곳이다. 넣은 물건은 안쪽 바닥보다 위에 있어 따로 조준된다.
         private static void BuildBox()
         {
             const float x = 0.28f, z = 0.16f, height = 0.17f, wall = 0.01f;
@@ -325,17 +327,22 @@ namespace CinemaRush.EditorTools
             try
             {
                 var visual = Visual(root.transform, "LostAndFoundBox", m);
-                AddCollider(visual, new Vector3(0f, height * 0.5f, 0f), new Vector3(x * 2f + 0.02f, height, z * 2f + 0.02f));
+                AddCollider(visual, new Vector3(0f, height * 0.5f, -z), new Vector3(x * 2f + 0.02f, height, 0.026f));
+                var inside = new GameObject("Inside");
+                inside.transform.SetParent(root.transform, false);
+                AddCollider(inside, new Vector3(0f, 0.006f, wall), new Vector3(x * 2f, 0.012f, z * 2f - wall * 2f));
                 var places = new Transform[6];
                 for (int i = 0; i < places.Length; i++)
                 {
                     places[i] = new GameObject($"Place_{i}").transform;
-                    places[i].SetParent(root.transform, false);
+                    places[i].SetParent(inside.transform, false);
                     places[i].localPosition = new Vector3((i % 3 - 1) * 0.165f, i < 3 ? 0.013f : 0.1f, 0f);
                     places[i].localRotation = Quaternion.Euler(0f, 168f + i * 11f % 24f, 0f);
                 }
-                Outline(root, 0.4f);
-                Fill(root.AddComponent<LostAndFoundBox>(), "places", places);
+                Outline(root, 0.4f, visual);
+                Set(root.AddComponent<DrawerBox>(), "slideOffset", new Vector3(0f, 0f, -0.26f));
+                Outline(inside, 0.4f, visual);
+                Fill(inside.AddComponent<LostAndFoundBox>(), "places", places);
                 PrefabUtility.SaveAsPrefabAsset(root, $"{FurnitureFolder}/LostAndFoundBox.prefab");
             }
             finally { Object.DestroyImmediate(root); }
