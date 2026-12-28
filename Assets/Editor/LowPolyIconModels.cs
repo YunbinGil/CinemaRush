@@ -35,6 +35,8 @@ namespace CinemaRush.EditorTools
                 case "Item_sauce_ketchup": Packet(m, Hex("B8262C"), Tomato); break;
                 case "Item_sauce_mustard": Packet(m, Hex("E0A019"), Mustard); break;
                 case "Item_sauce_pickle": Packet(m, Hex("3F8C3A"), Pickle); break;
+                case "Item_sauce_cheese": Packet(m, Hex("EE7F16"), Cheese); break;
+                case "Item_sauce_chili": Packet(m, Hex("7A1824"), Chili); break;
                 case "Item_popcorn_bucket_regular": Bucket(m, 0.62f, 0.45f, 1.45f, 12, false); break;
                 case "Item_popcorn_bucket_large": Bucket(m, 0.82f, 0.58f, 1.55f, 16, false); break;
                 case "Menu_popcorn_regular": Bucket(m, 0.62f, 0.45f, 1.45f, 12, true); break;
@@ -350,6 +352,35 @@ namespace CinemaRush.EditorTools
                     Quaternion.FromToRotation(Vector3.up, delta), new Vector3(1f, delta.magnitude + 0.1f, 1f));
                 m.Lathe(tube, 6, (_, _) => Hex("F2BE22"), matrix, Vector3.one, 0f);
             }
+        }
+
+        // 구멍 난 삼각 치즈 조각
+        private static void Cheese(LowPolyModel m)
+        {
+            Vector3 left = new(-0.36f, -0.02f, -0.46f), right = new(0.36f, -0.02f, -0.46f), back = new(0.2f, 0.28f, -0.4f);
+            Vector3 down = new(0f, -0.26f, 0f);
+            m.Triangle(left, back, right, Hex("FFDC6B"), Vector3.back);
+            m.Quad(left, right, right + down, left + down, Hex("FFB62E"), Vector3.back);
+            foreach (var (x, y, radius) in new[] { (-0.18f, -0.13f, 0.07f), (0.06f, -0.19f, 0.05f), (0.22f, -0.1f, 0.06f) })
+                m.Lathe(new[] { new Vector2(0f, 0f), new Vector2(radius, 0f), new Vector2(radius, 0.015f), new Vector2(0f, 0.015f) },
+                    7, (_, _) => Hex("D9820F"), At(x, y, -0.46f, -90f, 0f, 0f), Vector3.one, 0f);
+        }
+
+        // 끝으로 갈수록 가늘어지는 휜 고추와 꼭지
+        private static void Chili(LowPolyModel m)
+        {
+            Vector2[] path = { new(0.16f, 0.2f), new(0.2f, 0.04f), new(0.1f, -0.14f), new(-0.08f, -0.25f), new(-0.32f, -0.3f) };
+            float[] radius = { 0.13f, 0.12f, 0.095f, 0.06f };
+            for (int i = 0; i < path.Length - 1; i++)
+            {
+                Vector2 delta = path[i + 1] - path[i];
+                Vector2 middle = (path[i] + path[i + 1]) * 0.5f;
+                var matrix = Matrix4x4.TRS(new Vector3(middle.x, middle.y, -0.46f),
+                    Quaternion.FromToRotation(Vector3.up, delta), new Vector3(1f, delta.magnitude + 0.1f, 1f));
+                m.Lathe(Capsule(1f, radius[i]), 7, (_, _) => Hex("D2202A"), matrix, Vector3.one, 0f);
+            }
+            m.Rock(new Vector3(0.15f, 0.25f, -0.47f), new Vector3(0.15f, 0.07f, 0.13f), Hex("3F9438"), new Random(5), 0.05f);
+            m.Lathe(Capsule(0.2f, 0.035f), 5, (_, _) => Hex("2F7429"), At(0.19f, 0.36f, -0.47f, 0f, 0f, -20f), Vector3.one, 0f);
         }
 
         private static void Pickle(LowPolyModel m)

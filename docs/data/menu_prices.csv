@@ -2,9 +2,11 @@
 단품,beer,병맥주,6900
 단품,fanta_pineapple,(PET) 환타 파인,3500
 단품,hotdog,핫도그,5900
+단품,nacho,나초칩,3500
 단품,orange_juice,(PET) 오렌지주스,3500
 단품,popcorn_large,오리지널 팝콘(L),6500
 단품,popcorn_regular,오리지널 팝콘(R),5500
+단품,potato_chips,감자칩,3500
 단품,soda,탄산,3900
 단품,sprite,(PET) 스프라이트,3500
 단품,water,(PET) 생수,2500
@@ -12,3 +14,4 @@
 콤보,combo_double,더블콤보,16900
 콤보,combo_hotdog,핫도그콤보,15900
 콤보,love,러브콤보,13400
+콤보,combo_nacho,나초콤보,16000

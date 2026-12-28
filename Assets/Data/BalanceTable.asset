@@ -132,6 +132,21 @@ MonoBehaviour:
     weight: 1
     minCount: 1
     maxCount: 2
+  - combo: {fileID: 11400000, guid: 1d7f8f625d4f2964ba9a9972fc6ba42e, type: 2}
+    item: {fileID: 0}
+    weight: 2
+    minCount: 1
+    maxCount: 1
+  - combo: {fileID: 0}
+    item: {fileID: 11400000, guid: a3ed158ab84551c40b5cbf1af36163ba, type: 2}
+    weight: 2
+    minCount: 1
+    maxCount: 2
+  - combo: {fileID: 0}
+    item: {fileID: 11400000, guid: cb6d1755e5fd5ae409a5c147e5188511, type: 2}
+    weight: 1
+    minCount: 1
+    maxCount: 2
   minLines: 1
   maxLines: 2
   patienceSeconds: 90

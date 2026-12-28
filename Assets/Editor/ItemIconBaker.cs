@@ -25,6 +25,7 @@ namespace CinemaRush.EditorTools
         private static readonly string[] PrefabIcons =
         {
             "Menu_zero_cola", "Menu_sprite", "Menu_water", "Menu_orange_juice", "Menu_fanta_pineapple", "Menu_beer",
+            "Menu_nacho", "Menu_potato_chips",
         };
         private const float Margin = 1.08f;
 

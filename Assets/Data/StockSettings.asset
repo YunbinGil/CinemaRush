@@ -89,3 +89,19 @@ MonoBehaviour:
     purchaseUnit: 10
     initialStock: 10
     purchasePrice: 20000
+  - item: {fileID: 11400000, guid: f9ed490c8e95d974ba2d1065c8d9a5ad, type: 2}
+    purchaseUnit: 10
+    initialStock: 10
+    purchasePrice: 1000
+  - item: {fileID: 11400000, guid: 257af1e09b921ad46801c7980f31158c, type: 2}
+    purchaseUnit: 10
+    initialStock: 10
+    purchasePrice: 1000
+  - item: {fileID: 11400000, guid: a3ed158ab84551c40b5cbf1af36163ba, type: 2}
+    purchaseUnit: 10
+    initialStock: 10
+    purchasePrice: 10000
+  - item: {fileID: 11400000, guid: cb6d1755e5fd5ae409a5c147e5188511, type: 2}
+    purchaseUnit: 10
+    initialStock: 10
+    purchasePrice: 10000
