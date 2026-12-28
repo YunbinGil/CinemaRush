@@ -44,9 +44,10 @@ namespace CinemaRush.Customers
         [SerializeField] private CustomerAppearance appearance;
         [SerializeField] private CustomerAnimator animator;
         [SerializeField] private ServeResultPopup resultPopup;
-        [Tooltip("평소에는 트리거(문만 감지). 검표를 기다릴 때만 조준할 수 있게 푼다")]
+        [Tooltip("평소에는 트리거(문만 감지). 검표나 물건을 기다릴 때만 조준할 수 있게 푼다")]
         [SerializeField] private CapsuleCollider body;
         [SerializeField] private SeatedArms arms;
+        [SerializeField] private RequestBubble request;
 
         private CustomerSettings settings;
         private CustomerAnimationSet animations;
@@ -65,25 +66,31 @@ namespace CinemaRush.Customers
         private CustomerAnimationSet.Action[] farewell;
         private Vector3 exit;
         private Action<Customer> exited;
-        // 검표를 통과시키면 부를 것. null이면 검표를 기다리지 않는다.
-        private Action passed;
+        // 플레이어가 응대하면 부를 것(검표, 분실물). null이면 기다리는 것이 없다.
+        private Action<PlayerHands> served;
+        private Func<PlayerHands, bool> canServe;
+        private string servePrompt;
+        private InteractKey serveKey;
 
         public CustomerState State { get; private set; }
 
         /// <summary>줄의 자리에 다 걸어가 섰는지.</summary>
         public bool Settled { get; private set; }
 
-        public string KeyHint => "E";
-        public string Description => "티켓 확인 후 통과";
+        public string KeyHint => serveKey == InteractKey.F ? "F" : "E";
+        public string Description => servePrompt;
         public HighlightEffect Highlight => null;
-        public bool CanInteract(PlayerHands hands) => passed != null;
+        public bool CanInteract(PlayerHands hands) => served != null && (canServe == null || canServe(hands));
 
         public bool Interact(PlayerInteractor player, InteractKey key)
         {
-            if (key != InteractKey.E || passed == null) return false;
-            passed();
+            if (key != serveKey || !CanInteract(player.Hands)) return false;
+            served(player.Hands);
             return true;
         }
+
+        /// <summary>머리 위 말풍선. <see cref="CancelAwait"/>가 함께 숨긴다.</summary>
+        public RequestBubble Request => request;
 
         /// <summary>풀에서 꺼낸 직후 부른다. 외형을 새로 고르고 입구에 놓아 켠다.</summary>
         public void Spawn(CustomerSettings customerSettings, CustomerAnimationSet animationSet, PickupCrowd pickupCrowd,
@@ -99,7 +106,7 @@ namespace CinemaRush.Customers
             State = CustomerState.Entering;
             Settled = false;
             StopAllCoroutines();
-            CancelCheck();
+            CancelAwait();
             agent.enabled = true;
             arms.Clear();
 
@@ -135,15 +142,26 @@ namespace CinemaRush.Customers
         public void WalkTo(Vector3 point, Quaternion look, Action onArrived) => Walk(CustomerState.Walking, point, look, onArrived);
 
         /// <summary>검표를 기다린다. 플레이어가 조준해 통과시키면 <paramref name="onPass"/>를 부른다.</summary>
-        public void AwaitCheck(Action onPass)
+        public void AwaitCheck(Action onPass) => Await(InteractKey.E, "티켓 확인 후 통과", null, _ => onPass());
+
+        /// <summary>
+        /// 플레이어의 응대를 기다린다. <paramref name="can"/>이 참일 때(null이면 언제나) 조준하면 <paramref name="prompt"/>가 뜨고,
+        /// <paramref name="key"/>를 누르면 <paramref name="onServed"/>를 부른다.
+        /// </summary>
+        public void Await(InteractKey key, string prompt, Func<PlayerHands, bool> can, Action<PlayerHands> onServed)
         {
-            passed = onPass;
+            serveKey = key;
+            servePrompt = prompt;
+            canServe = can;
+            served = onServed;
             body.isTrigger = false;
         }
 
-        public void CancelCheck()
+        public void CancelAwait()
         {
-            passed = null;
+            served = null;
+            canServe = null;
+            request.Hide();
             body.isTrigger = true;
         }
 

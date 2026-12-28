@@ -42,6 +42,9 @@ namespace CinemaRush.Interaction
         /// <summary>문을 처음 열 때 한 번만 호출한다. 튜토리얼 시작 등에 쓴다.</summary>
         public event Action FirstOpened;
 
+        /// <summary>열리거나 닫히기 시작할 때.</summary>
+        public event Action Toggled;
+
         public bool IsOpen => wantOpen;
         /// <summary>한 번이라도 연 적이 있는지. <see cref="FirstOpened"/>를 늦게 구독할 때 확인한다.</summary>
         public bool OpenedOnce => openedOnce;
@@ -77,6 +80,7 @@ namespace CinemaRush.Interaction
         {
             wantOpen = open;
             if (motion == null) motion = StartCoroutine(Move());
+            Toggled?.Invoke();
             if (!open || openedOnce) return;
             openedOnce = true;
             FirstOpened?.Invoke();

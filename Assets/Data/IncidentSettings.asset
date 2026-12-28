@@ -14,3 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Data.IncidentSettings
   projectorFaultWindow: {x: 35, y: 55}
   projectorFaultLimit: 30
+  ownerDelay: {x: 20, y: 60}
+  unstoredOwnerDelay: {x: 60, y: 90}
+  lastOwnerBeforeClose: 50
+  ownerPatienceSeconds: 60
+  noItemOwnerSeconds: 8

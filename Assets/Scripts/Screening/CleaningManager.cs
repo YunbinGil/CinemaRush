@@ -12,6 +12,7 @@ namespace CinemaRush.Screening
     /// <summary>
     /// 퇴장 청소. 상영이 끝나 손님이 일어난 좌석마다 확률로 바닥을 더럽히거나 시트·분실물을 남기고,
     /// 같은 관의 다음 상영이 시작할 때(없으면 영업이 끝날 때)까지 다 치웠는지를 정산(<see cref="SettlementManager"/>)에 남긴다.
+    /// 남긴 분실물은 <see cref="LostItemManager"/>가 이어서 맡는다.
     /// </summary>
     public class CleaningManager : MonoBehaviour
     {
@@ -22,14 +23,13 @@ namespace CinemaRush.Screening
         [SerializeField] private ScreeningManager screening;
         [SerializeField] private EntryQueue entryQueue;
         [SerializeField] private SettlementManager settlement;
+        [SerializeField] private LostItemManager lostItems;
         [SerializeField] private GameManager gameManager;
         [SerializeField] private TimeManager timeManager;
         [SerializeField] private PlayerHands hands;
 
         // 관마다 마지막 청소 하나. 놓친 것은 다음 청소가 이어받는다.
         private readonly List<CleaningJob> jobs = new List<CleaningJob>();
-        // 오늘 나온 분실물 가운데 보관함에 넣지 않은 것.
-        private readonly List<GameObject> lostItems = new List<GameObject>();
 
         /// <summary>관마다 가장 최근 청소. 끝난 것도 들어 있다.</summary>
         public IReadOnlyList<CleaningJob> Jobs => jobs;
@@ -83,12 +83,6 @@ namespace CinemaRush.Screening
         {
             foreach (var job in jobs)
                 if (job.Sheets.RemoveAll(sheet => sheet.gameObject == view) > 0) Changed?.Invoke(job);
-        }
-
-        /// <summary>분실물을 보관함에 넣었다. 좌석에서 나온 것이 아니면 아무 일도 없다.</summary>
-        public void StoreLostItem(GameObject view)
-        {
-            if (lostItems.Remove(view)) settlement.RecordIncident(IncidentType.LostItem, true);
         }
 
         /// <summary>디버그: 그 관 좌석에 종류별로 하나씩 남긴다.</summary>
@@ -159,7 +153,8 @@ namespace CinemaRush.Screening
             if (kind == SeatEventKind.LostItem)
             {
                 var items = settings.LostItems;
-                lostItems.Add(Spawn(items[Random.Range(0, items.Length)].Prefab, seat, settings.LostItemOffset, Random.Range(0f, 360f)));
+                var data = items[Random.Range(0, items.Length)];
+                lostItems.Register(data, Spawn(data.Prefab, seat, settings.LostItemOffset, Random.Range(0f, 360f)));
                 return;
             }
 
@@ -208,7 +203,6 @@ namespace CinemaRush.Screening
             {
                 foreach (var job in jobs)
                     if (job.IsOpen && job.Remaining > 0) Miss(job);
-                for (int i = 0; i < lostItems.Count; i++) settlement.RecordIncident(IncidentType.LostItem, false);
             }
             else if (next == DayState.Prep) Clear();
         }
@@ -233,8 +227,6 @@ namespace CinemaRush.Screening
                 foreach (var sheet in job.Sheets) Discard(sheet.gameObject);
             }
             jobs.Clear();
-            foreach (var item in lostItems) Discard(item);
-            lostItems.Clear();
         }
 
         // 손에 들고 있을 수도 있으므로 손에서도 뺀다.

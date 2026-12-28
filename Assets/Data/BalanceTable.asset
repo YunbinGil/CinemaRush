@@ -130,3 +130,9 @@ MonoBehaviour:
   cleanDoneStars: 0.1
   cleanMissedStars: -0.2
   dirtySeatStars: -0.05
+  lostReturnedStars: 0.1
+  lostGaveUpStars: -0.1
+  lostThrownStars: -0.2
+  lostLeftStars: -0.2
+  lostReward: {x: 3000, y: 10000}
+  lostRewardStep: 1000
