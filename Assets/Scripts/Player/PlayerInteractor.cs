@@ -97,7 +97,16 @@ namespace CinemaRush.Player
 
         private void Update()
         {
+            // 연출 중에는 조준 안내도 띄우지 않는다.
+            if (controller != null && controller.Frozen)
+            {
+                SetTarget(null);
+                return;
+            }
+
+            // 자세히 보는 중에는 조준 안내가 물건을 덮지 않게 대상을 놓는다.
             var found = FindTarget(out Collider foundCollider, out Vector3 foundPoint);
+            if (hands.IsInspecting) found = null;
             if (found != null)
             {
                 lastSeenTime = Time.time;
@@ -105,7 +114,7 @@ namespace CinemaRush.Player
                 lastHitPoint = foundPoint;
                 SetTarget(found);
             }
-            else if (!ShouldHoldTarget())
+            else if (hands.IsInspecting || !ShouldHoldTarget())
             {
                 SetTarget(null);
             }
@@ -116,7 +125,7 @@ namespace CinemaRush.Player
                 RefreshHover();
             }
 
-            if (controller != null && controller.Stunned)
+            if (controller != null && controller.Locked)
             {
                 StopPlacing();
                 return;
@@ -205,6 +214,12 @@ namespace CinemaRush.Player
             if (key == InteractKey.V && hands.IsInspecting)
             {
                 hands.EndInspect();
+                return true;
+            }
+
+            if (hands.HasMainItem && hands.Inventory.MainSlot.View.TryGetComponent(out IHeldUsedFirst first) && first.UseKey == key)
+            {
+                first.Use(viewCamera.transform);
                 return true;
             }
 

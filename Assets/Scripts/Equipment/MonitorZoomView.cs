@@ -1,7 +1,9 @@
 using System.Collections;
 using CinemaRush.Player;
 using CinemaRush.UI;
+using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
 namespace CinemaRush.Kitchen
@@ -52,7 +54,15 @@ namespace CinemaRush.Kitchen
 
         private void Update()
         {
-            if (current == this && !moving && !SettingsMenuUI.IsOpen && cancelAction.WasPressedThisFrame()) Close();
+            if (current == this && !moving && !SettingsMenuUI.IsOpen && !IsTyping() && cancelAction.WasPressedThisFrame()) Close();
+        }
+
+        // 글자를 치는 중에는 q가 나가기가 아니라 글자다.
+        private static bool IsTyping()
+        {
+            var events = EventSystem.current;
+            return events != null && events.currentSelectedGameObject != null
+                && events.currentSelectedGameObject.TryGetComponent(out TMP_InputField field) && field.isFocused;
         }
 
         public void Open()

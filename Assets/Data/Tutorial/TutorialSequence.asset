@@ -13,6 +13,12 @@ MonoBehaviour:
   m_Name: TutorialSequence
   m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Tutorial.TutorialSequence
   steps:
+  - {fileID: 11400000, guid: 07e15065de705f1488892012e03e6701, type: 2}
+  - {fileID: 11400000, guid: 513bf6cefa24b364fbad34bd34ff1cb0, type: 2}
+  - {fileID: 11400000, guid: 71de088293a127f4a9f0b78361a62c55, type: 2}
+  - {fileID: 11400000, guid: 4ea7a9e9b60c51d4395e67ddb5bb1011, type: 2}
+  - {fileID: 11400000, guid: 932ec4161e4809f4db5061b10451937a, type: 2}
+  - {fileID: 11400000, guid: dfb7b600ec82d3e499fa12ad9d03c47e, type: 2}
   - {fileID: 11400000, guid: 41ea1e3e9f2ee8c439ab2f5dc0985454, type: 2}
   - {fileID: 11400000, guid: 4c421cf52a045144faac2876d00570d7, type: 2}
   - {fileID: 11400000, guid: 15719881e00df4f49bc268209028e398, type: 2}

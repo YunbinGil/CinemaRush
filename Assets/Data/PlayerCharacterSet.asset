@@ -1,0 +1,260 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 58c40e023f125ba46aef7f391c798ee4, type: 3}
+  m_Name: PlayerCharacterSet
+  m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Data.PlayerCharacterSet
+  characters:
+  - portrait: {fileID: 21300000, guid: fbf9a53127868e640a23a9d40c767a4d, type: 3}
+    look: {fileID: 11400000, guid: c8f45abe03afaf64382e5de6232a25e5, type: 2}
+    mesh: SM_Gen_Chr_Street_Female_04
+    hair:
+    - {fileID: 4248136288128711640, guid: 6599356a61fd47a4eaaeed1ac887d65a, type: 3}
+    - {fileID: 7623271299947270949, guid: e19492d4a3b52dd408b1e4d76a214e42, type: 3}
+    body: {fileID: 3169349701071970530, guid: b483452accc2f0e4d905f130aaa38390, type: 3}
+    firstPersonBody: {fileID: 4300000, guid: ce83b4463fb8a17448b2552146e8aa21, type: 2}
+    arms: {fileID: 4300000, guid: d99b6ca3927275744b3a679ec0d7752a, type: 2}
+    materials:
+    - {fileID: 2100000, guid: 2a95f9ff80948c643a57b9e94a98eb3f, type: 2}
+    bones:
+    - Root
+    - Hips
+    - Spine_01
+    - Spine_02
+    - Spine_03
+    - Neck
+    - Head
+    - Eyes
+    - Eyebrows
+    - Jaw
+    - Clavicle_L
+    - Shoulder_L
+    - Elbow_L
+    - Hand_L
+    - Thumb_01_L
+    - Thumb_02_L
+    - Thumb_03_L
+    - IndexFinger_01_L
+    - IndexFinger_02_L
+    - IndexFinger_03_L
+    - IndexFinger_04_L
+    - Finger_01_L
+    - Finger_02_L
+    - Finger_03_L
+    - Finger_04_L
+    - Clavicle_R
+    - Shoulder_R
+    - Elbow_R
+    - Hand_R
+    - Thumb_01_R
+    - Thumb_02_R
+    - Thumb_03_R
+    - IndexFinger_01_R
+    - IndexFinger_02_R
+    - IndexFinger_03_R
+    - IndexFinger_04_R
+    - Finger_01_R
+    - Finger_02_R
+    - Finger_03_R
+    - Finger_04_R
+    - UpperLeg_R
+    - LowerLeg_R
+    - Ankle_R
+    - Ball_R
+    - Toes_R
+    - UpperLeg_L
+    - LowerLeg_L
+    - Ankle_L
+    - Ball_L
+    - Toes_L
+  - portrait: {fileID: 21300000, guid: c73c6e99f4a232b4799f3fb53d65e9fc, type: 3}
+    look: {fileID: 11400000, guid: 30fa25a011dda704eb0668d40312b784, type: 2}
+    mesh: SM_Chr_Business_Male_02
+    hair: []
+    body: {fileID: 4300030, guid: 318840a7e38980943bb4c508fa842265, type: 3}
+    firstPersonBody: {fileID: 4300000, guid: e2f1523af0374724ba4fc6a13206fd34, type: 2}
+    arms: {fileID: 4300000, guid: ebcfb65c5b5e77249ade93c7d13953a9, type: 2}
+    materials:
+    - {fileID: 2100000, guid: 2f834016e53f12c42a12baecd4450e34, type: 2}
+    bones:
+    - Root
+    - Hips
+    - Spine_01
+    - Spine_02
+    - Spine_03
+    - Neck
+    - Head
+    - Eyes
+    - Eyebrows
+    - Jaw
+    - Clavicle_L
+    - Shoulder_L
+    - Elbow_L
+    - Hand_L
+    - Thumb_01_L
+    - Thumb_02_L
+    - Thumb_03_L
+    - IndexFinger_01_L
+    - IndexFinger_02_L
+    - IndexFinger_03_L
+    - IndexFinger_04_L
+    - Finger_01_L
+    - Finger_02_L
+    - Finger_03_L
+    - Finger_04_L
+    - Clavicle_R
+    - Shoulder_R
+    - Elbow_R
+    - Hand_R
+    - Thumb_01_R
+    - Thumb_02_R
+    - Thumb_03_R
+    - IndexFinger_01_R
+    - IndexFinger_02_R
+    - IndexFinger_03_R
+    - IndexFinger_04_R
+    - Finger_01_R
+    - Finger_02_R
+    - Finger_03_R
+    - Finger_04_R
+    - UpperLeg_R
+    - LowerLeg_R
+    - Ankle_R
+    - Ball_R
+    - Toes_R
+    - UpperLeg_L
+    - LowerLeg_L
+    - Ankle_L
+    - Ball_L
+    - Toes_L
+  - portrait: {fileID: 21300000, guid: 82c14a5dbdbe9134db1578315a247835, type: 3}
+    look: {fileID: 11400000, guid: c8f45abe03afaf64382e5de6232a25e5, type: 2}
+    mesh: SM_Gen_Chr_Business_Female_01
+    hair:
+    - {fileID: 5359095326366316309, guid: 6acd4702716c64b49bd8504d04baea3b, type: 3}
+    body: {fileID: -1654547709776274296, guid: b483452accc2f0e4d905f130aaa38390, type: 3}
+    firstPersonBody: {fileID: 4300000, guid: 44b614d8e6ae6f546b7e6804e308ef62, type: 2}
+    arms: {fileID: 4300000, guid: 416f0a9477d4873478efec2bf6470251, type: 2}
+    materials:
+    - {fileID: 2100000, guid: 2a95f9ff80948c643a57b9e94a98eb3f, type: 2}
+    bones:
+    - Root
+    - Hips
+    - Spine_01
+    - Spine_02
+    - Spine_03
+    - Neck
+    - Head
+    - Eyes
+    - Eyebrows
+    - Jaw
+    - Clavicle_L
+    - Shoulder_L
+    - Elbow_L
+    - Hand_L
+    - Thumb_01_L
+    - Thumb_02_L
+    - Thumb_03_L
+    - IndexFinger_01_L
+    - IndexFinger_02_L
+    - IndexFinger_03_L
+    - IndexFinger_04_L
+    - Finger_01_L
+    - Finger_02_L
+    - Finger_03_L
+    - Finger_04_L
+    - Clavicle_R
+    - Shoulder_R
+    - Elbow_R
+    - Hand_R
+    - Thumb_01_R
+    - Thumb_02_R
+    - Thumb_03_R
+    - IndexFinger_01_R
+    - IndexFinger_02_R
+    - IndexFinger_03_R
+    - IndexFinger_04_R
+    - Finger_01_R
+    - Finger_02_R
+    - Finger_03_R
+    - Finger_04_R
+    - UpperLeg_R
+    - LowerLeg_R
+    - Ankle_R
+    - Ball_R
+    - Toes_R
+    - UpperLeg_L
+    - LowerLeg_L
+    - Ankle_L
+    - Ball_L
+    - Toes_L
+  - portrait: {fileID: 21300000, guid: e0fd6f6b6c9cbfb44822e5264aae30e7, type: 3}
+    look: {fileID: 11400000, guid: 30fa25a011dda704eb0668d40312b784, type: 2}
+    mesh: SM_Chr_Business_Male_04
+    hair: []
+    body: {fileID: 4300026, guid: 318840a7e38980943bb4c508fa842265, type: 3}
+    firstPersonBody: {fileID: 4300000, guid: ffe701b7acd55a14fb425e25fecd42bf, type: 2}
+    arms: {fileID: 4300000, guid: ff12f479b2052ca4e8cd2fe06365d877, type: 2}
+    materials:
+    - {fileID: 2100000, guid: 2f834016e53f12c42a12baecd4450e34, type: 2}
+    bones:
+    - Root
+    - Hips
+    - Spine_01
+    - Spine_02
+    - Spine_03
+    - Neck
+    - Head
+    - Eyes
+    - Eyebrows
+    - Jaw
+    - Clavicle_L
+    - Shoulder_L
+    - Elbow_L
+    - Hand_L
+    - Thumb_01_L
+    - Thumb_02_L
+    - Thumb_03_L
+    - IndexFinger_01_L
+    - IndexFinger_02_L
+    - IndexFinger_03_L
+    - IndexFinger_04_L
+    - Finger_01_L
+    - Finger_02_L
+    - Finger_03_L
+    - Finger_04_L
+    - Clavicle_R
+    - Shoulder_R
+    - Elbow_R
+    - Hand_R
+    - Thumb_01_R
+    - Thumb_02_R
+    - Thumb_03_R
+    - IndexFinger_01_R
+    - IndexFinger_02_R
+    - IndexFinger_03_R
+    - IndexFinger_04_R
+    - Finger_01_R
+    - Finger_02_R
+    - Finger_03_R
+    - Finger_04_R
+    - UpperLeg_R
+    - LowerLeg_R
+    - Ankle_R
+    - Ball_R
+    - Toes_R
+    - UpperLeg_L
+    - LowerLeg_L
+    - Ankle_L
+    - Ball_L
+    - Toes_L
+  defaultNickname: "\uAE40\uC218\uD55C\uBB34"
+  maxNicknameLength: 8

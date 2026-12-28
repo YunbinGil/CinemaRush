@@ -1,4 +1,5 @@
 using System.Collections;
+using CinemaRush.Interaction;
 using CinemaRush.Kitchen;
 using CinemaRush.Player;
 using UnityEngine;
@@ -133,6 +134,7 @@ namespace CinemaRush.UI
         private static void SetIcon(Image image, ItemInstance item)
         {
             Sprite sprite = item?.Data.Icon;
+            if (item != null && item.View.TryGetComponent(out IOwnIcon own) && own.Icon != null) sprite = own.Icon;
             image.sprite = sprite;
             image.enabled = sprite != null;
         }

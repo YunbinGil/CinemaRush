@@ -1,6 +1,7 @@
 using CinemaRush.Core;
 using CinemaRush.Data;
 using CinemaRush.Interaction;
+using CinemaRush.Intro;
 using CinemaRush.Kitchen;
 using CinemaRush.Orders;
 using CinemaRush.Player;
@@ -17,6 +18,10 @@ namespace CinemaRush.Tutorial
         public PlayerHands Hands;
         public Popper Popper;
         public BillUI Bill;
+        public BossIntro Boss;
+        public AttendanceMachine Machine;
+        public AttendanceUI Attendance;
+        public ItemData NameTagItem;
 
         /// <summary>튜토리얼 주문. 아직 만들기 전이면 null.</summary>
         public Order Order;

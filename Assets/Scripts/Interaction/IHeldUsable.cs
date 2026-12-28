@@ -10,4 +10,9 @@ namespace CinemaRush.Interaction
         /// <param name="view">보는 카메라. 앞쪽(+Z)이 화면 가운데다.</param>
         void Use(Transform view);
     }
+
+    /// <summary>조준한 대상보다 먼저 키를 받는 도구(명찰 달기가 문 열기에 먹히지 않게).</summary>
+    public interface IHeldUsedFirst : IHeldUsable
+    {
+    }
 }

@@ -17,6 +17,19 @@ namespace CinemaRush.Customers
         }
 
         [SerializeField] private Animator animator;
+        [Header("물건 내밀기(머리 기준, m)")]
+        [Tooltip("팔꿈치가 굽도록 팔 길이보다 가깝고 낮게 둔다")]
+        [SerializeField] private float offerForward = 0.34f;
+        [SerializeField] private float offerDrop = 0.42f;
+        [SerializeField] private float offerSide = 0.08f;
+        [Tooltip("손목에서 물건 중심까지 앞·위로. 위로 편 손바닥에 올려 둔다")]
+        [SerializeField] private float offerReach = 0.1f;
+        [SerializeField] private float offerLift = 0.06f;
+        [Tooltip("물건 윗부분을 뒤로 눕히는 각도. 선 사람이 내려다보기 좋게")]
+        [SerializeField] private float offerTilt = 20f;
+
+        private Transform offered;   // 오른손으로 내밀고 있는 물건
+        private bool rightOnly;
 
         private Arm left;
         private Arm right;
@@ -28,6 +41,7 @@ namespace CinemaRush.Customers
         public void Rest(Vector3 leftWrist, Vector3 rightWrist, float seconds)
         {
             if (left.Upper == null) Collect();
+            rightOnly = false;
             left.Target = leftWrist;
             right.Target = rightWrist;
             goal = 1f;
@@ -35,9 +49,32 @@ namespace CinemaRush.Customers
             enabled = true;
         }
 
+        /// <summary>오른손으로 <paramref name="item"/>을 앞으로 내민다. 물건의 앞면(-Z)은 마주 선 사람을 본다.</summary>
+        public void Offer(Transform item, float seconds)
+        {
+            if (left.Upper == null) Collect();
+            offered = item;
+            rightOnly = true;
+            Transform head = animator.GetBoneTransform(HumanBodyBones.Head);
+            right.Target = head.position + Vector3.down * offerDrop + transform.forward * offerForward
+                + transform.right * offerSide;
+            goal = 1f;
+            speed = 1f / seconds;
+            enabled = true;
+            Carry();
+        }
+
+        private void Carry()
+        {
+            if (offered == null) return;
+            offered.SetPositionAndRotation(right.Hand.position + transform.forward * offerReach + Vector3.up * offerLift,
+                Quaternion.LookRotation(-transform.forward) * Quaternion.Euler(-offerTilt, 0f, 0f));
+        }
+
         /// <summary>손을 클립의 자세로 돌려놓는다.</summary>
         public void Release(float seconds)
         {
+            offered = null;
             goal = 0f;
             speed = 1f / seconds;
         }
@@ -45,6 +82,7 @@ namespace CinemaRush.Customers
         public void Clear()
         {
             weight = goal = 0f;
+            offered = null;
             enabled = false;
         }
 
@@ -79,12 +117,13 @@ namespace CinemaRush.Customers
                 return;
             }
             Apply(weight);
+            Carry();
         }
 
         /// <summary>지금 자세 위에 팔 IK를 <paramref name="amount"/>(0~1)만큼 얹는다.</summary>
         public void Apply(float amount)
         {
-            Solve(left, amount);
+            if (!rightOnly) Solve(left, amount);
             Solve(right, amount);
         }
 
@@ -100,8 +139,10 @@ namespace CinemaRush.Customers
             Vector3 direction = toWrist.normalized;
             float cos = Mathf.Clamp((upper * upper + reach * reach - lower * lower) / (2f * upper * reach), -1f, 1f);
 
-            // 팔꿈치는 뒤·바깥으로 뺀다.
-            Vector3 pole = transform.right * (arm.Side * 0.5f) - transform.forward - transform.up * 0.3f;
+            // 팔꿈치는 뒤·바깥으로 뺀다. 물건을 내밀 때는 겨드랑이를 붙이고 아래로 내린다.
+            Vector3 pole = rightOnly
+                ? transform.right * (arm.Side * 0.2f) - transform.forward * 0.4f - transform.up
+                : transform.right * (arm.Side * 0.5f) - transform.forward - transform.up * 0.3f;
             pole = Vector3.ProjectOnPlane(pole, direction).normalized;
             Vector3 elbow = shoulder + direction * (cos * upper) + pole * (Mathf.Sqrt(1f - cos * cos) * upper);
 
@@ -110,7 +151,7 @@ namespace CinemaRush.Customers
             Flatten(arm, amount);
         }
 
-        // 손가락은 앞으로, 엄지는 몸 안쪽으로 두어 손바닥이 팔걸이를 덮게 한다.
+        // 손가락은 앞으로. 엄지를 몸 안쪽에 두면 손바닥이 팔걸이를 덮고, 바깥에 두면 위를 본다(건네기).
         private void Flatten(in Arm arm, float amount)
         {
             if (arm.Finger == null || arm.Thumb == null) return;
@@ -120,7 +161,7 @@ namespace CinemaRush.Customers
 
             Vector3 axis = (arm.Finger.position - arm.Hand.position).normalized;
             Vector3 thumb = Vector3.ProjectOnPlane(arm.Thumb.position - arm.Hand.position, axis);
-            Vector3 inward = Vector3.ProjectOnPlane(-arm.Side * transform.right, axis);
+            Vector3 inward = Vector3.ProjectOnPlane((rightOnly ? arm.Side : -arm.Side) * transform.right, axis);
             arm.Hand.rotation = Quaternion.AngleAxis(Vector3.SignedAngle(thumb, inward, axis), axis) * arm.Hand.rotation;
             arm.Hand.rotation = Quaternion.Slerp(before, arm.Hand.rotation, amount);
         }
