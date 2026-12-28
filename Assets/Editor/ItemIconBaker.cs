@@ -25,7 +25,7 @@ namespace CinemaRush.EditorTools
         private static readonly string[] PrefabIcons =
         {
             "Menu_zero_cola", "Menu_sprite", "Menu_water", "Menu_orange_juice", "Menu_fanta_pineapple", "Menu_beer",
-            "Menu_nacho", "Menu_potato_chips",
+            "Menu_nacho", "Menu_potato_chips", "Item_name_tag", "Item_name_tag_staff",
         };
         // 프리팹을 찍을 때의 자세. 정면이면 봉지가 납작해 보여 윗면과 옆면이 보이게 돌리고 살짝 기울인다.
         private static readonly Vector3 PrefabTurn = new(-12f, 24f, 0f);
@@ -73,6 +73,15 @@ namespace CinemaRush.EditorTools
             return true;
         }
 
+        /// <summary>프리팹을 <paramref name="prepare"/>로 손본 모습을 <see cref="OutputFolder"/>의 <paramref name="name"/>으로 굽는다.</summary>
+        internal static Sprite BakeVariant(GameObject prefab, string name, System.Action<GameObject> prepare)
+        {
+            string path = $"{OutputFolder}/{name}.png";
+            File.WriteAllBytes(path, Render(prefab, prepare));
+            Import(path);
+            return AssetDatabase.LoadAssetAtPath<Sprite>(path);
+        }
+
         private static void Import(string path)
         {
             AssetDatabase.ImportAsset(path);
@@ -94,13 +103,17 @@ namespace CinemaRush.EditorTools
         internal static byte[] Render(LowPolyModel model) => Render((scene, created) => Spawn(scene, model, created));
 
         // 손에 들었을 때 보이는 면(-Z)을 비스듬히 찍는다.
-        private static byte[] Render(GameObject prefab) => Render((scene, created) =>
+        private static byte[] Render(GameObject prefab, System.Action<GameObject> prepare = null) => Render((scene, created) =>
         {
             var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
+            prepare?.Invoke(go);
             go.transform.SetPositionAndRotation(Vector3.zero, Quaternion.Euler(PrefabTurn) * Quaternion.Euler(0f, 0f, PrefabRoll));
             // 기울인 물건은 경계 상자가 실제 모양보다 커서, 꼭짓점으로 화면을 맞춘다.
             var points = new List<Vector3>();
+            // 3D 글자는 렌더하기 전에 메시를 만들어 둔다.
+            foreach (var text in go.GetComponentsInChildren<TMPro.TMP_Text>()) text.ForceMeshUpdate();
             foreach (var filter in go.GetComponentsInChildren<MeshFilter>())
+                if (filter.sharedMesh != null)
                 foreach (Vector3 vertex in filter.sharedMesh.vertices)
                     points.Add(filter.transform.TransformPoint(vertex));
             return points;

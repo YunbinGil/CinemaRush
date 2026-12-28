@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using CinemaRush.Core;
 using CinemaRush.Customers;
 using CinemaRush.Data;
@@ -28,6 +29,9 @@ namespace CinemaRush.Screening
         [Tooltip("문 앞에 닿는 지점의 순번(0부터). 다음 지점은 문 너머여야 한다")]
         [SerializeField, Min(0)] private int doorPoint;
 
+        // 플레이어를 비켜 지나갈 때 띄우는 거리(m).
+        private const float Clearance = 0.9f;
+
         // 책상에 붙인 자리와 일어날 때 밀려난 자리.
         private Vector3 chairIn;
         private Vector3 chairOut;
@@ -37,6 +41,8 @@ namespace CinemaRush.Screening
 
         /// <summary>불려서 자리를 비운 중인지.</summary>
         public bool Away { get; private set; }
+
+        public Customer Body => body;
 
         /// <summary>플레이어가 불러서 출발할 때.</summary>
         public event Action Called;
@@ -71,6 +77,55 @@ namespace CinemaRush.Screening
             body.Spawn(settings, animations, null, Seat, chair.rotation);
             body.SetGait(data.WalkClip, data.WalkSpeed, data.WalkPlaybackSpeed);
             body.PlaceSeated(Seat, chair.rotation);
+            Wait();
+        }
+
+        /// <summary>자리를 비우고 <paramref name="spot"/>에 선다(첫 출근 맞이).</summary>
+        public void StandAt(Transform spot)
+        {
+            StopAllCoroutines();
+            CloseDoor();
+            Away = true;
+            chair.position = chairOut;
+            // Settle과 달리 앉히지 않는다. Spawn이 서 있는 동작으로 되돌린다.
+            body.Spawn(settings, animations, null, spot.position, spot.rotation);
+            body.SetGait(data.WalkClip, data.WalkSpeed, data.WalkPlaybackSpeed);
+            body.PlaceStanding(spot.position, spot.rotation);
+        }
+
+        /// <summary>
+        /// <see cref="StandAt"/>으로 선 곳에서 문 안쪽 길을 따라 자리로 돌아간다. 맞이 자리는 문 안쪽이어야 한다.
+        /// <paramref name="blocker"/>(플레이어)가 길을 막고 서 있으면 옆으로 돌아간다.
+        /// </summary>
+        public void ReturnFromGreeting(Vector3 blocker)
+        {
+            var way = new List<Vector3>();
+            Vector3 from = body.transform.position;
+            Vector3 to = wayBack[wayBack.Length - 1 - doorPoint];
+            Vector3 along = to - from;
+            along.y = 0f;
+            float length = along.magnitude;
+            along /= length;
+            Vector3 side = Vector3.Cross(Vector3.up, along);
+            Vector3 offset = blocker - from;
+            offset.y = 0f;
+            float ahead = Vector3.Dot(offset, along);
+            float aside = Vector3.Dot(offset, side);
+            if (ahead > 0f && ahead < length && Mathf.Abs(aside) < Clearance)
+            {
+                // 길에서 플레이어가 치우친 쪽의 반대로 비켜 지나간다.
+                Vector3 pass = from + side * (aside + (aside > 0f ? -Clearance : Clearance));
+                way.Add(pass + along * Mathf.Max(0f, ahead - Clearance));
+                way.Add(pass + along * (ahead + Clearance));
+            }
+            for (int i = wayBack.Length - 1 - doorPoint; i < wayBack.Length; i++) way.Add(wayBack[i]);
+            body.WalkRoute(way.ToArray(), _ => { }, SitDown);
+        }
+
+        /// <summary>다른 용건(명찰 건네기)을 마치고 다시 호출을 기다린다.</summary>
+        public void ResumeWaiting()
+        {
+            body.CancelAwait();
             Wait();
         }
 

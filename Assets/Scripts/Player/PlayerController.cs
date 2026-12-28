@@ -33,6 +33,12 @@ namespace CinemaRush.Player
         /// <summary>맞아서 움직이거나 조작할 수 없는 중인지.</summary>
         public bool Stunned => Time.time < stunStart + stunSeconds;
 
+        /// <summary>연출 중이라 시점과 이동을 막은 상태. 커서는 잠긴 채로 둔다.</summary>
+        public bool Frozen { get; set; }
+
+        /// <summary>맞았거나 연출 중이라 조작을 받지 않는지.</summary>
+        public bool Locked => Stunned || Frozen;
+
         private void Awake()
         {
             controller = GetComponent<CharacterController>();
@@ -125,7 +131,7 @@ namespace CinemaRush.Player
         private void Look()
         {
             // 마우스 델타는 프레임 간 이동량이므로 deltaTime을 곱하지 않는다.
-            Vector2 delta = Stunned ? Vector2.zero : lookAction.ReadValue<Vector2>() * UserPrefs.LookSensitivity(settings);
+            Vector2 delta = Locked ? Vector2.zero : lookAction.ReadValue<Vector2>() * UserPrefs.LookSensitivity(settings);
 
             transform.Rotate(0f, delta.x, 0f, Space.Self);
 
@@ -136,7 +142,7 @@ namespace CinemaRush.Player
 
         private void Move()
         {
-            Vector2 input = Stunned ? Vector2.zero : Vector2.ClampMagnitude(moveAction.ReadValue<Vector2>(), 1f);
+            Vector2 input = Locked ? Vector2.zero : Vector2.ClampMagnitude(moveAction.ReadValue<Vector2>(), 1f);
             float speed = sprintAction.IsPressed() ? settings.SprintSpeed : settings.WalkSpeed;
 
             Vector3 target = (transform.right * input.x + transform.forward * input.y) * speed;

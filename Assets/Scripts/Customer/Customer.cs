@@ -289,6 +289,9 @@ namespace CinemaRush.Customers
         /// <summary>머리 위 말풍선으로 말한다.</summary>
         public void Say(string line, float seconds) => speech.Say(line, seconds);
 
+        /// <summary>말풍선을 바로 끈다.</summary>
+        public void Hush() => speech.Hide();
+
         /// <summary>
         /// 맞고 버틴 뒤 <paramref name="opponent"/>에게 발차기를 한다. 발이 닿을 때 <paramref name="onHit"/>을,
         /// 다 차면 하던 난동으로 돌아가며 <paramref name="onDone"/>을 부른다. 그 사이에 떠나보내면 둘 다 부르지 않는다.

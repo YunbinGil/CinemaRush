@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using CinemaRush.Core;
 using CinemaRush.Data;
 using CinemaRush.Interaction;
+using CinemaRush.Intro;
 using CinemaRush.Kitchen;
 using CinemaRush.Orders;
 using CinemaRush.Player;
@@ -20,7 +21,10 @@ namespace CinemaRush.Tutorial
     {
         [SerializeField] private TutorialSequence sequence;
         [SerializeField] private InteractionSettings interaction;
+        [Tooltip("playOnStart를 끄면 이 문을 처음 열 때 도입부를 건너뛴 단계부터 시작한다")]
         [SerializeField] private CabinetDoors startDoor;
+        [Tooltip("게임을 시작하자마자 첫 출근 도입부부터 진행한다. 다른 기능을 시험할 때는 끈다")]
+        [SerializeField] private bool playOnStart = true;
         [SerializeField] private TutorialHUD hud;
 
         [Header("상태")]
@@ -33,6 +37,12 @@ namespace CinemaRush.Tutorial
         [SerializeField] private Popper popper;
         [SerializeField] private BillUI bill;
         [SerializeField] private ReceiptPrinter printer;
+
+        [Header("도입부")]
+        [SerializeField] private BossIntro boss;
+        [SerializeField] private AttendanceMachine machine;
+        [SerializeField] private AttendanceUI attendance;
+        [SerializeField] private IntroSettings intro;
 
         [Tooltip("조건을 확인하는 간격(초)")]
         [SerializeField, Min(0.02f)] private float checkInterval = 0.2f;
@@ -58,33 +68,52 @@ namespace CinemaRush.Tutorial
             context.Popper = popper;
             context.Bill = bill;
             context.Printer = printer;
+            context.Boss = boss;
+            context.Machine = machine;
+            context.Attendance = attendance;
+            context.NameTagItem = intro.NameTag;
         }
 
         private void OnEnable()
         {
-            startDoor.FirstOpened += Begin;
+            startDoor.FirstOpened += BeginFromDoor;
             gameManager.OnDayStarted += HandleDayStarted;
             popper.PopcornBurnt += HandleBurnt;
         }
 
         private void OnDisable()
         {
-            startDoor.FirstOpened -= Begin;
+            startDoor.FirstOpened -= BeginFromDoor;
             gameManager.OnDayStarted -= HandleDayStarted;
             popper.PopcornBurnt -= HandleBurnt;
         }
 
-        /// <summary>첫 단계부터 시작한다. 이미 진행 중이거나 영업 준비 단계가 아니면 아무것도 하지 않는다.</summary>
-        public void Begin()
+        private void Start()
         {
-            if (IsRunning || gameManager.State != DayState.Prep || sequence.Steps.Length == 0) return;
+            if (playOnStart) Begin(0);
+        }
+
+        // 게임 시작과 함께 시작하면 문은 상관없다. 건너뛴 뒤에 문을 열어도 다시 시작하지 않는다.
+        private void BeginFromDoor()
+        {
+            if (playOnStart) return;
+            int first = 0;
+            while (first < sequence.Steps.Length && sequence.Steps[first].Condition is IntroCondition) first++;
+            Begin(first);
+        }
+
+        // 이미 진행 중이거나 영업 준비 단계가 아니면 아무것도 하지 않는다.
+        private void Begin(int first)
+        {
+            if (IsRunning || gameManager.State != DayState.Prep || first >= sequence.Steps.Length) return;
 
             context.Order = null;
             context.PopcornBurnt = false;
             context.RememberHomes();
             prepChecklist.RequireAll = true;
             freshness.Frozen = true;
-            Enter(0);
+            if (sequence.Steps[first].Condition is IntroCondition) boss.Begin();
+            Enter(first);
         }
 
         /// <summary>다음 단계로 넘어간다. 마지막 단계였으면 튜토리얼을 끝낸다.</summary>
@@ -161,6 +190,7 @@ namespace CinemaRush.Tutorial
         {
             ClearHighlights();
             index = -1;
+            boss.Finish();
             popper.SwitchLocked = false;
             prepChecklist.RequireAll = false;
             freshness.Frozen = false;

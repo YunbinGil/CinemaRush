@@ -63,6 +63,32 @@ namespace CinemaRush.EditorTools
             UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(player.scene);
         }
 
+        /// <summary>플레이어 뼈대 <paramref name="bones"/>에 입힐 몸·팔 조각을 <paramref name="suffix"/> 이름으로 저장한다.</summary>
+        public static (Mesh body, Mesh arms) Split(Animator player, Transform[] bones, Mesh source, string suffix)
+        {
+            Part[] boneParts = bones.Select(b => Classify(player, b)).ToArray();
+            int headBone = System.Array.IndexOf(bones, player.GetBoneTransform(HumanBodyBones.Head));
+            float headHeight = source.bindposes[headBone].inverse.MultiplyPoint(Vector3.zero).y;
+            return (Save(Extract(source, boneParts, headHeight, Part.Body), $"{BodyName}_{suffix}"),
+                Save(Extract(source, boneParts, headHeight, Part.Arm), $"{ArmsName}_{suffix}"));
+        }
+
+        private static Mesh Save(Mesh mesh, string name)
+        {
+            if (!AssetDatabase.IsValidFolder(OutputFolder)) AssetDatabase.CreateFolder("Assets/Imported", "Generated");
+            string path = $"{OutputFolder}/{name}.asset";
+            mesh.name = name;
+            var saved = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            if (saved == null)
+            {
+                AssetDatabase.CreateAsset(mesh, path);
+                return mesh;
+            }
+            EditorUtility.CopySerialized(mesh, saved);
+            Object.DestroyImmediate(mesh);
+            return saved;
+        }
+
         private static Part Classify(Animator animator, Transform bone)
         {
             if (bone.IsChildOf(animator.GetBoneTransform(HumanBodyBones.Head))) return Part.Head;
@@ -101,17 +127,7 @@ namespace CinemaRush.EditorTools
         private static SkinnedMeshRenderer Create(GameObject player, SkinnedMeshRenderer source,
             string name, Mesh mesh, int layer)
         {
-            if (!AssetDatabase.IsValidFolder(OutputFolder)) AssetDatabase.CreateFolder("Assets/Imported", "Generated");
-            string path = $"{OutputFolder}/{name}.asset";
-            mesh.name = name;
-            var saved = AssetDatabase.LoadAssetAtPath<Mesh>(path);
-            if (saved == null) AssetDatabase.CreateAsset(mesh, path);
-            else
-            {
-                EditorUtility.CopySerialized(mesh, saved);
-                Object.DestroyImmediate(mesh);
-                mesh = saved;
-            }
+            mesh = Save(mesh, name);
 
             Transform existing = player.transform.Find(name);
             var target = existing != null ? existing.gameObject : new GameObject(name);

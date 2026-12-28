@@ -26,6 +26,21 @@ namespace CinemaRush.Customers
         // 한 번 만든 부착물은 남겨 두고 켜고 끄기만 한다.
         private readonly Dictionary<GameObject, GameObject> attached = new Dictionary<GameObject, GameObject>();
 
+        // 플레이어가 고른 캐릭터의 몸. 손님에게는 쓰지 않는다.
+        private static CustomerLook excludedLook;
+        private static string excludedMesh;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics() => Exclude(null, null);
+
+        public static void Exclude(CustomerLook look, string mesh)
+        {
+            excludedLook = look;
+            excludedMesh = mesh;
+        }
+
+        private bool IsExcluded(int body) => look == excludedLook && look.Bodies[body].mesh == excludedMesh;
+
         /// <summary>지금 켠 몸이 여성인지. 애니메이션 클립을 고를 때 쓴다.</summary>
         public bool Female { get; private set; }
 
@@ -38,12 +53,12 @@ namespace CinemaRush.Customers
         public Outfit Current { get; private set; }
 
         public void Randomize(bool maleOnly = false) =>
-            Apply(Roll(i => maleOnly && look.Bodies[i].female ? 0f : look.Bodies[i].weight));
+            Apply(Roll(i => IsExcluded(i) || maleOnly && look.Bodies[i].female ? 0f : look.Bodies[i].weight));
 
         /// <summary><paramref name="other"/>와 몸이 다른 조합(성별은 가리지 않는다). 남의 신분증 사진에 쓴다. 그런 몸이 없으면 false.</summary>
         public bool TryRollLookalike(Outfit other, out Outfit outfit)
         {
-            float Weight(int i) => i != other.Body ? look.Bodies[i].weight : 0f;
+            float Weight(int i) => i != other.Body && !IsExcluded(i) ? look.Bodies[i].weight : 0f;
 
             float total = 0f;
             for (int i = 0; i < look.Bodies.Length; i++) total += Weight(i);

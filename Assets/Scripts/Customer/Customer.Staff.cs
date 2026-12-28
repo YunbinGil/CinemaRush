@@ -18,6 +18,14 @@ namespace CinemaRush.Customers
             animator.Play(animations.Sit, null);
         }
 
+        /// <summary>NavMesh와 상관없이 <paramref name="position"/>에 세워 둔다.</summary>
+        public void PlaceStanding(Vector3 position, Quaternion look)
+        {
+            StopAllCoroutines();
+            GoOffMesh();
+            transform.SetPositionAndRotation(position, look);
+        }
+
         /// <summary>서 있는 자리에서 <paramref name="look"/>을 보고 돌아선 뒤 <paramref name="seat"/>에 앉고 <paramref name="onSat"/>을 부른다.</summary>
         public void SitBack(Vector3 seat, Quaternion look, float seconds, Action onSat)
         {
@@ -42,6 +50,13 @@ namespace CinemaRush.Customers
             GoOffMesh();
             StartCoroutine(FollowRoute(points, onPassed, onArrived));
         }
+
+        /// <summary>오른손으로 <paramref name="item"/>을 내민다. <see cref="Withdraw"/>까지 물건이 손을 따라온다.</summary>
+        public void HoldOut(Transform item) => arms.Offer(item, OfferSeconds);
+
+        public void Withdraw() => arms.Release(OfferSeconds);
+
+        private const float OfferSeconds = 0.35f;
 
         /// <summary>길에서 벗어나 다시 NavMesh 위를 걷는다.</summary>
         public void ReturnToMesh()

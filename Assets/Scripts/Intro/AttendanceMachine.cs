@@ -1,0 +1,74 @@
+using System;
+using CinemaRush.Core;
+using CinemaRush.Interaction;
+using CinemaRush.Kitchen;
+using CinemaRush.Player;
+using UnityEngine;
+
+namespace CinemaRush.Intro
+{
+    /// <summary>
+    /// 출근 기계. [E]로 들여다보며 캐릭터와 닉네임을 정하고, 정한 뒤에는 [F]로 출근을 확정한다.
+    /// </summary>
+    [RequireComponent(typeof(HighlightEffect))]
+    public class AttendanceMachine : MonoBehaviour, IInteractable
+    {
+        [SerializeField] private MonitorZoomView zoomView;
+        [SerializeField] private AttendanceUI ui;
+        [SerializeField] private GameManager gameManager;
+
+        private HighlightEffect highlight;
+
+        /// <summary>한 번이라도 들여다봤는지.</summary>
+        public bool Viewed { get; private set; }
+        /// <summary>오늘 출근을 확정했는지.</summary>
+        public bool ClockedIn { get; private set; }
+
+        public event Action Clocked;
+
+        private bool CanClockIn => PlayerProfile.Exists && !ClockedIn;
+
+        public string KeyHint => CanClockIn ? "E\nF" : "E";
+        public string Description => CanClockIn ? "캐릭터·닉네임 바꾸기\n출근 확정" : "들여다보기";
+        public HighlightEffect Highlight => highlight != null ? highlight : (highlight = GetComponent<HighlightEffect>());
+
+        private void OnEnable() => gameManager.OnStateChanged += HandleState;
+
+        private void OnDisable() => gameManager.OnStateChanged -= HandleState;
+
+        public bool CanInteract(PlayerHands hands) => true;
+
+        public bool Interact(PlayerInteractor player, InteractKey key)
+        {
+            if (key == InteractKey.F && CanClockIn)
+            {
+                ClockIn();
+                return true;
+            }
+            if (key != InteractKey.E) return false;
+
+            Viewed = true;
+            zoomView.Open();
+            ui.Open();
+            return true;
+        }
+
+        public void MarkViewed() => Viewed = true;
+
+        /// <summary>캐릭터와 닉네임을 정하지 않았으면 아무것도 하지 않는다.</summary>
+        public void ClockIn()
+        {
+            if (!CanClockIn) return;
+            ClockedIn = true;
+            ui.ShowClockedIn();
+            Clocked?.Invoke();
+        }
+
+        private void HandleState(DayState next)
+        {
+            if (next != DayState.Prep) return;
+            ClockedIn = false;
+            ui.ShowIdle();
+        }
+    }
+}

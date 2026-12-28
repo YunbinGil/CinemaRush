@@ -18,6 +18,8 @@ namespace CinemaRush.UI
         [SerializeField, Min(0f)] private float towardCamera = 0.35f;
         [Tooltip("커지며 나타나는 시간(초)")]
         [SerializeField, Min(0.01f)] private float popSeconds = 0.12f;
+        [Tooltip("카메라가 이 거리(m)보다 가까우면 말풍선을 줄이고 낮춰서 화면 밖으로 잘리지 않게 한다")]
+        [SerializeField, Min(0.1f)] private float fullSizeDistance = 3.2f;
 
         private Camera viewCamera;
         private Vector3 fullScale;
@@ -46,9 +48,11 @@ namespace CinemaRush.UI
             }
 
             shown += Time.deltaTime;
-            transform.localScale = fullScale * Mathf.SmoothStep(0f, 1f, shown / popSeconds);
-            Vector3 position = head.position + Vector3.up * height;
             if (viewCamera == null) viewCamera = Camera.main;
+            float near = viewCamera == null ? 1f
+                : Mathf.Clamp(Vector3.Distance(viewCamera.transform.position, head.position) / fullSizeDistance, 0.35f, 1f);
+            transform.localScale = fullScale * (near * Mathf.SmoothStep(0f, 1f, shown / popSeconds));
+            Vector3 position = head.position + Vector3.up * (height * near);
             if (viewCamera != null)
             {
                 position = Vector3.MoveTowards(position, viewCamera.transform.position, towardCamera);

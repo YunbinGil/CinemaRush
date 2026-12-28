@@ -17,6 +17,15 @@ namespace CinemaRush.Customers
         }
 
         [SerializeField] private Animator animator;
+        [Header("물건 내밀기(머리 기준, m)")]
+        [SerializeField] private float offerForward = 0.5f;
+        [SerializeField] private float offerDrop = 0.22f;
+        [Tooltip("손목에서 물건 중심까지 앞·위로. 손가락에 가리지 않게 손끝 위에 둔다")]
+        [SerializeField] private float offerReach = 0.17f;
+        [SerializeField] private float offerLift = 0.05f;
+
+        private Transform offered;   // 오른손으로 내밀고 있는 물건
+        private bool rightOnly;
 
         private Arm left;
         private Arm right;
@@ -28,6 +37,7 @@ namespace CinemaRush.Customers
         public void Rest(Vector3 leftWrist, Vector3 rightWrist, float seconds)
         {
             if (left.Upper == null) Collect();
+            rightOnly = false;
             left.Target = leftWrist;
             right.Target = rightWrist;
             goal = 1f;
@@ -35,9 +45,31 @@ namespace CinemaRush.Customers
             enabled = true;
         }
 
+        /// <summary>오른손으로 <paramref name="item"/>을 앞으로 내민다. 물건의 앞면(-Z)은 마주 선 사람을 본다.</summary>
+        public void Offer(Transform item, float seconds)
+        {
+            if (left.Upper == null) Collect();
+            offered = item;
+            rightOnly = true;
+            Transform head = animator.GetBoneTransform(HumanBodyBones.Head);
+            right.Target = head.position + Vector3.down * offerDrop + transform.forward * offerForward;
+            goal = 1f;
+            speed = 1f / seconds;
+            enabled = true;
+            Carry();
+        }
+
+        private void Carry()
+        {
+            if (offered == null) return;
+            offered.SetPositionAndRotation(right.Hand.position + transform.forward * offerReach + Vector3.up * offerLift,
+                Quaternion.LookRotation(-transform.forward));
+        }
+
         /// <summary>손을 클립의 자세로 돌려놓는다.</summary>
         public void Release(float seconds)
         {
+            offered = null;
             goal = 0f;
             speed = 1f / seconds;
         }
@@ -45,6 +77,7 @@ namespace CinemaRush.Customers
         public void Clear()
         {
             weight = goal = 0f;
+            offered = null;
             enabled = false;
         }
 
@@ -79,12 +112,13 @@ namespace CinemaRush.Customers
                 return;
             }
             Apply(weight);
+            Carry();
         }
 
         /// <summary>지금 자세 위에 팔 IK를 <paramref name="amount"/>(0~1)만큼 얹는다.</summary>
         public void Apply(float amount)
         {
-            Solve(left, amount);
+            if (!rightOnly) Solve(left, amount);
             Solve(right, amount);
         }
 
