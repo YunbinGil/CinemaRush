@@ -102,6 +102,36 @@ MonoBehaviour:
     weight: 2
     minCount: 1
     maxCount: 2
+  - combo: {fileID: 0}
+    item: {fileID: 11400000, guid: 19698146dcbd0b64baa0957d7a1c80f4, type: 2}
+    weight: 1
+    minCount: 1
+    maxCount: 2
+  - combo: {fileID: 0}
+    item: {fileID: 11400000, guid: 030db5dde2d22674eae05fd2193f4068, type: 2}
+    weight: 1
+    minCount: 1
+    maxCount: 2
+  - combo: {fileID: 0}
+    item: {fileID: 11400000, guid: 797e6fa39680b3844a48cb32b3f5fbae, type: 2}
+    weight: 1
+    minCount: 1
+    maxCount: 2
+  - combo: {fileID: 0}
+    item: {fileID: 11400000, guid: 957be666da4eaec4789f62b8a4ef4efa, type: 2}
+    weight: 1
+    minCount: 1
+    maxCount: 2
+  - combo: {fileID: 0}
+    item: {fileID: 11400000, guid: 3e48b997aed5fe149adc01c171e12cd3, type: 2}
+    weight: 1
+    minCount: 1
+    maxCount: 2
+  - combo: {fileID: 0}
+    item: {fileID: 11400000, guid: a7e378d4756396e4d9743e0eff03a6ac, type: 2}
+    weight: 1
+    minCount: 1
+    maxCount: 2
   minLines: 1
   maxLines: 2
   patienceSeconds: 90

@@ -90,7 +90,7 @@ namespace CinemaRush.Orders
             return order;
         }
 
-        /// <summary>주문 후보 중 음료 단품으로 한 잔짜리 주문을 만든다(디버그용). 음료 후보가 없으면 null.</summary>
+        /// <summary>주문 후보 중 탄산 단품으로 한 잔짜리 주문을 만든다(디버그용). 탄산 후보가 없으면 null.</summary>
         public Order CreateDrink()
         {
             foreach (var candidate in balance.Candidates)
@@ -132,10 +132,10 @@ namespace CinemaRush.Orders
             return true;
         }
 
-        /// <summary>접수해 픽업존에 할당한 주문인지. 음료가 든 주문은 디스펜서가 한 대라도 켜져 있어야 한다.</summary>
+        /// <summary>접수해 픽업존에 할당한 주문인지. 탄산이 든 주문은 디스펜서가 한 대라도 켜져 있어야 한다.</summary>
         public bool CanCall(Order order) =>
             order != null && order.State == OrderState.Accepted && zones.ContainsKey(order)
-            && (!order.HasDrink || SodaTower.CanFulfillSoda);
+            && (!order.HasSoda || SodaTower.CanFulfillSoda);
 
         /// <summary>할당한 주문의 손님을 부른다. 누락 품목이 있어도 부를 수 있다.</summary>
         public bool Call(Order order)
@@ -245,12 +245,12 @@ namespace CinemaRush.Orders
         // 디스펜서를 켜거나 끄면 호출할 수 있는 주문이 달라지므로 화면이 다시 읽게 한다.
         private void HandleSodaAvailability() => Changed?.Invoke();
 
-        // 아직 호출하지 않은 음료 주문 수. 디스펜서가 모두 꺼져 있으면 이 수에 따라 느낌표가 뜬다.
+        // 아직 호출하지 않은 탄산 주문 수. 디스펜서가 모두 꺼져 있으면 이 수에 따라 느낌표가 뜬다.
         private void UpdateSodaDemand()
         {
             int count = 0;
             foreach (var order in orders)
-                if (order.State != OrderState.Called && order.HasDrink) count++;
+                if (order.State != OrderState.Called && order.HasSoda) count++;
             SodaTower.SetPendingSodaOrders(count);
         }
 

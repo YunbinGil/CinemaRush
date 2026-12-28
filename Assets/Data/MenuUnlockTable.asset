@@ -19,7 +19,7 @@ MonoBehaviour:
     menus:
     - "\uC624\uB9AC\uC9C0\uB110 \uD31D\uCF58 (R\xB7L)"
     - "\uD0C4\uC0B0"
-    - "PET \uC74C\uB8CC (\uCF5C\uB77C\xB7\uC0AC\uC774\uB2E4\xB7\uBB3C)"
+    - "PET \uC74C\uB8CC (\uC81C\uB85C \uCF5C\uB77C\xB7\uC2A4\uD504\uB77C\uC774\uD2B8\xB7\uC0DD\uC218\xB7\uC624\uB80C\uC9C0\uC8FC\uC2A4)"
     - "\uB098\uCD08\uCE69"
     - "\uD56B\uB3C4\uADF8"
     equipment: []
@@ -59,7 +59,7 @@ MonoBehaviour:
     menus:
     - "\uC5D0\uC774\uB4DC (\uC624\uB80C\uC9C0\xB7\uC790\uBABD\xB7\uCCAD\uD3EC\uB3C4)"
     - "\uBCF5\uC22D\uC544\uC544\uC774\uC2A4\uD2F0"
-    - "\uD658\uD0C0 \xB7 \uCE94\uB9E5\uC8FC"
+    - "\uD658\uD0C0 \xB7 \uBCD1\uB9E5\uC8FC"
     equipment:
     - "\uC81C\uBE59\uAE30"
     - "\uB0C9\uC7A5\uACE0"
