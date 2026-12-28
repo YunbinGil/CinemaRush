@@ -15,6 +15,8 @@ namespace CinemaRush.Data
             public CustomerLook look;
             [Tooltip("look의 몸 메시 이름")]
             public string mesh;
+            [Tooltip("머리에 씌우는 부착물(머리카락 등). 머리카락이 몸 메시에 없는 팩만 채운다")]
+            public GameObject[] hair;
             [Header("플레이어에게 입히는 값. CinemaRush/튜토리얼 도입부 만들기가 채운다")]
             public Mesh body;
             public Mesh firstPersonBody;

@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 02dd061e4602ff9409a26ac0f66729f1
+guid: 82c14a5dbdbe9134db1578315a247835
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -4547165177006747498
-    second: Portrait_SM_Chr_Business_Female_02_0
+      213: -9128594299514349872
+    second: Portrait_SM_Gen_Chr_Business_Female_01_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -102,7 +102,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Portrait_SM_Chr_Business_Female_02_0
+      name: Portrait_SM_Gen_Chr_Business_Female_01_0
       rect:
         serializedVersion: 2
         x: 0
@@ -117,8 +117,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 6909c790d5935e0c0800000000000000
-      internalID: -4547165177006747498
+      spriteID: 0d69ac699d7b05180800000000000000
+      internalID: -9128594299514349872
       vertices: []
       indices: 
       edges: []

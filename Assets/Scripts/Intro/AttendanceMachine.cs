@@ -68,7 +68,7 @@ namespace CinemaRush.Intro
         {
             if (next != DayState.Prep) return;
             ClockedIn = false;
-            ui.ShowIdle();
+            ui.ResetDay();
         }
     }
 }

@@ -41,12 +41,12 @@ namespace CinemaRush.EditorTools
         private const int PortraitSize = 512;
 
         // 손님 외형 가운데 플레이어로 고를 수 있는 몸.
-        private static readonly (string look, string mesh)[] Characters =
+        private static readonly (string look, string mesh, string[] hair)[] Characters =
         {
-            ("Assets/Data/CustomerLook_Office.asset", "SM_Chr_Business_Male_02"),
-            ("Assets/Data/CustomerLook_Office.asset", "SM_Chr_Business_Female_02"),
-            ("Assets/Data/CustomerLook_Office.asset", "SM_Chr_Developer_Male_01"),
-            ("Assets/Data/CustomerLook_Office.asset", "SM_Chr_Developer_Female_01"),
+            ("Assets/Data/CustomerLook_Generic.asset", "SM_Gen_Chr_Street_Female_04", new[] { "SM_Gen_Chr_Attach_Hair_06", "SM_Gen_Chr_Attach_Ponytail_01" }),
+            ("Assets/Data/CustomerLook_Office.asset", "SM_Chr_Business_Male_02", new string[0]),
+            ("Assets/Data/CustomerLook_Generic.asset", "SM_Gen_Chr_Business_Female_01", new[] { "SM_Gen_Chr_Attach_Hair_04" }),
+            ("Assets/Data/CustomerLook_Office.asset", "SM_Chr_Business_Male_04", new string[0]),
         };
 
         private static readonly (string id, IntroCondition.Milestone milestone, string text, string highlight)[] Steps =
@@ -146,7 +146,7 @@ namespace CinemaRush.EditorTools
             {
                 var look = AssetDatabase.LoadAssetAtPath<CustomerLook>(Characters[i].look);
                 string path = $"{PortraitFolder}/Portrait_{Characters[i].mesh}.png";
-                File.WriteAllBytes(path, RenderPortrait(look, Characters[i].mesh));
+                File.WriteAllBytes(path, RenderPortrait(look, Characters[i].mesh, Characters[i].hair));
                 AssetDatabase.ImportAsset(path);
                 var importer = (TextureImporter)AssetImporter.GetAtPath(path);
                 importer.textureType = TextureImporterType.Sprite;
@@ -158,6 +158,7 @@ namespace CinemaRush.EditorTools
                 entry.FindPropertyRelative("portrait").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Sprite>(path);
                 entry.FindPropertyRelative("look").objectReferenceValue = look;
                 entry.FindPropertyRelative("mesh").stringValue = Characters[i].mesh;
+                Fill(entry.FindPropertyRelative("hair"), System.Array.ConvertAll(Characters[i].hair, x => HairPrefab(look, x)));
             }
             so.ApplyModifiedProperties();
             return set;
@@ -170,14 +171,14 @@ namespace CinemaRush.EditorTools
             var animator = player.GetComponent<Animator>();
             var skeleton = new System.Collections.Generic.Dictionary<string, Transform>();
             foreach (var bone in player.GetComponentsInChildren<Transform>(true)) skeleton.TryAdd(bone.name, bone);
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Characters/Customer_Office.prefab");
 
             var so = new SerializedObject(set);
             var list = so.FindProperty("characters");
             for (int i = 0; i < Characters.Length; i++)
             {
-                var (lookPath, mesh) = Characters[i];
+                var (lookPath, mesh, _) = Characters[i];
                 var look = AssetDatabase.LoadAssetAtPath<CustomerLook>(lookPath);
+                var prefab = CustomerPrefab(look);
                 var renderer = System.Array.Find(prefab.GetComponentsInChildren<SkinnedMeshRenderer>(true), r => r.name == mesh);
                 var names = new string[renderer.bones.Length];
                 var bones = new Transform[names.Length];
@@ -211,6 +212,7 @@ namespace CinemaRush.EditorTools
                 component = player.AddComponent<CinemaRush.Player.PlayerBody>();
             var wiring = new SerializedObject(component);
             Set(wiring, "characters", set);
+            Set(wiring, "head", animator.GetBoneTransform(HumanBodyBones.Head));
             Set(wiring, "fullBody", System.Array.Find(renderers, r => !r.name.StartsWith("FP_")));
             Set(wiring, "firstPersonBody", System.Array.Find(renderers, r => r.name == "FP_Body"));
             Set(wiring, "firstPersonArms", System.Array.Find(renderers, r => r.name == "FP_Arms"));
@@ -226,21 +228,41 @@ namespace CinemaRush.EditorTools
             for (int i = 0; i < values.Length; i++) property.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
         }
 
+        // 외형 데이터마다 그 몸들이 든 손님 프리팹이 따로 있다(CustomerLook_Office → Customer_Office).
+        private static GameObject CustomerPrefab(CustomerLook look) => AssetDatabase.LoadAssetAtPath<GameObject>(
+            $"Assets/Prefabs/Characters/{look.name.Replace("CustomerLook_", "Customer_")}.prefab");
+
+        private static bool FindItem(CustomerLook look, string prefab, out int slot, out int item)
+        {
+            item = -1;
+            for (slot = 0; slot < look.Slots.Length && prefab != null; slot++)
+            {
+                item = System.Array.FindIndex(look.Slots[slot].items, x => x.prefab != null && x.prefab.name == prefab);
+                if (item >= 0) return true;
+            }
+            return false;
+        }
+
+        private static GameObject HairPrefab(CustomerLook look, string prefab) =>
+            FindItem(look, prefab, out int slot, out int item) ? look.Slots[slot].items[item].prefab : null;
+
         // 손님 프리팹에 그 몸을 입혀 가슴 위를 조금 비스듬히 찍는다.
-        private static byte[] RenderPortrait(CustomerLook look, string mesh)
+        private static byte[] RenderPortrait(CustomerLook look, string mesh, string[] hair)
         {
             var scene = EditorSceneManager.NewPreviewScene();
             var target = new RenderTexture(PortraitSize, PortraitSize, 24, RenderTextureFormat.ARGB32) { antiAliasing = 8 };
             try
             {
-                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Characters/Customer_Office.prefab");
-                var customer = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
+                var customer = (GameObject)PrefabUtility.InstantiatePrefab(CustomerPrefab(look), scene);
                 customer.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
                 foreach (var canvas in customer.GetComponentsInChildren<Canvas>(true)) canvas.gameObject.SetActive(false);
 
                 var appearance = customer.GetComponent<CustomerAppearance>();
                 int body = System.Array.FindIndex(look.Bodies, b => b.mesh == mesh);
-                appearance.Apply(new Outfit(body));
+                var outfit = new Outfit(body);
+                foreach (var name in hair)
+                    if (FindItem(look, name, out int slot, out int item)) outfit.Items.Add((slot, item));
+                appearance.Apply(outfit);
 
                 var animations = AssetDatabase.LoadAssetAtPath<CustomerAnimationSet>("Assets/Data/CustomerAnimationSet.asset");
                 var animator = customer.GetComponentInChildren<Animator>();

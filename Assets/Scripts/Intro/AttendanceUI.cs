@@ -43,6 +43,8 @@ namespace CinemaRush.Intro
         [SerializeField, Min(0f)] private float closeDelay = 1.4f;
 
         private int selected;
+        // 출근을 확정한 날에는 화면을 다시 열었다 나가도 "출근 완료"가 남는다.
+        private bool clockedIn;
 
         private void Awake()
         {
@@ -84,15 +86,23 @@ namespace CinemaRush.Intro
             Show(idlePanel);
             bool exists = PlayerProfile.Exists;
             title.text = "출근 기록기";
-            idleText.text = exists ? $"{PlayerProfile.Nickname} 님" : "얼굴을 인식해 주세요";
+            idleText.text = !exists ? "얼굴을 인식해 주세요"
+                : clockedIn ? $"{PlayerProfile.Nickname} 님\n출근 완료!" : $"{PlayerProfile.Nickname} 님";
             portrait.enabled = exists;
             if (exists) ShowPortrait(PlayerProfile.Character);
         }
 
         public void ShowClockedIn()
         {
+            clockedIn = true;
             ShowIdle();
-            idleText.text = $"{PlayerProfile.Nickname} 님\n출근 완료!";
+        }
+
+        /// <summary>새 영업일: 출근 전 화면으로 되돌린다.</summary>
+        public void ResetDay()
+        {
+            clockedIn = false;
+            ShowIdle();
         }
 
         /// <summary>디버그·건너뛰기용: 화면을 거치지 않고 처음 캐릭터와 기본 닉네임으로 정한다.</summary>
