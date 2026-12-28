@@ -18,3 +18,7 @@ water,(PET) 생수,10,10,5000
 orange_juice,(PET) 오렌지주스,10,10,10000
 fanta_pineapple,(PET) 환타 파인,10,10,10000
 beer,병맥주,10,10,20000
+sauce_cheese,치즈 소스,10,10,1000
+sauce_chili,칠리 소스,10,10,1000
+nacho,나초칩,10,10,10000
+potato_chips,감자칩,10,10,10000

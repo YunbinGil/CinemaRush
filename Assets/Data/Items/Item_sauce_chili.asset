@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a96a93880ca37514f93b7ceae53db7a1, type: 3}
+  m_Name: Item_sauce_chili
+  m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Data.ItemData
+  id: sauce_chili
+  displayName: "\uCE60\uB9AC \uC18C\uC2A4"
+  kind: 3
+  canInspect: 0
+  prefab: {fileID: 3479880122294365983, guid: 183c2d24aaae4484fb6ca5548f68562d, type: 3}
+  icon: {fileID: 21300000, guid: 19c4f7bc0e3bbbf48994df1058258ebb, type: 3}
+  shelfLifeSeconds: 0

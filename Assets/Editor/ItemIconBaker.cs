@@ -25,7 +25,11 @@ namespace CinemaRush.EditorTools
         private static readonly string[] PrefabIcons =
         {
             "Menu_zero_cola", "Menu_sprite", "Menu_water", "Menu_orange_juice", "Menu_fanta_pineapple", "Menu_beer",
+            "Menu_nacho", "Menu_potato_chips",
         };
+        // 프리팹을 찍을 때의 자세. 정면이면 봉지가 납작해 보여 윗면과 옆면이 보이게 돌리고 살짝 기울인다.
+        private static readonly Vector3 PrefabTurn = new(-12f, 24f, 0f);
+        private const float PrefabRoll = -12f;
         private const float Margin = 1.08f;
 
         [MenuItem("CinemaRush/아이템 아이콘 굽기")]
@@ -89,17 +93,16 @@ namespace CinemaRush.EditorTools
 
         internal static byte[] Render(LowPolyModel model) => Render((scene, created) => Spawn(scene, model, created));
 
-        // 손에 들었을 때 보이는 면(-Z)을 찍는다.
+        // 손에 들었을 때 보이는 면(-Z)을 비스듬히 찍는다.
         private static byte[] Render(GameObject prefab) => Render((scene, created) =>
         {
             var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
-            go.transform.position = Vector3.zero;
+            go.transform.SetPositionAndRotation(Vector3.zero, Quaternion.Euler(PrefabTurn) * Quaternion.Euler(0f, 0f, PrefabRoll));
+            // 기울인 물건은 경계 상자가 실제 모양보다 커서, 꼭짓점으로 화면을 맞춘다.
             var points = new List<Vector3>();
-            foreach (var renderer in go.GetComponentsInChildren<MeshRenderer>())
-            {
-                points.Add(renderer.bounds.min);
-                points.Add(renderer.bounds.max);
-            }
+            foreach (var filter in go.GetComponentsInChildren<MeshFilter>())
+                foreach (Vector3 vertex in filter.sharedMesh.vertices)
+                    points.Add(filter.transform.TransformPoint(vertex));
             return points;
         });
 
