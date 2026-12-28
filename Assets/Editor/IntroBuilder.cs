@@ -516,7 +516,11 @@ namespace CinemaRush.EditorTools
             // 앞면(-Z)이 플레이어가 보는 쪽을 향하게 세워 가슴 표면에 붙인다.
             var spots = new Vector3[characters.Characters.Length];
             for (int i = 0; i < spots.Length; i++)
-                spots[i] = chest.InverseTransformPoint(player.TransformPoint(ChestSpot(characters.Characters[i].body)));
+            {
+                var character = characters.Characters[i];
+                bool female = System.Array.Find(character.look.Bodies, x => x.mesh == character.mesh).female;
+                spots[i] = chest.InverseTransformPoint(player.TransformPoint(ChestSpot(character.body, female)));
+            }
             root.SetPositionAndRotation(chest.TransformPoint(spots[0]), player.rotation * Quaternion.Euler(0f, 180f, 0f));
             root.localScale = Vector3.one * 0.75f;
             root.SetParent(chest, true);
@@ -533,9 +537,11 @@ namespace CinemaRush.EditorTools
         }
 
         // 왼쪽 가슴에서 명찰이 덮는 범위의 가장 튀어나온 곳에 붙여야 옷에 파묻히지 않는다(플레이어 기준, m).
-        private static Vector3 ChestSpot(Mesh body)
+        private static Vector3 ChestSpot(Mesh body, bool female)
         {
-            const float X = -0.085f, Y = 1.27f, HalfWidth = 0.035f, HalfHeight = 0.03f;
+            // 여자 몸은 같은 높이에 달면 낮아 보여 쇄골 쪽으로 올린다.
+            float Y = female ? 1.32f : 1.27f;
+            const float X = -0.085f, HalfWidth = 0.035f, HalfHeight = 0.03f;
             float front = 0f;
             foreach (Vector3 v in body.vertices)
                 if (Mathf.Abs(v.x - X) < HalfWidth + 0.02f && Mathf.Abs(v.y - Y) < HalfHeight + 0.02f)

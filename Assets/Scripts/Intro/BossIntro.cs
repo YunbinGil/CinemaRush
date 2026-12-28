@@ -1,4 +1,5 @@
 using System.Collections;
+using CinemaRush.Core;
 using CinemaRush.Data;
 using CinemaRush.Interaction;
 using CinemaRush.Player;
@@ -115,6 +116,7 @@ namespace CinemaRush.Intro
                 return;
             }
             Give(settings.NameTag);
+            PlayerProfile.Lock();
             MarkBadgeReceived();
         }
 

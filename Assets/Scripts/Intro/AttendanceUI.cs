@@ -70,9 +70,14 @@ namespace CinemaRush.Intro
             if (!idlePanel.activeSelf && !MonitorZoomView.IsOpen) ShowIdle();
         }
 
-        /// <summary>캐릭터 고르기부터 시작한다.</summary>
+        /// <summary>캐릭터 고르기부터 시작한다. 명찰을 받은 뒤에는 대기 화면만 보여 준다.</summary>
         public void Open()
         {
+            if (PlayerProfile.Locked)
+            {
+                ShowIdle();
+                return;
+            }
             StopAllCoroutines();
             selected = PlayerProfile.Character;
             title.text = "얼굴을 인식합니다";

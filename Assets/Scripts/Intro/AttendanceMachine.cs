@@ -9,6 +9,7 @@ namespace CinemaRush.Intro
 {
     /// <summary>
     /// 출근 기계. [E]로 들여다보며 캐릭터와 닉네임을 정하고, 정한 뒤에는 [F]로 출근을 확정한다.
+    /// 명찰을 받은 뒤에는 바꿀 수 없고 들여다보기만 한다.
     /// </summary>
     [RequireComponent(typeof(HighlightEffect))]
     public class AttendanceMachine : MonoBehaviour, IInteractable
@@ -29,7 +30,8 @@ namespace CinemaRush.Intro
         private bool CanClockIn => PlayerProfile.Exists && !ClockedIn;
 
         public string KeyHint => CanClockIn ? "E\nF" : "E";
-        public string Description => CanClockIn ? "캐릭터·닉네임 바꾸기\n출근 확정" : "들여다보기";
+        public string Description => !CanClockIn ? "들여다보기"
+            : PlayerProfile.Locked ? "들여다보기\n출근 확정" : "캐릭터·닉네임 바꾸기\n출근 확정";
         public HighlightEffect Highlight => highlight != null ? highlight : (highlight = GetComponent<HighlightEffect>());
 
         private void OnEnable() => gameManager.OnStateChanged += HandleState;
