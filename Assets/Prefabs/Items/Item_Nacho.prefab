@@ -123,6 +123,7 @@ GameObject:
   - component: {fileID: 5215784520340725199}
   - component: {fileID: 4383621696164135380}
   - component: {fileID: 6104569022779718610}
+  - component: {fileID: 1533807327570436303}
   m_Layer: 0
   m_Name: Item_Nacho
   m_TagString: Untagged
@@ -175,3 +176,17 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Interaction.ItemPickup
   item: {fileID: 11400000, guid: a3ed158ab84551c40b5cbf1af36163ba, type: 2}
+--- !u!114 &1533807327570436303
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8505505938336193878}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 21f04f213e9d79e43ad0110030f1dd9e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Interaction.HeldPose
+  position: {x: 0, y: 0.025, z: 0.09}
+  euler: {x: 0, y: 0, z: 0}
