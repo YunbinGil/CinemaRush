@@ -335,7 +335,7 @@ namespace CinemaRush.UI
             rewardText.text = Signed(reward);
             suppliesText.text = Signed(ledger.Total(MoneySource.Supplies));
             wagesText.text = Signed(ledger.Total(MoneySource.Wages));
-            fixedCostText.text = Signed(ledger.Total(MoneySource.FixedCost));
+            fixedCostText.text = Signed(ledger.Total(MoneySource.FixedCost) + ledger.Total(MoneySource.Investment));
             netText.text = Signed(net);
 
             var stampColor = net > 0 ? stampGood : net < 0 ? stampBad : stampEven;

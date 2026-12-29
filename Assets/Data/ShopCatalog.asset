@@ -1,0 +1,246 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e803e1d7270c7a44cb8d909cfc5ac81f, type: 3}
+  m_Name: ShopCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Data.ShopCatalog
+  entries:
+  - id: room1
+    category: 0
+    title: "1\uAD00 \xB7 \uC77C\uBC18 40\uC11D"
+    effect: "\uD2F0\uCF13 \uAE30\uBCF8\uAC00 (\xD71)"
+    price: 0
+    dailyWage: 0
+    picture: {fileID: 21300000, guid: 28ee220d370303241868acb4c04aa62f, type: 3}
+    machine: 
+    available: 1
+    ownedAtStart: 1
+    room: 0
+  - id: room2
+    category: 0
+    title: "2\uAD00 \xB7 \uC77C\uBC18 56\uC11D"
+    effect: "\uB450 \uAD00\uC5D0\uC11C \uB3D9\uC2DC \uC0C1\uC601\n\uD2F0\uCF13 \uB9E4\uCD9C \uCD5C\uB300 2\uBC30"
+    price: 200000
+    dailyWage: 0
+    picture: {fileID: 21300000, guid: 28ee220d370303241868acb4c04aa62f, type: 3}
+    machine: 
+    available: 1
+    ownedAtStart: 0
+    room: 1
+  - id: room3
+    category: 0
+    title: "3\uAD00 \xB7 \uD2B9\uBCC4\uAD00 18\uC11D"
+    effect: "\uD2F0\uCF13\uAC12 2\uBC30"
+    price: 450000
+    dailyWage: 0
+    picture: {fileID: 21300000, guid: 32f352ff80c8a0b4b85c4d28b85f39b8, type: 3}
+    machine: 
+    available: 0
+    ownedAtStart: 0
+    room: 2
+  - id: popper
+    category: 1
+    title: "\uD31D\uD37C\uAE30"
+    effect: 
+    price: 0
+    dailyWage: 0
+    picture: {fileID: 21300000, guid: 8c98795809eeeef4196d6756b1a97321, type: 3}
+    machine: 
+    available: 1
+    ownedAtStart: 1
+    room: 0
+  - id: fryer
+    category: 1
+    title: "\uD280\uAE40\uAE30"
+    effect: 
+    price: 0
+    dailyWage: 0
+    picture: {fileID: 21300000, guid: 7776bdb3422b75a4a8293fc2e0175d66, type: 3}
+    machine: 
+    available: 1
+    ownedAtStart: 1
+    room: 0
+  - id: microwave
+    category: 1
+    title: "\uC804\uC790\uB808\uC778\uC9C0"
+    effect: 
+    price: 0
+    dailyWage: 0
+    picture: {fileID: 0}
+    machine: 
+    available: 1
+    ownedAtStart: 1
+    room: 0
+  - id: fridge
+    category: 1
+    title: "\uB0C9\uC7A5\uACE0"
+    effect: 
+    price: 0
+    dailyWage: 0
+    picture: {fileID: 0}
+    machine: 
+    available: 1
+    ownedAtStart: 1
+    room: 0
+  - id: popper2
+    category: 1
+    title: "\uD31D\uD37C\uAE30 2\uD638"
+    effect: "1\uCC28 \uD574\uAE08 \uC870\uAC74\n\uB450 \uB300\uB85C \uB3D9\uC2DC\uC5D0 \uC870\uB9AC"
+    price: 50000
+    dailyWage: 0
+    picture: {fileID: 21300000, guid: 8c98795809eeeef4196d6756b1a97321, type: 3}
+    machine: 
+    available: 0
+    ownedAtStart: 0
+    room: 0
+  - id: warmer
+    category: 1
+    title: "\uD31D\uCF58 \uC6CC\uBA38\uAE30"
+    effect: "2\uCC28 \uD574\uAE08 \uC870\uAC74\n\uAC08\uB9AD \uD31D\uCF58"
+    price: 30000
+    dailyWage: 0
+    picture: {fileID: 21300000, guid: ceb3d75929aedd34fa624787540767db, type: 3}
+    machine: 
+    available: 0
+    ownedAtStart: 0
+    room: 0
+  - id: coffee
+    category: 1
+    title: "\uCEE4\uD53C\uBA38\uC2E0"
+    effect: "3\uCC28 \uD574\uAE08 \uC870\uAC74\n\uCEE4\uD53C"
+    price: 60000
+    dailyWage: 0
+    picture: {fileID: 21300000, guid: 0e076d96073bcc14cb481f1e6a1d7b65, type: 3}
+    machine: 
+    available: 0
+    ownedAtStart: 0
+    room: 0
+  - id: ice
+    category: 1
+    title: "\uC81C\uBE59\uAE30"
+    effect: "4\uCC28 \uD574\uAE08 \uC870\uAC74\n\uC5D0\uC774\uB4DC"
+    price: 40000
+    dailyWage: 0
+    picture: {fileID: 21300000, guid: 6908ba5b4d06d6f4591d7015cc15edfa, type: 3}
+    machine: 
+    available: 0
+    ownedAtStart: 0
+    room: 0
+  - id: grill
+    category: 1
+    title: "\uAD6C\uC774\uAE30"
+    effect: "5\uCC28 \uD574\uAE08 \uC870\uAC74\n\uAD6C\uC6B4 \uC624\uC9D5\uC5B4"
+    price: 70000
+    dailyWage: 0
+    picture: {fileID: 21300000, guid: 1dec09e70a90c9e4c807b5d680311ed2, type: 3}
+    machine: 
+    available: 0
+    ownedAtStart: 0
+    room: 0
+  - id: tea
+    category: 1
+    title: "\uC628\uC218\uAE30\xB7\uD2F0\uBC31"
+    effect: "6\uCC28 \uD574\uAE08 \uC870\uAC74\n\uCC28"
+    price: 30000
+    dailyWage: 0
+    picture: {fileID: 21300000, guid: a14332ab931b93645852e47385012aa5, type: 3}
+    machine: 
+    available: 0
+    ownedAtStart: 0
+    room: 0
+  - id: popper_size
+    category: 2
+    title: "\uC6A9\uB7C9"
+    effect: "\uD55C \uBC88\uC5D0 8 \u2192 10 \uB77C\uC9C0\uBD84"
+    price: 30000
+    dailyWage: 0
+    picture: {fileID: 21300000, guid: 8c98795809eeeef4196d6756b1a97321, type: 3}
+    machine: popper
+    available: 0
+    ownedAtStart: 0
+    room: 0
+  - id: popper_time
+    category: 2
+    title: "\uC870\uB9AC \uC2DC\uAC04"
+    effect: "\uD280\uAE30\uB294 \uC18D\uB3C4 \uC99D\uAC00"
+    price: 30000
+    dailyWage: 0
+    picture: {fileID: 21300000, guid: 8c98795809eeeef4196d6756b1a97321, type: 3}
+    machine: popper
+    available: 0
+    ownedAtStart: 0
+    room: 0
+  - id: popper_grace
+    category: 2
+    title: "\uD0C0\uAE30 \uC804 \uC720\uC608"
+    effect: "\uD0C0\uAE30\uAE4C\uC9C0 \uC5EC\uC720 \uC2DC\uAC04 \uC99D\uAC00"
+    price: 30000
+    dailyWage: 0
+    picture: {fileID: 21300000, guid: 8c98795809eeeef4196d6756b1a97321, type: 3}
+    machine: popper
+    available: 0
+    ownedAtStart: 0
+    room: 0
+  - id: popper_clean
+    category: 2
+    title: "\uCCAD\uC18C \uC2DC\uAC04"
+    effect: "\uD0C4 \uC1A5 \uCCAD\uC18C \uC2DC\uAC04 \uB2E8\uCD95"
+    price: 20000
+    dailyWage: 0
+    picture: {fileID: 21300000, guid: 8c98795809eeeef4196d6756b1a97321, type: 3}
+    machine: popper
+    available: 0
+    ownedAtStart: 0
+    room: 0
+  - id: fryer_grace
+    category: 2
+    title: "\uD0C0\uAE30 \uC804 \uC720\uC608"
+    effect: "\uD0C0\uAE30\uAE4C\uC9C0 \uC5EC\uC720 \uC2DC\uAC04 \uC99D\uAC00"
+    price: 30000
+    dailyWage: 0
+    picture: {fileID: 21300000, guid: 7776bdb3422b75a4a8293fc2e0175d66, type: 3}
+    machine: fryer
+    available: 0
+    ownedAtStart: 0
+    room: 0
+  - id: fryer_double
+    category: 2
+    title: "2\uAC1C \uB3D9\uC2DC \uC870\uB9AC"
+    effect: "1\uAC1C \u2192 2\uAC1C"
+    price: 60000
+    dailyWage: 0
+    picture: {fileID: 21300000, guid: 7776bdb3422b75a4a8293fc2e0175d66, type: 3}
+    machine: fryer
+    available: 0
+    ownedAtStart: 0
+    room: 0
+  - id: staff_snack
+    category: 3
+    title: "\uB9E4\uC810 \uBCF4\uC870"
+    effect: "\uC18C\uB2E4\uCEF5 \uB9CC\uB4E4\uAE30\n\uC77C\uAE09\uC744 \uB354 \uC8FC\uBA74 \uD31D\uCF58 \uAC00\uB984\uC885\uC774 \uB07C\uC6B0\uAE30"
+    price: 0
+    dailyWage: 40000
+    picture: {fileID: 21300000, guid: fbf9a53127868e640a23a9d40c767a4d, type: 3}
+    machine: 
+    available: 0
+    ownedAtStart: 0
+    room: 0
+  - id: staff_clean
+    category: 3
+    title: "\uC0C1\uC601\uAD00 \uCCAD\uC18C"
+    effect: "\uD1F4\uC7A5 \uD6C4 \uC88C\uC11D \uCCAD\uC18C\n\uC2DC\uD2B8\xB7\uD31D\uCF58\xB7\uC74C\uB8CC\xB7\uC4F0\uB808\uAE30"
+    price: 0
+    dailyWage: 50000
+    picture: {fileID: 21300000, guid: c73c6e99f4a232b4799f3fb53d65e9fc, type: 3}
+    machine: 
+    available: 0
+    ownedAtStart: 0
+    room: 0
