@@ -149,6 +149,11 @@ MonoBehaviour:
     maxCount: 2
   minLines: 1
   maxLines: 2
+  trashItems:
+  - {fileID: 11400000, guid: 3f631e745d17d5144a1acbccb3711167, type: 2}
+  - {fileID: 11400000, guid: 2cfae460d636cab43869f88d22dde250, type: 2}
+  leftTrashStars: -0.05
+  leftTrashLimit: -0.3
   patienceSeconds: 90
   patiencePerThousand: 10
   unacceptedPatienceRate: 0.5

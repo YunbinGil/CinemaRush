@@ -2,12 +2,14 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using CinemaRush.Core;
+using CinemaRush.Customers;
 using CinemaRush.Data;
 using CinemaRush.Interaction;
 using CinemaRush.Intro;
 using CinemaRush.Kitchen;
 using CinemaRush.Orders;
 using CinemaRush.Player;
+using CinemaRush.Screening;
 using CinemaRush.UI;
 using UnityEngine;
 
@@ -16,6 +18,7 @@ namespace CinemaRush.Tutorial
     /// <summary>
     /// 튜토리얼 단계를 순서대로 실행한다. 1일차는 게임 시작(또는 사무실 문을 처음 열 때), 2일차 어셔 교육은 그날 준비 단계에 시작한다.
     /// 튜토리얼 동안에는 영업 시계를 멈춰(자동 주문·인내심 정지) 신선도도 줄지 않는다.
+    /// 1일차 마지막의 근무 구간(<see cref="StepAction.StartShift"/>)부터는 시계와 신선도가 흐른다.
     /// </summary>
     public class TutorialManager : MonoBehaviour
     {
@@ -39,6 +42,11 @@ namespace CinemaRush.Tutorial
         [SerializeField] private Popper popper;
         [SerializeField] private BillUI bill;
         [SerializeField] private ReceiptPrinter printer;
+
+        [Header("근무 규칙")]
+        [SerializeField] private CustomerSpawner spawner;
+        [SerializeField] private ScreeningManager screening;
+        [SerializeField] private RudeCustomerManager rudeCustomers;
 
         [Header("도입부")]
         [SerializeField] private BossIntro boss;
@@ -77,6 +85,7 @@ namespace CinemaRush.Tutorial
             context.Attendance = attendance;
             context.NameTagItem = intro.NameTag;
             context.Usher = usher;
+            context.Spawner = spawner;
         }
 
         private void OnEnable()
@@ -85,6 +94,7 @@ namespace CinemaRush.Tutorial
             gameManager.OnDayStarted += HandleDayStarted;
             gameManager.OnStateChanged += HandleState;
             popper.PopcornBurnt += HandleBurnt;
+            spawner.ShiftProgressed += ShowInstruction;
         }
 
         private void OnDisable()
@@ -93,6 +103,7 @@ namespace CinemaRush.Tutorial
             gameManager.OnDayStarted -= HandleDayStarted;
             gameManager.OnStateChanged -= HandleState;
             popper.PopcornBurnt -= HandleBurnt;
+            spawner.ShiftProgressed -= ShowInstruction;
         }
 
         private void Start()
@@ -120,6 +131,7 @@ namespace CinemaRush.Tutorial
             context.RememberHomes();
             prepChecklist.RequireAll = active == sequence;
             freshness.Frozen = true;
+            if (active.ConcessionOnly) SetConcessionOnly(true);
             if (active == usherSequence) usher.Prepare();
             else if (active.Steps[first].Condition is IntroCondition) boss.Begin();
             Enter(first);
@@ -161,8 +173,8 @@ namespace CinemaRush.Tutorial
         // 다른 것들이 새 날 준비를 마친 다음 프레임에 시작한다.
         private void HandleState(DayState next)
         {
-            // 정산 화면은 시간을 멈추므로 퇴근하는 순간 교육을 끝낸다.
-            if (next == DayState.Settlement && IsRunning && active == usherSequence) End();
+            // 정산 화면은 시간을 멈추므로 퇴근하는 순간 튜토리얼을 끝낸다.
+            if (next == DayState.Settlement && IsRunning) End();
             if (next == DayState.Prep && gameManager.CurrentDay == usher.Settings.Day) StartCoroutine(BeginUsherNextFrame());
         }
 
@@ -215,9 +227,30 @@ namespace CinemaRush.Tutorial
             if (step.CreateOrder && gameManager.State == DayState.Prep) OpenForDebug();
             if (step.CreateOrder && context.Order == null) context.Order = orders.CreateFixed(active.OrderCombo, 1);
             popper.SwitchLocked = step.LockPopperSwitch;
-            if (step.Action != StepAction.None) usher.Run(step.Action);
+            if (step.Action == StepAction.StartShift) StartShift();
+            else if (step.Action != StepAction.None) usher.Run(step.Action);
             foreach (var id in step.Highlights) Highlight(id);
-            hud.Show(step.BuildInstruction(), active.StageNames, step.Stage, previousDone);
+            hud.Show(step.BuildInstruction(spawner.ShiftRemaining), active.StageNames, step.Stage, previousDone);
+        }
+
+        private void StartShift()
+        {
+            freshness.Frozen = false;
+            spawner.BeginShift(active.ShiftCandidates, active.ShiftOrders);
+            if (gameManager.State == DayState.Open) timeManager.Resume();
+        }
+
+        // 남은 손님 수가 문구에 들어가므로 줄 때마다 다시 띄운다.
+        private void ShowInstruction()
+        {
+            if (!IsRunning || Current.Action != StepAction.StartShift) return;
+            hud.Show(Current.BuildInstruction(spawner.ShiftRemaining), active.StageNames, Current.Stage);
+        }
+
+        private void SetConcessionOnly(bool on)
+        {
+            screening.ScheduleSuspended = on;
+            rudeCustomers.RandomSuspended = on;
         }
 
         private void OpenForDebug()
@@ -231,6 +264,8 @@ namespace CinemaRush.Tutorial
             ClearHighlights();
             index = -1;
             if (active == usherSequence) usher.Release();
+            if (active.ConcessionOnly) SetConcessionOnly(false);
+            spawner.EndShift();
             boss.Finish();
             popper.SwitchLocked = false;
             prepChecklist.RequireAll = false;

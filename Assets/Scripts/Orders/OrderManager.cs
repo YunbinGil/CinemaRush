@@ -72,9 +72,12 @@ namespace CinemaRush.Orders
         }
 
         /// <summary>주문을 하나 만든다. 받을 수 있는 메뉴가 없으면 만들지 않고 null.</summary>
-        public Order Create()
+        public Order Create() => Create(balance.Candidates);
+
+        /// <summary><paramref name="candidates"/>에서 골라 주문을 만든다. 받을 수 있는 것이 없으면 null.</summary>
+        public Order Create(BalanceTable.OrderCandidate[] candidates)
         {
-            var order = OrderFactory.Create(nextNumber, balance, salesBlock);
+            var order = OrderFactory.Create(nextNumber, balance, candidates, salesBlock);
             if (order == null) return null;
             nextNumber++;
             Add(order);

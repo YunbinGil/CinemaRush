@@ -43,6 +43,7 @@ namespace CinemaRush.EditorTools
                 case "Menu_popcorn_large": Bucket(m, 0.82f, 0.58f, 1.55f, 16, true); break;
                 case "popcorn_burnt": Bucket(m, 0.62f, 0.45f, 1.45f, 12, true, BurntCorn); break;
                 case "Item_corn_cup": CornCup(m); break;
+                case "corn_cup_empty": CornCup(m, filled: false); break;
                 case "Item_soda_cup": SodaCup(m); break;
                 case "Item_soda_lid": Lid(m); break;
                 case "Item_receipt": Receipt(m); break;
@@ -245,13 +246,13 @@ namespace CinemaRush.EditorTools
             m.Rotate(Quaternion.Euler(-24f, 0f, 0f) * Quaternion.Euler(0f, 9f, 0f));
         }
 
-        private static void CornCup(LowPolyModel m)
+        private static void CornCup(LowPolyModel m, bool filled = true)
         {
             m.Lathe(Cup(0.55f, 0.42f, 1.3f), 8, (ring, _) => ring >= 3 ? Hex("D8A066") : Hex("AD7138"),
                 Matrix4x4.identity, Vector3.one, 0f);
             var random = new Random(3);
             Color[] corn = { Hex("F4C21F"), Hex("FFD640"), Hex("E2A414") };
-            for (int i = 0; i < 26; i++)
+            for (int i = 0; filled && i < 26; i++)
             {
                 float angle = i * 2.4f;
                 float r = 0.4f * Mathf.Sqrt((i + 0.5f) / 26f);

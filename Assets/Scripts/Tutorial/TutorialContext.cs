@@ -1,4 +1,5 @@
 using CinemaRush.Core;
+using CinemaRush.Customers;
 using CinemaRush.Data;
 using CinemaRush.Interaction;
 using CinemaRush.Intro;
@@ -23,6 +24,7 @@ namespace CinemaRush.Tutorial
         public AttendanceUI Attendance;
         public ItemData NameTagItem;
         public UsherTraining Usher;
+        public CustomerSpawner Spawner;
 
         /// <summary>튜토리얼 주문. 아직 만들기 전이면 null.</summary>
         public Order Order;

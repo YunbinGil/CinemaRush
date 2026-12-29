@@ -59,6 +59,14 @@ namespace CinemaRush.UI
 
         private void OnDestroy() => Unbind();
 
+        // 손에 든 채로 그림이 바뀌는 물건(컵을 비우는 등)은 슬롯 알림이 없어 여기서 맞춘다.
+        private void Update()
+        {
+            if (bound == null) return;
+            SetIcon(mainIcon, bound.Inventory.MainSlot);
+            SetIcon(subIcon, bound.Inventory.SubSlot);
+        }
+
         // 손에 든 음식은 조준할 수 없으므로 상하는 순간 이름으로 알린다.
         private void AnnounceSpoiled(Perishable food)
         {

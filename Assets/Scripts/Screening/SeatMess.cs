@@ -11,7 +11,7 @@ namespace CinemaRush.Screening
     /// 다 치울 때까지 계속 조준해야 한다. 시선을 떼거나 빗자루를 내려놓으면 처음부터 다시 한다.
     /// </summary>
     [RequireComponent(typeof(HighlightEffect))]
-    public class SeatMess : MonoBehaviour, IInteractable
+    public class SeatMess : MonoBehaviour, IInteractable, IHeldItemAction
     {
         [SerializeField] private SeatEventKind kind;
         [Tooltip("안내 문구. 예: 팝콘 쓸기")]
@@ -55,6 +55,9 @@ namespace CinemaRush.Screening
             hasBroom = Broom.InMainHand(hands) != null;
             return true;
         }
+
+        // 빗자루로 치우므로 빈손 누르기 동작을 하지 않는다.
+        public bool UsesHeldItem(InteractKey key) => key == InteractKey.E && hasBroom;
 
         public bool Interact(PlayerInteractor player, InteractKey key)
         {

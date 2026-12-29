@@ -63,6 +63,15 @@ namespace CinemaRush.Core
 
         public void Pause() => IsRunning = false;
 
+        /// <summary>
+        /// 시계가 멈춘 교육에서 다음 일정의 시각으로 건너뛴다. 지나간 분은 통지하지 않고, 뒤로는 가지 않는다.
+        /// </summary>
+        public void JumpTo(int minutes)
+        {
+            gameMinutes = Mathf.Clamp(minutes, gameMinutes, CloseMinutes);
+            lastTickMinute = Mathf.FloorToInt(gameMinutes);
+        }
+
         public void SetSpeed(float value) => speed = Mathf.Max(0f, value);
 
         private void Update()

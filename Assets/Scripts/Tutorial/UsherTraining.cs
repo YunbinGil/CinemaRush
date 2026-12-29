@@ -20,6 +20,7 @@ namespace CinemaRush.Tutorial
 
         [SerializeField] private UsherTrainingSettings settings;
         [SerializeField] private GameManager gameManager;
+        [SerializeField] private TimeManager timeManager;
         [SerializeField] private ScreeningManager screening;
         [SerializeField] private EntryQueue entryQueue;
         [SerializeField] private TicketCheckpoint checkpoint;
@@ -116,6 +117,7 @@ namespace CinemaRush.Tutorial
                 case StepAction.StartScreening:
                     if (session == null) break;
                     session.HoldAt = checks.Settings.RequestAfter + 1f;
+                    JumpToShow(checks.Settings.RequestAfter);
                     screening.PlayTo(settings.Room, checks.Settings.RequestAfter);
                     break;
                 case StepAction.AwaitRecheck:
@@ -128,12 +130,19 @@ namespace CinemaRush.Tutorial
                 case StepAction.EndShow:
                     if (session == null) break;
                     session.HoldAt = float.PositiveInfinity;
+                    JumpToShow(session.Movie.RunMinutes);
                     screening.PlayTo(settings.Room, session.Movie.RunMinutes);
                     break;
                 case StepAction.AllowClockOut:
                     machine.ClockOutAllowed = true;
                     break;
             }
+        }
+
+        // 일정표에 적힌 시각에 그 일을 하는 것으로 보이게 시계를 맞춘다.
+        private void JumpToShow(float afterStart)
+        {
+            if (screening.SpecialShow is { } show) timeManager.JumpTo(show.startMinute + Mathf.RoundToInt(afterStart));
         }
 
         // 영업 준비가 없는 날이므로 필수 머신은 켜 주고 영업을 연다.

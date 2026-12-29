@@ -44,7 +44,8 @@ namespace CinemaRush.Kitchen
             for (int i = Perishable.All.Count - 1; i >= 0; i--) Discard(Perishable.All[i].gameObject);
         }
 
-        private static void Discard(GameObject food)
+        /// <summary>손, 설비, 바닥 어디에 있든 없앤다.</summary>
+        public static void Discard(GameObject food)
         {
             var holder = food.GetComponentInParent<IFoodHolder>(true);
             if (holder != null)

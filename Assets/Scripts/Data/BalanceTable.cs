@@ -43,6 +43,14 @@ namespace CinemaRush.Data
         [SerializeField, Min(1)] private int minLines = 1;
         [SerializeField, Min(1)] private int maxLines = 2;
 
+        [Header("남은 쓰레기")]
+        [Tooltip("영업이 끝날 때 쓰레기통 밖에 남아 있으면 감점하는 품목. 상한 음식은 적지 않아도 센다")]
+        [SerializeField] private ItemData[] trashItems = Array.Empty<ItemData>();
+        [Tooltip("남은 쓰레기 하나마다 더하는 평판")]
+        [SerializeField] private float leftTrashStars = -0.05f;
+        [Tooltip("하루에 남은 쓰레기로 깎는 평판의 한도")]
+        [SerializeField] private float leftTrashLimit = -0.3f;
+
         [Header("손님")]
         [Tooltip("손님이 기다리는 기본 시간(초)")]
         [SerializeField, Min(1f)] private float patienceSeconds = 90f;
@@ -137,6 +145,9 @@ namespace CinemaRush.Data
         public float PatienceFor(int price) => patienceSeconds + patiencePerThousand * price / 1000f;
         public float UnacceptedPatienceRate => unacceptedPatienceRate;
         public float StartingStars => startingStars;
+        public bool IsTrash(ItemData item) => Array.IndexOf(trashItems, item) >= 0;
+        /// <summary>쓰레기 <paramref name="count"/>개를 남겼을 때 더하는 평판(음수).</summary>
+        public float LeftTrashStars(int count) => Mathf.Max(leftTrashLimit, leftTrashStars * count);
         public float SuccessStars => successStars;
         public float MissingStars => missingStars;
         public float LeaveStars => leaveStars;

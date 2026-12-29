@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Menu_soda
   m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Data.MenuItemData
   id: soda
-  displayName: "\uD0C4\uC0B0"
+  displayName: "\uC18C\uB2E4"
   kind: 5
   canInspect: 0
   prefab: {fileID: 648066822334057903, guid: deab3f1186eb40748a41a4026d145a43, type: 3}

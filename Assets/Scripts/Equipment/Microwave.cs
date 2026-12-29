@@ -139,6 +139,12 @@ namespace CinemaRush.Kitchen
 
         public Perishable HeldFood => food != null && food.TryGetComponent(out Perishable held) ? held : null;
 
+        public override void ResetForNewDay()
+        {
+            doorOpen = false;
+            DiscardFood();
+        }
+
         public void DiscardFood()
         {
             if (!enabled) return;
