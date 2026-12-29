@@ -91,7 +91,7 @@ namespace CinemaRush.UI
 
         private void AskConfirm()
         {
-            confirmText.text = $"{store.PriceOf(cart):N0}원어치를 살까요?";
+            confirmText.text = $"{store.PriceOf(cart):N0}원어치 구매";
             confirmPopup.SetActive(true);
         }
 
@@ -145,8 +145,8 @@ namespace CinemaRush.UI
             balanceText.text = $"{store.Balance:N0}원";
             totalText.text = total > 0 ? $"-{total:N0}원" : "0원";
             afterText.text = affordable ? $"{store.Balance - total:N0}원" : "부족";
-            reasonText.text = !open ? "영업 중에는 살 수 없어요"
-                : !affordable ? $"잔고가 {total - store.Balance:N0}원 모자라요"
+            reasonText.text = !open ? "영업 중에는 구매 불가"
+                : !affordable ? $"잔고가 {total - store.Balance:N0}원 부족"
                 : "";
             buyButton.interactable = open && affordable && total > 0;
             clearButton.interactable = cart.Count > 0;

@@ -27,6 +27,9 @@ namespace CinemaRush.Screening
 
         public IReadOnlyList<ScreeningSchedule.Show> Shows => shows;
 
+        /// <summary>회차를 넣거나 뺐을 때.</summary>
+        public event System.Action Changed;
+
         /// <summary>영업 시간 안에 끝나고, 같은 관의 다른 회차와 최소 간격을 지키는지.</summary>
         public bool CanPlace(ScreeningSchedule.Show show)
         {
@@ -53,9 +56,15 @@ namespace CinemaRush.Screening
         {
             if (!CanPlace(show)) return false;
             shows.Add(show);
+            Changed?.Invoke();
             return true;
         }
 
-        public bool Remove(ScreeningSchedule.Show show) => shows.Remove(show);
+        public bool Remove(ScreeningSchedule.Show show)
+        {
+            if (!shows.Remove(show)) return false;
+            Changed?.Invoke();
+            return true;
+        }
     }
 }

@@ -34,6 +34,7 @@ MonoBehaviour:
     - "\uD31D\uD37C\uAE30"
     - "\uD280\uAE40\uAE30"
     - "\uC804\uC790\uB808\uC778\uC9C0"
+    - "\uD31D\uD37C\uAE30 2\uD638"
   - title: "2\uCC28 \uD655\uC7A5"
     price: 70000
     reputation: 0.1
@@ -45,6 +46,7 @@ MonoBehaviour:
     - "\uD31D\uD37C\uAE30"
     - "\uD280\uAE40\uAE30"
     - "\uC804\uC790\uB808\uC778\uC9C0"
+    - "\uD31D\uCF58 \uC6CC\uBA38\uAE30"
   - title: "3\uCC28 \uD655\uC7A5"
     price: 90000
     reputation: 0.1
@@ -80,4 +82,4 @@ MonoBehaviour:
     - "\uD398\uD37C\uBBFC\uD2B8 \uD2F0"
     - "\uB8E8\uC774\uBCF4\uC2A4\uBCA0\uB9AC \uD2F0"
     equipment:
-    - "\uC628\uC218\uAE30"
+    - "\uC628\uC218\uAE30\xB7\uD2F0\uBC31"

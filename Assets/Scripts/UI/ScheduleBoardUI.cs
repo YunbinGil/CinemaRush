@@ -40,13 +40,17 @@ namespace CinemaRush.UI
         private void Start()
         {
             gameManager.OnStateChanged += HandleState;
+            screening.Timetable.Changed += HandleTimetable;
             Rebuild();
         }
 
         private void OnDestroy()
         {
             if (gameManager != null) gameManager.OnStateChanged -= HandleState;
+            if (screening != null && screening.Timetable != null) screening.Timetable.Changed -= HandleTimetable;
         }
+
+        private void HandleTimetable() => minute = -1;
 
         private void HandleState(DayState next)
         {

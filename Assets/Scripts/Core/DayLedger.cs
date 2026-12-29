@@ -17,6 +17,8 @@ namespace CinemaRush.Core
         Wages,
         /// <summary>고정비.</summary>
         FixedCost,
+        /// <summary>상영관·영화·장비·메뉴 해금에 쓴 돈.</summary>
+        Investment,
     }
 
     /// <summary>거래 하나. 들어온 돈은 양수, 나간 돈은 음수.</summary>

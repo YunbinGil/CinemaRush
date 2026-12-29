@@ -24,6 +24,16 @@ namespace CinemaRush.Data
         [SerializeField, Min(1)] private int runMinutes = 90;
         [SerializeField, Min(0)] private int ticketPrice = 12000;
 
+        [Tooltip("판권 값(원). 0이면 처음부터 갖고 있다")]
+        [SerializeField, Min(0)] private int purchaseCost;
+        [Tooltip("판권을 사면 오르는 평판")]
+        [SerializeField, Range(0f, 5f)] private float purchaseReputation;
+        [Tooltip("포스터와 시간표 블록의 색")]
+        [SerializeField] private Color posterColor = new Color(0.3f, 0.45f, 0.65f);
+
+        public int PurchaseCost => purchaseCost;
+        public float PurchaseReputation => purchaseReputation;
+        public Color PosterColor => posterColor;
         public string Id => id;
         public string Title => title;
         public string EnglishTitle => englishTitle;
