@@ -9,8 +9,10 @@ namespace CinemaRush.Kitchen
     /// 옥수수 컵. 상자에서 퍼담을 때마다 미니게임 결과만큼 양이 차고, 가득 차면 팝퍼기 솥에 넣을 수 있다.
     /// 솥에 넣으면 다시 빈다. 컵 1회 = 팝퍼기 1회 조리. 줍기·내려놓기는 <see cref="ItemPickup"/>이 맡는다.
     /// </summary>
-    public class CornCup : MonoBehaviour, ICarryable
+    public class CornCup : MonoBehaviour, ICarryable, IOwnIcon
     {
+        [Tooltip("비었을 때 손 슬롯에 띄우는 그림. 담겨 있으면 품목 그림(가득 찬 컵)을 쓴다")]
+        [SerializeField] private Sprite emptyIcon;
         [Tooltip("옥수수가 담겼을 때만 보이는 컵 안의 옥수수 윗면. 가득 찼을 때의 자리에 두면 담긴 양에 따라 아래로 내려간다")]
         [SerializeField] private GameObject cornVisual;
         [Tooltip("컵이 비었을 때 기준으로 윗면이 가득 찬 자리에서 내려가는 깊이(m)")]
@@ -53,6 +55,7 @@ namespace CinemaRush.Kitchen
 
         public bool IsFilled => Points >= Capacity;
         public bool IsPartial => Points > 0 && Points < Capacity;
+        public Sprite Icon => Points > 0 ? null : emptyIcon;
 
         private void Awake()
         {

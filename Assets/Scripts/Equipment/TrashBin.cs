@@ -125,6 +125,14 @@ namespace CinemaRush.Kitchen
             return true;
         }
 
+        public override void ResetForNewDay()
+        {
+            count = 0;
+            RefreshRubbish();
+            SetState(EquipState.Idle);
+            RefreshDisplay();
+        }
+
         private void Update()
         {
             if (!IsEmptying) return;

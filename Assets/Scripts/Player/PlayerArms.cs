@@ -53,6 +53,7 @@ namespace CinemaRush.Player
         private Transform rightShoulder;
         private Transform leftShoulder;
         private bool touchWithFinger;
+        private ITwoHandGrip grips;      // 쓰는 빗자루처럼 두 손이 잡는 자리를 물건이 정한다
         private bool touchPull;          // 왼손으로 당기는 조작. 팔이 닿게 허리 위도 굽힌다
         private bool punching;           // 누르는 대신 주먹을 날린다
         private Transform spine;
@@ -176,11 +177,15 @@ namespace CinemaRush.Player
             float bodyPull = Mathf.Max(0f, z - settings.MaxNeckForward);
             animator.bodyPosition -= transform.forward * bodyPull;
             animator.bodyPosition += lean;
+        }
 
-            // 든 물건이 멀리 나간 만큼 어깨를 낮춘다.
-            if (heldView == null || heldView.transform.parent != anchor) return;
+        // 든 물건이 멀리 나간 만큼 허리를 굽혀 어깨를 낮춘다. 몸을 통째로 내리면 발이 바닥에 파묻힌다.
+        private float ItemBend()
+        {
+            // 빗자루를 쓰는 동안은 두 손 자리를 물건이 정하므로 굽히지 않는다. 굽히면 팔뚝이 화면을 가린다.
+            if (heldView == null || heldView.transform.parent != anchor || grips != null && grips.Gripping) return 0f;
             float away = Vector3.Distance(heldView.transform.position, anchor.TransformPoint(heldLocalPosition));
-            animator.bodyPosition += Vector3.down * Mathf.Min(away, settings.MaxShoulderDrop);
+            return settings.ItemBendDegrees * Mathf.Clamp01(away / settings.ItemBendDistance);
         }
 
         private void Update()
@@ -267,6 +272,7 @@ namespace CinemaRush.Player
             targetDrop = Mathf.Max(0f, bounds.max.y - settings.MaxItemTop);
             itemHalfWidth = bounds.extents.x;
             twoHanded = bounds.size.x >= settings.TwoHandWidth;
+            grips = view.GetComponent<ITwoHandGrip>();
         }
 
         // 쥐기 레이어가 오므린 손에서 검지만 다시 편다. 손끝 위치는 다음 프레임의 손목 위치를 정하는 데 쓴다.
@@ -300,20 +306,23 @@ namespace CinemaRush.Player
             bool putting = visible && giving && reachTime < 1f;
             float step = Time.deltaTime / settings.BlendTime;
 
+            bool gripping = holding && grips != null && grips.Gripping;
             rightWeight = Mathf.MoveTowards(rightWeight, holding || putting ? 1f : 0f, step);
-            leftWeight = Mathf.MoveTowards(leftWeight, holding && twoHanded ? 1f : 0f, step);
+            leftWeight = Mathf.MoveTowards(leftWeight, holding && twoHanded || gripping ? 1f : 0f, step);
 
-            ik.Right = Pose(1f, rightWeight);
-            ik.Left = Pose(-1f, leftWeight);
+            ik.Right = gripping ? Grip(1f, rightWeight) : Pose(1f, rightWeight);
+            ik.Left = gripping ? Grip(-1f, leftWeight) : Pose(-1f, leftWeight);
 
             Vector3 previousLean = lean;
             float previousBend = bend;
             pointing = 0f;
             lean = Vector3.zero;
-            bend = 0f;
-            if (!visible || touchProgress >= 1f || touchTarget == null) return;
-            if (touchSide > 0f) ik.Right = Touch(ik.Right, rightShoulder, 1f, previousLean, previousBend);
-            else ik.Left = Touch(ik.Left, leftShoulder, -1f, previousLean, previousBend);
+            bend = visible ? ItemBend() : 0f;
+            if (visible && touchProgress < 1f && touchTarget != null)
+            {
+                if (touchSide > 0f) ik.Right = Touch(ik.Right, rightShoulder, 1f, previousLean, previousBend);
+                else ik.Left = Touch(ik.Left, leftShoulder, -1f, previousLean, previousBend);
+            }
 
             // 손 IK는 굽히기 전의 몸에서 풀리므로, 굽힌 뒤 제자리에 오도록 목표를 거꾸로 돌려 둔다.
             if (bend <= 0f) return;
@@ -360,7 +369,7 @@ namespace CinemaRush.Player
             if (touchPull && spine != null)
             {
                 // 어깨 뼈 위치에는 지난 프레임에 굽힌 만큼이 이미 들어 있다.
-                bend = settings.PullBendDegrees * amount;
+                bend += settings.PullBendDegrees * amount;
                 Quaternion turn = Quaternion.AngleAxis(bend - previousBend, transform.right);
                 reachFrom = spine.position + turn * (shoulder.position - spine.position);
             }
@@ -379,6 +388,22 @@ namespace CinemaRush.Player
                 ElbowHint = free ? elbow : Vector3.Lerp(from.ElbowHint, elbow, amount),
                 Weight = Mathf.Lerp(from.Weight, 1f, amount),
                 Grip = Mathf.Lerp(from.Grip, poke || punching ? 1f : 0.4f, amount),
+            };
+        }
+
+        /// <summary>물건이 정한 자리를 잡는다. 손목은 그 자리에서 평소 손목 간격만큼 떨어진다.</summary>
+        private HandIK.Target Grip(float side, float weight)
+        {
+            var mirror = new Vector3(side, 1f, 1f);
+            Vector3 position = grips.GripPoint(side) + anchor.TransformVector(Vector3.Scale(settings.WristOffset, mirror));
+            Vector3 euler = settings.HandEuler;
+            return new HandIK.Target
+            {
+                Position = position,
+                Rotation = anchor.rotation * Quaternion.Euler(euler.x, euler.y * side, euler.z * side),
+                ElbowHint = position + anchor.TransformVector(Vector3.Scale(settings.ElbowOffset, mirror)),
+                Weight = weight,
+                Grip = 1f,
             };
         }
 

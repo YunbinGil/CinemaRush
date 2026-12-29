@@ -19239,6 +19239,9 @@ MonoBehaviour:
   - type: 7
     title: "\uCCAD\uBD88 \uAC80\uD45C"
     icon: {fileID: 21300000, guid: b373d6711d4024148a8aead4aa9a97fa, type: 3}
+  - type: 8
+    title: "\uB0A8\uC740 \uC4F0\uB808\uAE30"
+    icon: {fileID: 21300000, guid: 7b3d7f04dfa47774ba1b4c4e2fab12c1, type: 3}
   noIncidentText: {fileID: 1911111268}
   nextButton: {fileID: 365060931}
   good: {r: 0.56078434, g: 0.81960785, b: 0.61960787, a: 1}
@@ -128996,6 +128999,7 @@ MonoBehaviour:
   economy: {fileID: 719593167}
   reputation: {fileID: 719593166}
   orderManager: {fileID: 1713541594}
+  balance: {fileID: 11400000, guid: 7fe52f9be4bff11409f17c18dbf543ab, type: 2}
 --- !u!114 &719593171
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -194191,6 +194195,9 @@ MonoBehaviour:
   popper: {fileID: 1116251450}
   bill: {fileID: 1003764627}
   printer: {fileID: 1713541595}
+  spawner: {fileID: 1618118858}
+  screening: {fileID: 719593171}
+  rudeCustomers: {fileID: 719593177}
   boss: {fileID: 1852469282}
   machine: {fileID: 523018327}
   attendance: {fileID: 725391511}
@@ -194210,6 +194217,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Tutorial.UsherTraining
   settings: {fileID: 11400000, guid: 69a26ba252294374480857ad089133f4, type: 2}
   gameManager: {fileID: 719593162}
+  timeManager: {fileID: 719593161}
   screening: {fileID: 719593171}
   entryQueue: {fileID: 1200249684}
   checkpoint: {fileID: 903988874}
@@ -215884,6 +215892,7 @@ MonoBehaviour:
   timeManager: {fileID: 719593161}
   gameManager: {fileID: 719593162}
   clockText: {fileID: 1767722969}
+  list: {fileID: 2022344151}
   paper: {fileID: 610948512}
   rows:
   - {fileID: 1704538056}
@@ -343203,7 +343212,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 20, y: -120}
+  m_AnchoredPosition: {x: 20, y: -560}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &2002839056

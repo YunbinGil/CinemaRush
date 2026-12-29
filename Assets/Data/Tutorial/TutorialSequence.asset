@@ -68,6 +68,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 8bac90fe64d02f648a68c44902ddb5d6, type: 2}
   - {fileID: 11400000, guid: 4fe4e916c44fd7e448ad9476069cb8ca, type: 2}
   - {fileID: 11400000, guid: 36856f0654795754d90e4d9540fb33ec, type: 2}
+  - {fileID: 11400000, guid: 07e010fef89f7494988136f284447a69, type: 2}
+  - {fileID: 11400000, guid: bb680e4d242e4314a90ba1e63b885eda, type: 2}
   orderCombo: {fileID: 11400000, guid: 089c68c46a6febf4bad4510ac6ffe4a8, type: 2}
   stageNames:
   - "\uCD9C\uADFC"
@@ -77,3 +79,76 @@ MonoBehaviour:
   - "\uD31D\uCF58"
   - "\uD56B\uB3C4\uADF8"
   - "\uC8FC\uBB38 \uD638\uCD9C"
+  concessionOnly: 1
+  shiftOrders: 5
+  shiftCandidates:
+  - combo: {fileID: 0}
+    item: {fileID: 11400000, guid: c731b66498efe044eb6c0316a85b4820, type: 2}
+    weight: 3
+    minCount: 1
+    maxCount: 2
+  - combo: {fileID: 0}
+    item: {fileID: 11400000, guid: 7e64067006704d34b90f411580913338, type: 2}
+    weight: 2
+    minCount: 1
+    maxCount: 1
+  - combo: {fileID: 0}
+    item: {fileID: 11400000, guid: db938986fad69df44bdddb105cbaab72, type: 2}
+    weight: 2
+    minCount: 1
+    maxCount: 2
+  - combo: {fileID: 0}
+    item: {fileID: 11400000, guid: 75b357d971c9ce34b83da1e833ead500, type: 2}
+    weight: 1
+    minCount: 1
+    maxCount: 1
+  - combo: {fileID: 0}
+    item: {fileID: 11400000, guid: a3ed158ab84551c40b5cbf1af36163ba, type: 2}
+    weight: 2
+    minCount: 1
+    maxCount: 1
+  - combo: {fileID: 0}
+    item: {fileID: 11400000, guid: cb6d1755e5fd5ae409a5c147e5188511, type: 2}
+    weight: 2
+    minCount: 1
+    maxCount: 1
+  - combo: {fileID: 0}
+    item: {fileID: 11400000, guid: 797e6fa39680b3844a48cb32b3f5fbae, type: 2}
+    weight: 1
+    minCount: 1
+    maxCount: 1
+  - combo: {fileID: 0}
+    item: {fileID: 11400000, guid: 030db5dde2d22674eae05fd2193f4068, type: 2}
+    weight: 1
+    minCount: 1
+    maxCount: 1
+  - combo: {fileID: 0}
+    item: {fileID: 11400000, guid: 19698146dcbd0b64baa0957d7a1c80f4, type: 2}
+    weight: 1
+    minCount: 1
+    maxCount: 1
+  - combo: {fileID: 0}
+    item: {fileID: 11400000, guid: 957be666da4eaec4789f62b8a4ef4efa, type: 2}
+    weight: 1
+    minCount: 1
+    maxCount: 1
+  - combo: {fileID: 11400000, guid: 81bbfb64480ef0648a157113fcc1eaba, type: 2}
+    item: {fileID: 0}
+    weight: 2
+    minCount: 1
+    maxCount: 1
+  - combo: {fileID: 11400000, guid: 089c68c46a6febf4bad4510ac6ffe4a8, type: 2}
+    item: {fileID: 0}
+    weight: 1
+    minCount: 1
+    maxCount: 1
+  - combo: {fileID: 11400000, guid: b199fd50f07ed0a4382c8e8cb4f427c9, type: 2}
+    item: {fileID: 0}
+    weight: 1
+    minCount: 1
+    maxCount: 1
+  - combo: {fileID: 11400000, guid: 1d7f8f625d4f2964ba9a9972fc6ba42e, type: 2}
+    item: {fileID: 0}
+    weight: 1
+    minCount: 1
+    maxCount: 1

@@ -49,8 +49,10 @@ namespace CinemaRush.Data
         [SerializeField, Min(0f)] private float punchLean = 0.25f;
 
         [Header("큰 동작")]
-        [Tooltip("퍼담기·붓기처럼 물건이 멀리 갈 때 어깨를 낮추는 최대 거리(m). 팔이 눈앞을 가로지르지 않게 한다")]
-        [SerializeField, Min(0f)] private float maxShoulderDrop = 0.3f;
+        [Tooltip("퍼담기·붓기처럼 물건이 멀리 갈 때 허리를 굽히는 최대 각도(도). 팔이 눈앞을 가로지르지 않게 어깨를 낮춘다")]
+        [SerializeField, Range(0f, 60f)] private float itemBendDegrees = 30f;
+        [Tooltip("물건이 들고 있던 자리에서 이만큼(m) 멀어지면 다 굽힌다")]
+        [SerializeField, Min(0.01f)] private float itemBendDistance = 0.3f;
 
         [Header("건네기·받기")]
         [Tooltip("받을 때 손을 뻗었다가 가져오는 시간(초)")]
@@ -76,7 +78,8 @@ namespace CinemaRush.Data
         public float PunchTime => punchTime;
         public Vector3 PunchEuler => punchEuler;
         public float PunchLean => punchLean;
-        public float MaxShoulderDrop => maxShoulderDrop;
+        public float ItemBendDegrees => itemBendDegrees;
+        public float ItemBendDistance => itemBendDistance;
         public float ReceiveTime => receiveTime;
         public float GiveTime => giveTime;
         public float MaxReach => maxReach;

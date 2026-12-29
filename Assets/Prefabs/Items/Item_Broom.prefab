@@ -321,6 +321,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Screening.Broom
   brush: {fileID: 294360114902005186}
-  sweepAngle: 14
+  sweepAngle: 22
   sweepsPerSecond: 2.5
   handOffset: {x: 0, y: 0, z: 0}
+  panGrip: {x: 0.04, y: 0.6, z: -0.1}
+  brushGrip: {x: 0.05, y: -0.08, z: 0}
+  sweepPosition: {x: -0.27, y: -0.43, z: 0.6}
+  sweepEuler: {x: -35, y: 35, z: 0}
+  sweepBrush: {x: 0.16, y: 0.73, z: 0.05}
+  sweepLean: -11.5
+  sweepPull: 0

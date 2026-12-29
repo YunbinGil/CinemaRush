@@ -35,6 +35,40 @@ namespace CinemaRush.Customers
         private ObjectPool<Customer>[] pools;
         private ObjectPool<Customer>[] theaterPools;
         private float untilNext;
+        // 근무 구간(1일차 마무리): 정해진 메뉴로 정해진 수만 받는다. 아니면 candidates가 null.
+        private BalanceTable.OrderCandidate[] shiftCandidates;
+        private readonly HashSet<Order> shiftWaiting = new HashSet<Order>();
+        private int shiftToSpawn;
+
+        /// <summary>근무 구간에서 아직 받아 가거나 떠나지 않은 손님 수(올 손님 포함).</summary>
+        public int ShiftRemaining => shiftToSpawn + shiftWaiting.Count;
+
+        /// <summary>근무 구간의 손님 한 명이 받아 가거나 떠났을 때.</summary>
+        public event Action ShiftProgressed;
+
+        /// <summary><paramref name="candidates"/>에서만 고른 주문을 <paramref name="count"/>건 받고 그만 받는다.</summary>
+        public void BeginShift(BalanceTable.OrderCandidate[] candidates, int count)
+        {
+            shiftCandidates = candidates;
+            shiftToSpawn = count;
+            shiftWaiting.Clear();
+        }
+
+        /// <summary>평소 유입으로 되돌린다.</summary>
+        public void EndShift()
+        {
+            shiftCandidates = null;
+            shiftToSpawn = 0;
+            shiftWaiting.Clear();
+        }
+
+        /// <summary>디버그: 남은 손님을 모두 받은 것으로 친다.</summary>
+        public void DebugFinishShift()
+        {
+            shiftToSpawn = 0;
+            shiftWaiting.Clear();
+            ShiftProgressed?.Invoke();
+        }
         // 난동을 부려 다른 손님들이 쳐다보는 손님. 없으면 null.
         private Customer spectacle;
         // 주문이 빠진 직후 수령·만료 이벤트가 이어지므로, 그 손님을 기억해 둔다.
@@ -75,7 +109,13 @@ namespace CinemaRush.Customers
             if (untilNext > 0f) return;
 
             untilNext = balance.NextInterval(timeManager.GameMinutes / 60f);
-            if (orders.Orders.Count < balance.MaxActiveOrders) orders.Create();
+            if (orders.Orders.Count >= balance.MaxActiveOrders) return;
+            if (shiftCandidates == null) orders.Create();
+            else if (shiftToSpawn > 0 && orders.Create(shiftCandidates) is { } order)
+            {
+                shiftToSpawn--;
+                shiftWaiting.Add(order);
+            }
         }
 
         /// <summary>상영관 손님(입장 줄)을 입구에 꺼낸다. <see cref="SendOut"/>으로 돌려보낸다.</summary>
@@ -157,6 +197,8 @@ namespace CinemaRush.Customers
         // 수령, 인내심 소진, 마감 모두 여기로 온다.
         private void HandleRemoved(Order order)
         {
+            // 마감 때 치우는 주문은 손님을 보낸 것으로 치지 않는다.
+            if (gameManager.State == DayState.Open && shiftWaiting.Remove(order)) ShiftProgressed?.Invoke();
             if (!customers.Remove(order, out var customer)) return;
             crowd.Leave(customer);
             SendOut(customer);

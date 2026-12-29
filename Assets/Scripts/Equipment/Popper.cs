@@ -216,6 +216,12 @@ namespace CinemaRush.Kitchen
             return true;
         }
 
+        public override void ResetForNewDay()
+        {
+            SwitchLocked = false;
+            DebugClean();
+        }
+
         // ─── 팝콘 퍼담기 ─────────────────────────────────────────────────────
 
         /// <summary>팝콘통으로 퍼담을 수 있는 알갱이가 남아 있는지(완성된 팝콘이 다 쏟아진 뒤).</summary>

@@ -344,7 +344,10 @@ namespace CinemaRush.UI
             stampRing.color = stampColor;
 
             titleText.text = $"{report.Day}일차 마감!";
-            closeTimeText.text = $"{gameManager.Config.CloseHour:00}:00 영업 종료";
+            // 일찍 퇴근한 날이 있으므로 마감 시각이 아니라 멈춘 시계를 적는다.
+            var time = TimeManager.Instance;
+            // 어셔 교육처럼 시계가 흐르지 않은 날은 시각을 적지 않는다.
+            closeTimeText.text = time.GameMinutes > time.OpenMinutes ? $"{time.Hour:00}:{time.Minute:00} 영업 종료" : "영업 종료";
             shownBalance = int.MinValue;
             balanceText.color = ledger.ClosingBalance < 0 ? bad : balanceColor;
             deltaText.text = $"{Signed(net)}원";

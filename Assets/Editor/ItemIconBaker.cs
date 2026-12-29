@@ -20,7 +20,7 @@ namespace CinemaRush.EditorTools
         private const string OutputFolder = "Assets/Imported/0Selected/UI/Inventory/Generated";
         private const int Size = 512;
         // 품목(ItemData)이 없는 그림. 파일만 굽고, 쓰는 쪽(PopperSettings 등)에서 직접 지정한다.
-        private static readonly string[] LooseIcons = { "popcorn_burnt" };
+        private static readonly string[] LooseIcons = { "popcorn_burnt", "corn_cup_empty" };
         // 코드로 만든 모델 대신 게임 속 프리팹을 그대로 찍는 품목.
         private static readonly string[] PrefabIcons =
         {

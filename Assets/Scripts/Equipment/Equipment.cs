@@ -93,6 +93,9 @@ namespace CinemaRush.Kitchen
         /// <summary>작업을 시작한다(조리 시작 스위치). 시작할 수 없는 상태면 false.</summary>
         public abstract bool StartWork();
 
+        /// <summary>다음 날 준비 단계가 될 때 전날에 하던 것(내용물, 진행 중인 작업)을 없애고 처음 상태로 둔다.</summary>
+        public virtual void ResetForNewDay() { }
+
         protected void SetState(EquipState next)
         {
             if (State == next) return;

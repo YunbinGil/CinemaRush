@@ -79,6 +79,9 @@ namespace CinemaRush.Screening
 
         private void OnDisable() => gameManager.OnStateChanged -= HandleState;
 
+        /// <summary>true면 확률로 오지 않는다(1일차). 디버그로 부르는 것은 된다.</summary>
+        public bool RandomSuspended { get; set; }
+
         private void Update()
         {
             // 튜토리얼 중에는 게임 시간이 멈춰 있으므로 오지 않는다.
@@ -143,7 +146,7 @@ namespace CinemaRush.Screening
 
             nextCheck += settings.RudeCheckInterval;
             if (customer != null || timeManager.GameMinutes > timeManager.CloseMinutes - settings.LastRudeBeforeClose) return;
-            if (Random.value < balance.RudeCustomerChance) Bring(Pick());
+            if (!RandomSuspended && Random.value < balance.RudeCustomerChance) Bring(Pick());
         }
 
         private RudeCustomerData Pick()

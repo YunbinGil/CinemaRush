@@ -21,6 +21,8 @@ namespace CinemaRush.Core
         RudeCustomer,
         /// <summary>청불 검표(잡아냈거나 들여보낸 손님).</summary>
         AgeCheck,
+        /// <summary>영업이 끝날 때 치우지 않은 쓰레기.</summary>
+        LeftTrash,
     }
 
     /// <summary>사건 한 번의 결과.</summary>

@@ -21,6 +21,7 @@ namespace CinemaRush.Interaction
         private ICombinable combinable;
         private bool combineReady;
         private Packaged packaged;
+        private IOwnPickupName ownName;
         private bool unwrapReady;          // [F] 뜯기와 [E] 줍기를 두 줄로 함께 안내한다
         private string unwrapDescription;
         private IClickable clickable;
@@ -49,7 +50,7 @@ namespace CinemaRush.Interaction
             get
             {
                 if (item == null) return "줍기";
-                string name = DisplayName;
+                string name = ownName?.PickupName ?? DisplayName;
                 if (pickUpName != name)
                 {
                     pickUpName = name;
@@ -65,6 +66,7 @@ namespace CinemaRush.Interaction
         {
             combinable = GetComponent<ICombinable>();
             packaged = GetComponent<Packaged>();
+            ownName = GetComponent<IOwnPickupName>();
             clickable = GetComponent<IClickable>();
             colliders = GetComponentsInChildren<Collider>(true);   // 나중에 켜지는 부품(뚜껑 등)도 포함
             if (item != null && item.ShelfLifeSeconds > 0f) StartFreshness(item.ShelfLifeSeconds);

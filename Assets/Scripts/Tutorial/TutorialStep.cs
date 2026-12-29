@@ -14,6 +14,8 @@ namespace CinemaRush.Tutorial
         EndShow,
         AllowClockOut,
         AwaitRecheck,
+        /// <summary>시계를 흘리고 정해진 수의 손님을 받는다(1일차 마무리).</summary>
+        StartShift,
     }
 
     /// <summary>
@@ -32,6 +34,8 @@ namespace CinemaRush.Tutorial
             PopperCookSeconds,
             PopperBurnGraceSeconds,
             NormalTemperature,
+            /// <summary>남은 손님 수. source는 비워 둔다.</summary>
+            ShiftRemaining,
         }
 
         [Serializable]
@@ -66,16 +70,16 @@ namespace CinemaRush.Tutorial
         public int Stage => stage;
 
         /// <summary>데이터 값을 채운 안내 문구. 문장이 중간에서 끊기지 않게 문장마다 줄을 바꾼다.</summary>
-        public string BuildInstruction()
+        public string BuildInstruction(int shiftRemaining = 0)
         {
-            string text = values.Length == 0 ? instruction : string.Format(instruction, ReadValues());
+            string text = values.Length == 0 ? instruction : string.Format(instruction, ReadValues(shiftRemaining));
             return text.Replace(". ", ".\n").Replace("! ", "!\n").Replace("… ", "…\n");
         }
 
-        private object[] ReadValues()
+        private object[] ReadValues(int shiftRemaining)
         {
             var args = new object[values.Length];
-            for (int i = 0; i < values.Length; i++) args[i] = Read(values[i]);
+            for (int i = 0; i < values.Length; i++) args[i] = values[i].kind == ValueKind.ShiftRemaining ? shiftRemaining.ToString() : Read(values[i]);
             return args;
         }
 

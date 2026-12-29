@@ -17,6 +17,8 @@ namespace CinemaRush.UI
         [SerializeField] private TimeManager timeManager;
         [SerializeField] private GameManager gameManager;
         [SerializeField] private TMP_Text clockText;
+        [Tooltip("시계 아래의 목록 전체. 보여 줄 일이 없는 날에는 끈다")]
+        [SerializeField] private GameObject list;
         [Tooltip("위아래로 움직이는 종이")]
         [SerializeField] private RectTransform paper;
         [Tooltip("위에서부터. 마지막 줄은 올라올 때만 보인다")]
@@ -65,6 +67,7 @@ namespace CinemaRush.UI
                     StaffTimetable.Add(show, gameManager.Config.CloseHour * 60, screening.Entry, checks.Settings, tasks);
             }
             else StaffTimetable.Build(screening.Timetable, screening.Entry, checks.Settings, tasks);
+            list.SetActive(tasks.Count > 0);
             minute = Mathf.FloorToInt(timeManager.GameMinutes);
             top = targetTop = FindTop();
             rollTime = -1f;

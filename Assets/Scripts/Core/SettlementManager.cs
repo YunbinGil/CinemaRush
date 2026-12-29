@@ -1,5 +1,8 @@
 using System;
 using System.Collections.Generic;
+using CinemaRush.Data;
+using CinemaRush.Interaction;
+using CinemaRush.Kitchen;
 using CinemaRush.Orders;
 using UnityEngine;
 
@@ -15,6 +18,7 @@ namespace CinemaRush.Core
         [SerializeField] private EconomyManager economy;
         [SerializeField] private ReputationManager reputation;
         [SerializeField] private OrderManager orderManager;
+        [SerializeField] private BalanceTable balance;
 
         private readonly List<IncidentRecord> incidents = new List<IncidentRecord>();
         private int succeeded;
@@ -72,6 +76,7 @@ namespace CinemaRush.Core
         // 마감 때 호출해 둔 주문은 상태가 바뀌면서 먼저 판정되므로, 여기서는 이미 세어져 있다.
         private void HandleDayEnded(int day)
         {
+            RecordLeftTrash();
             economy.Charge(MoneySource.FixedCost, gameManager.Config.DailyFixedCost);
             var report = new DayReport(economy.CloseDay(day), starsBefore, reputation.Stars,
                 succeeded, missed, left, incidents.ToArray());
@@ -80,6 +85,19 @@ namespace CinemaRush.Core
             succeeded = missed = left = 0;
             starsBefore = reputation.Stars;
             DayClosed?.Invoke(report);
+        }
+
+        // 작업대·바닥·손에 남은 쓰레기. 쓰레기통에 버린 것은 이미 없어졌다. 다음 날 또 세지 않게 센 것은 치운다.
+        private void RecordLeftTrash()
+        {
+            int count = 0;
+            foreach (var pickup in FindObjectsByType<ItemPickup>())
+            {
+                if (!balance.IsTrash(pickup.Item) && !Perishable.IsSpoiledFood(pickup.gameObject)) continue;
+                count++;
+                FreshnessManager.Discard(pickup.gameObject);
+            }
+            if (count > 0) RecordIncident(IncidentType.LeftTrash, false, balance.LeftTrashStars(count));
         }
 
 #if UNITY_EDITOR
