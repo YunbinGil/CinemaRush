@@ -217,8 +217,6 @@ namespace CinemaRush.UI
         private static string Rating(MovieRating rating) => rating switch
         {
             MovieRating.All => "전체",
-            MovieRating.Age12 => "12세",
-            MovieRating.Age15 => "15세",
             _ => "청불",
         };
     }

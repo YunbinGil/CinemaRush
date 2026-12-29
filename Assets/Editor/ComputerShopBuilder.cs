@@ -96,8 +96,8 @@ public static class ComputerShopBuilder
             Movie("mind_crew", null, null, 0, 0, 0, 0, 0f, "4F8FC9"),
             Movie("red_alley", null, null, 0, 0, 0, 0, 0f, "8E3B46"),
             Movie("star_sea", null, null, 0, 0, 0, 30000, 0f, "2F6B7A"),
-            Movie("moon_post", "달빛 우체국", "Moonlight Post", (int)MovieRating.Age15, 100, 15000, 80000, 0.2f, "7A6AA8"),
-            Movie("cat_detective", "고양이 탐정단", "Cat Detectives", (int)MovieRating.Age12, 80, 13000, 40000, 0.1f, "B07A3C"),
+            Movie("moon_post", "달빛 우체국", "Moonlight Post", (int)MovieRating.All, 100, 15000, 80000, 0.2f, "7A6AA8"),
+            Movie("cat_detective", "고양이 탐정단", "Cat Detectives", (int)MovieRating.All, 80, 13000, 40000, 0.1f, "B07A3C"),
         };
     }
 

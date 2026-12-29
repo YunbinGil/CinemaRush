@@ -15,9 +15,9 @@ MonoBehaviour:
   id: moon_post
   title: "\uB2EC\uBE5B \uC6B0\uCCB4\uAD6D"
   englishTitle: Moonlight Post
-  rating: 2
+  rating: 0
   runMinutes: 100
   ticketPrice: 15000
-  purchaseCost: 80000
-  purchaseReputation: 0.2
+  purchaseCost: 350000
+  purchaseReputation: 0.3
   posterColor: {r: 0.47843137, g: 0.41568628, b: 0.65882355, a: 1}

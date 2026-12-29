@@ -18,6 +18,6 @@ MonoBehaviour:
   rating: 0
   runMinutes: 90
   ticketPrice: 12000
-  purchaseCost: 30000
-  purchaseReputation: 0
+  purchaseCost: 150000
+  purchaseReputation: 0.1
   posterColor: {r: 0.18431373, g: 0.41960785, b: 0.47843137, a: 1}
