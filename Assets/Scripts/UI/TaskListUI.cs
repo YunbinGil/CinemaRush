@@ -1,11 +1,12 @@
 using CinemaRush.Core;
+using CinemaRush.Data;
 using CinemaRush.Screening;
 using UnityEngine;
 
 namespace CinemaRush.UI
 {
     /// <summary>
-    /// 왼쪽 위에 지금 당장 할 일(입장 확인, 상영 중 점검, 무전 보고, 영사기 수리, 퇴장 청소)을 남은 시간과 함께 띄운다.
+    /// 왼쪽 위에 지금 당장 할 일(입장 확인, 상영 중 점검, 무전 보고, 영사기 수리, 에어컨·화면 조정, 퇴장 청소)을 남은 시간과 함께 띄운다.
     /// 회차 하나에 한 장이며, 회차가 다음 단계로 가면 다른 장이 된다.
     /// </summary>
     public class TaskListUI : MonoBehaviour
@@ -73,6 +74,8 @@ namespace CinemaRush.UI
                 TryOpen(session, StaffAction.Entrance);
                 TryOpen(session, StaffAction.Check);
                 TryOpen(session, StaffAction.Repair);
+                TryOpen(session, StaffAction.AirConditioner);
+                TryOpen(session, StaffAction.ScreenFix);
             }
             foreach (var job in cleaning.Jobs) TryOpen(job.Session, StaffAction.Exit);
         }
@@ -104,6 +107,8 @@ namespace CinemaRush.UI
 
             if (action == StaffAction.Exit) return cleaning.OpenFor(session)?.HadMess == true;
             if (action == StaffAction.Repair) return incidents.OpenFor(session) != null;
+            if (action == StaffAction.AirConditioner) return (checks.PendingFix(session) & CheckKind.Temperature) != 0;
+            if (action == StaffAction.ScreenFix) return (checks.PendingFix(session) & CheckKind.Screen) != 0;
 
             foreach (var check in checks.Checks)
                 if (check.Session == session && check.IsOpen) return true;
@@ -139,15 +144,36 @@ namespace CinemaRush.UI
                 return;
             }
 
+            if (slot.Action == StaffAction.AirConditioner)
+            {
+                slot.Card.SetTask(repairIcon, room, "에어컨 조절");
+                return;
+            }
+
+            if (slot.Action == StaffAction.ScreenFix)
+            {
+                slot.Card.SetTask(repairIcon, room, "화면 조정");
+                return;
+            }
+
             if (slot.Action == StaffAction.Exit)
             {
                 slot.Card.SetTask(cleanIcon, room, $"청소 · {cleaning.OpenFor(slot.Session).Remaining}곳 남음");
                 return;
             }
 
-            string labels = checks.RequestedLabels(slot.Session);
-            if (labels.Length > 0) slot.Card.SetTask(checkIcon, room, $"{labels} 확인");
+            bool requested = false;
+            foreach (var check in checks.Checks)
+                if (check.Session == slot.Session && check.State == CheckState.Requested) requested = true;
+            if (requested) slot.Card.SetTask(checkIcon, room, "확인");
             else slot.Card.SetTask(reportIcon, room, "무전 보고");
+        }
+
+        private ScreeningCheck Find(ScreeningSession session)
+        {
+            foreach (var check in checks.Checks)
+                if (check.Session == session) return check;
+            return null;
         }
 
         private void ShowTime(Slot slot)
@@ -167,6 +193,13 @@ namespace CinemaRush.UI
                 // 상영이 먼저 끝나면 그때가 마감이다.
                 left = Mathf.Min(incident.Deadline, slot.Session.Movie.RunMinutes) - clock;
                 total = incident.Limit;
+            }
+            else if (slot.Action == StaffAction.AirConditioner || slot.Action == StaffAction.ScreenFix)
+            {
+                // 상영이 끝날 때까지 고치면 된다.
+                var check = Find(slot.Session);
+                left = slot.Session.Movie.RunMinutes - clock;
+                total = slot.Session.Movie.RunMinutes - check.ReportedAt;
             }
             else if (slot.Action == StaffAction.Exit)
             {

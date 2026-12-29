@@ -11,6 +11,10 @@ namespace CinemaRush.Screening
         Exit,
         /// <summary>돌발 고장 수리. 예정된 일이 아니므로 시간표에는 넣지 않는다.</summary>
         Repair,
+        /// <summary>점검에서 보고한 온도 이상을 에어컨으로 맞춘다. 시간표에는 넣지 않는다.</summary>
+        AirConditioner,
+        /// <summary>점검에서 보고한 화면 흔들림을 제어판에서 고친다. 시간표에는 넣지 않는다.</summary>
+        ScreenFix,
     }
 
     /// <summary>현장용 시간표의 한 줄. 시각은 자정부터 게임 분이다.</summary>

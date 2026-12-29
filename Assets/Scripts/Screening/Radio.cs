@@ -1,10 +1,12 @@
+using CinemaRush.Data;
 using CinemaRush.Interaction;
+using CinemaRush.UI;
 using TMPro;
 using UnityEngine;
 
 namespace CinemaRush.Screening
 {
-    /// <summary>무전기. 손에 들고 [F]를 누르면 입가로 들어 잰 온도를 보고한다. 남은 점검이 있으면 액정에 관 번호를 띄운다.</summary>
+    /// <summary>무전기. 손에 들고 [F]를 누르면 점검표를 열고, 고른 뒤 보내면 입가로 들어 보고한다. 남은 점검이 있으면 액정에 관 번호를 띄운다.</summary>
     public class Radio : MonoBehaviour, IHeldUsable, ICarryable, IHandOffset
     {
         [SerializeField] private TMP_Text display;
@@ -28,6 +30,8 @@ namespace CinemaRush.Screening
         [SerializeField, Min(0f)] private float talkSway = 0.003f;
 
         private ScreeningCheckManager checks;
+        private ReportBoardUI board;
+        private CheckKind found;
         private bool talking;
         private bool reported;
         private float talkTime;
@@ -37,7 +41,11 @@ namespace CinemaRush.Screening
         public Vector3 HandOffset => handOffset;
         public InteractKey UseKey => InteractKey.F;
 
-        private void Awake() => checks = FindAnyObjectByType<ScreeningCheckManager>();
+        private void Awake()
+        {
+            checks = FindAnyObjectByType<ScreeningCheckManager>();
+            board = FindAnyObjectByType<ReportBoardUI>(FindObjectsInactive.Include);
+        }
 
         // 서브 칸에 있는 동안은 꺼져 있으므로 다시 켜질 때 맞춘다.
         private void OnEnable()
@@ -55,6 +63,7 @@ namespace CinemaRush.Screening
             // 서브 칸으로 넘기면 말을 끊고 든 자세로 되돌린다.
             if (talking) transform.SetLocalPositionAndRotation(restPosition, restRotation);
             talking = false;
+            CloseBoard();
 
             if (checks == null) return;
             checks.Changed -= HandleChanged;
@@ -64,13 +73,26 @@ namespace CinemaRush.Screening
         public void Use(Transform view)
         {
             if (checks == null || talking) return;
-            // 보고할 것이 없으면 안내만 띄운다.
-            if (!checks.CanReport)
+            // 점검표가 열려 있으면 고른 대로 보낸다.
+            if (board.IsOpen)
             {
-                checks.Report();
+                board.Submit();
                 return;
             }
 
+            // 보고할 것이 없으면 안내만 띄운다.
+            if (checks.ReportTarget == null)
+            {
+                checks.Report(CheckKind.None);
+                return;
+            }
+
+            board.Open(Transmit);
+        }
+
+        private void Transmit(CheckKind picked)
+        {
+            found = picked;
             talking = true;
             reported = false;
             talkTime = 0f;
@@ -80,7 +102,16 @@ namespace CinemaRush.Screening
         public void OnPicked() { }
 
         // 말하는 중에 던지거나 내려놓으면 그 자리에서 끊는다. 위치는 손이 이미 정했다.
-        public void OnDropped() => talking = false;
+        public void OnDropped()
+        {
+            talking = false;
+            CloseBoard();
+        }
+
+        private void CloseBoard()
+        {
+            if (board != null) board.Close();
+        }
 
         // 손은 무전기를 따라온다(PlayerArms).
         private void Update()
@@ -92,7 +123,7 @@ namespace CinemaRush.Screening
             if (!reported && talkTime >= raiseSeconds)
             {
                 reported = true;
-                checks.Report();
+                checks.Report(found);
             }
             if (talkTime >= lowerAt + raiseSeconds)
             {

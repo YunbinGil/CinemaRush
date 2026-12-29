@@ -34,6 +34,17 @@ namespace CinemaRush.Data
         [Tooltip("스크린에서 객석으로 비치는 빛의 세기")]
         [SerializeField, Min(0f)] private float screenLightIntensity = 9f;
 
+        [Header("화면 흔들림 (점검 이상)")]
+        [Tooltip("스크린이 상하좌우로 흔들리는 폭(m)")]
+        [SerializeField, Min(0f)] private float shakeDistance = 0.12f;
+        [Tooltip("1초에 흔들리는 횟수")]
+        [SerializeField, Min(0.1f)] private float shakeRate = 14f;
+        [Tooltip("흔들리며 화면이 어두워지는 정도. 0이면 깜빡이지 않는다")]
+        [SerializeField, Range(0f, 1f)] private float shakeFlicker = 0.35f;
+
+        public float ShakeDistance => shakeDistance;
+        public float ShakeRate => shakeRate;
+        public float ShakeFlicker => shakeFlicker;
         public float DimSeconds => dimSeconds;
         public float AdaptSeconds => adaptSeconds;
         public float DoorLightNear => doorLightNear;

@@ -59,10 +59,22 @@ namespace CinemaRush.Data
         [SerializeField] private float missingStars = -0.2f;
         [Tooltip("인내심이 다해 떠났을 때 더하는 값")]
         [SerializeField] private float leaveStars = -0.2f;
-        [Tooltip("상영 중 점검을 보고했을 때 더하는 값")]
+        [Tooltip("상영 중 점검을 정확히 보고했을 때 더하는 값")]
         [SerializeField] private float checkDoneStars = 0.1f;
         [Tooltip("상영 중 점검을 제한 시간 안에 보고하지 못했을 때 더하는 값")]
         [SerializeField] private float checkMissedStars = -0.2f;
+        [Tooltip("보고에서 빠뜨린 이상 하나마다 더하는 값")]
+        [SerializeField] private float checkOverlookedStars = -0.15f;
+        [Tooltip("없는 이상을 있다고 보고한 항목 하나마다 더하는 값")]
+        [SerializeField] private float checkFalseAlarmStars = -0.05f;
+        [Tooltip("보고한 온도·화면 이상을 상영이 끝날 때까지 고치지 않았을 때 하나마다 더하는 값")]
+        [SerializeField] private float checkUnfixedStars = -0.15f;
+        [Tooltip("상영 한 번마다 온도 이상이 있을 확률")]
+        [SerializeField, Range(0f, 1f)] private float temperatureAnomalyChance = 0.15f;
+        [Tooltip("상영 한 번마다 화면 이상(흔들림)이 있을 확률")]
+        [SerializeField, Range(0f, 1f)] private float screenAnomalyChance = 0.1f;
+        [Tooltip("상영 한 번마다 소리 이상이 있을 확률")]
+        [SerializeField, Range(0f, 1f)] private float soundAnomalyChance = 0.1f;
 
         [Header("돌발 이벤트")]
         [Tooltip("상영 한 번마다 영사기가 고장 날 확률")]
@@ -130,6 +142,12 @@ namespace CinemaRush.Data
         public float LeaveStars => leaveStars;
         public float CheckDoneStars => checkDoneStars;
         public float CheckMissedStars => checkMissedStars;
+        public float CheckOverlookedStars => checkOverlookedStars;
+        public float CheckFalseAlarmStars => checkFalseAlarmStars;
+        public float CheckUnfixedStars => checkUnfixedStars;
+        public float TemperatureAnomalyChance => temperatureAnomalyChance;
+        public float ScreenAnomalyChance => screenAnomalyChance;
+        public float SoundAnomalyChance => soundAnomalyChance;
         public float ProjectorFaultChance => projectorFaultChance;
         public float ProjectorFixedStars => projectorFixedStars;
         public float ProjectorMissedStars => projectorMissedStars;
