@@ -22,11 +22,16 @@ namespace CinemaRush.UI
         [SerializeField, Min(0.01f)] private float popSeconds = 0.12f;
         [Tooltip("카메라가 이 거리(m)보다 가까우면 말풍선을 줄이고 낮춰서 화면 밖으로 잘리지 않게 한다")]
         [SerializeField, Min(0.1f)] private float fullSizeDistance = 3.2f;
+        [Tooltip("말풍선 위 끝이 넘지 않는 화면 높이(0 아래, 1 위). 위쪽 HUD에 가리지 않게 낮추고 모자라면 줄인다")]
+        [SerializeField, Range(0.5f, 1f)] private float screenTop = 0.79f;
+        [Tooltip("화면 위에 맞추느라 줄일 때의 가장 작은 비율")]
+        [SerializeField, Range(0.3f, 1f)] private float minShrink = 0.65f;
 
         private Camera viewCamera;
         private Vector3 fullScale;
         private float shown;
         private float left;
+        private readonly Vector3[] corners = new Vector3[4];
 
         public void Say(string line, float seconds)
         {
@@ -62,6 +67,23 @@ namespace CinemaRush.UI
                 transform.rotation = viewCamera.transform.rotation;
             }
             transform.position = position;
+            if (viewCamera != null) KeepBelowTop((height - clearance) * near);
+        }
+
+        // 머리를 가리지 않는 만큼(maxDrop) 먼저 낮추고, 그래도 넘으면 남은 만큼 줄인다.
+        private void KeepBelowTop(float maxDrop)
+        {
+            ((RectTransform)transform).GetWorldCorners(corners);
+            Vector3 top = viewCamera.WorldToViewportPoint(corners[1]);
+            if (top.z <= 0f || top.y <= screenTop) return;
+
+            float perViewport = 2f * top.z * Mathf.Tan(viewCamera.fieldOfView * 0.5f * Mathf.Deg2Rad);
+            float excess = (top.y - screenTop) * perViewport;
+            float drop = Mathf.Min(excess, maxDrop);
+            transform.position -= viewCamera.transform.up * drop;
+
+            float tall = Vector3.Distance(corners[0], corners[1]);
+            if (excess > drop && tall > 0f) transform.localScale *= Mathf.Max(minShrink, 1f - (excess - drop) / tall);
         }
     }
 }

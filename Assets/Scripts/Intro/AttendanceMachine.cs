@@ -27,10 +27,15 @@ namespace CinemaRush.Intro
 
         public event Action Clocked;
 
+        /// <summary>true면 출근한 뒤에 [F]로 퇴근할 수 있다. 다음 날 준비를 시작하면 꺼진다.</summary>
+        public bool ClockOutAllowed { get; set; }
+
         private bool CanClockIn => PlayerProfile.Exists && !ClockedIn;
 
-        public string KeyHint => CanClockIn ? "E\nF" : "E";
-        public string Description => !CanClockIn ? "들여다보기"
+        private bool CanClockOut => ClockOutAllowed && ClockedIn;
+
+        public string KeyHint => CanClockIn || CanClockOut ? "E\nF" : "E";
+        public string Description => CanClockOut ? "들여다보기\n퇴근" : !CanClockIn ? "들여다보기"
             : PlayerProfile.Locked ? "들여다보기\n출근 확정" : "캐릭터·닉네임 바꾸기\n출근 확정";
         public HighlightEffect Highlight => highlight != null ? highlight : (highlight = GetComponent<HighlightEffect>());
 
@@ -45,6 +50,12 @@ namespace CinemaRush.Intro
             if (key == InteractKey.F && CanClockIn)
             {
                 ClockIn();
+                return true;
+            }
+            if (key == InteractKey.F && CanClockOut)
+            {
+                ClockOutAllowed = false;
+                gameManager.EndDay();
                 return true;
             }
             if (key != InteractKey.E) return false;
@@ -70,6 +81,7 @@ namespace CinemaRush.Intro
         {
             if (next != DayState.Prep) return;
             ClockedIn = false;
+            ClockOutAllowed = false;
             ui.ResetDay();
         }
     }

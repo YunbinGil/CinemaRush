@@ -32,6 +32,8 @@ namespace CinemaRush.UI
         private int top;            // 맨 윗줄에 있는 일의 순서
         private int targetTop;
         private float rollTime = -1f;   // 음수면 멈춰 있다
+        private bool builtSuspended;
+        private int specialRow = -1;
 
         private void Start()
         {
@@ -54,18 +56,27 @@ namespace CinemaRush.UI
 
         private void Rebuild()
         {
-            StaffTimetable.Build(screening.Timetable, screening.Entry, checks.Settings, tasks);
+            // 편성표 회차가 열리지 않는 날(어셔 교육)에는 대신 여는 회차만 보여 준다.
+            builtSuspended = screening.ScheduleSuspended;
+            if (builtSuspended)
+            {
+                tasks.Clear();
+                if (screening.SpecialShow is { } show)
+                    StaffTimetable.Add(show, gameManager.Config.CloseHour * 60, screening.Entry, checks.Settings, tasks);
+            }
+            else StaffTimetable.Build(screening.Timetable, screening.Entry, checks.Settings, tasks);
             minute = Mathf.FloorToInt(timeManager.GameMinutes);
             top = targetTop = FindTop();
             rollTime = -1f;
             paper.anchoredPosition = Vector2.zero;
             ShowRows();
             ShowTime();
+            specialRow = -1;
         }
 
         private void Update()
         {
-            if (minute < 0) Rebuild();
+            if (minute < 0 || builtSuspended != screening.ScheduleSuspended) Rebuild();
 
             int now = Mathf.FloorToInt(timeManager.GameMinutes);
             if (now != minute)
@@ -74,7 +85,23 @@ namespace CinemaRush.UI
                 targetTop = FindTop();
                 ShowTime();
             }
+            if (builtSuspended) FollowSpecialShow();
             Roll();
+        }
+
+        // 교육 상영은 시계가 아니라 진행에 따라 넘어가므로, 지금 상태에 맞는 줄을 강조한다.
+        private void FollowSpecialShow()
+        {
+            if (screening.SpecialShow is not { } show || tasks.Count < 3) return;
+            // 끝난 회차는 Current에 잡히지 않으므로 목록에서 찾는다.
+            ScreeningSession session = null;
+            foreach (var each in screening.Sessions)
+                if (each.Room == screening.Rooms[show.room]) session = each;
+            int row = session == null || session.Phase == SessionPhase.Entrance ? 0
+                : session.Phase == SessionPhase.Screening ? 1 : 2;
+            if (row == specialRow) return;
+            specialRow = row;
+            for (int i = 0; i < rows.Length && i < tasks.Count; i++) rows[i].SetTime(tasks[i], tasks[row].Start);
         }
 
         // 아직 끝나지 않은 첫 줄. 남은 줄이 창보다 적으면 더 올리지 않는다.
@@ -120,7 +147,8 @@ namespace CinemaRush.UI
         private void ShowTime()
         {
             clockText.text = $"{minute / 60:00}:{minute % 60:00}";
-            for (int i = 0; i < rows.Length && top + i < tasks.Count; i++) rows[i].SetTime(tasks[top + i], minute);
+            if (builtSuspended) specialRow = -1;
+            else for (int i = 0; i < rows.Length && top + i < tasks.Count; i++) rows[i].SetTime(tasks[top + i], minute);
         }
     }
 }

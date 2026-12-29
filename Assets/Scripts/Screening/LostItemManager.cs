@@ -61,6 +61,31 @@ namespace CinemaRush.Screening
             else TickOwner();
         }
 
+        /// <summary>좌석에서 나온 분실물을 모두 보관함에 넣었거나 처리했는지.</summary>
+        public bool AllHandled
+        {
+            get
+            {
+                foreach (var item in items)
+                    if (item.State == LostItemState.Left) return false;
+                return true;
+            }
+        }
+
+        /// <summary>아직 보관하지 않은 분실물.</summary>
+        public void CollectUnstored(List<GameObject> into)
+        {
+            foreach (var item in items)
+                if (item.State == LostItemState.Left && item.View != null) into.Add(item.View);
+        }
+
+        /// <summary>디버그: 남은 분실물을 보관함에 넣는다.</summary>
+        public void DebugStoreAll()
+        {
+            foreach (var item in items.ToArray())
+                if (item.State == LostItemState.Left && item.View != null) box.Put(new ItemInstance(item.Data, item.View));
+        }
+
         /// <summary>좌석에 분실물이 남았다.</summary>
         public void Register(ItemData data, GameObject view)
         {

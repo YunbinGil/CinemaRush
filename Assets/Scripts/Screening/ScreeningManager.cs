@@ -29,6 +29,12 @@ namespace CinemaRush.Screening
         public IReadOnlyList<ScreeningSession> Sessions => sessions;
         public IReadOnlyList<ScreenRoom> Rooms => rooms;
 
+        /// <summary>true면 영업을 시작해도 편성표의 회차를 만들지 않는다(튜토리얼).</summary>
+        public bool ScheduleSuspended { get; set; }
+
+        /// <summary>편성표를 열지 않는 날에 대신 열 회차. 상영표에 보여 준다.</summary>
+        public ScreeningSchedule.Show? SpecialShow { get; set; }
+
         public event Action<ScreeningSession> OnScreeningStarted;
         public event Action<ScreeningSession> OnScreeningEnded;
 
@@ -84,7 +90,7 @@ namespace CinemaRush.Screening
             return false;
         }
 
-        private bool StartNow(int room, MovieData movie)
+        public bool StartNow(int room, MovieData movie)
         {
             if (Current(room) != null) return false;
 
@@ -121,7 +127,7 @@ namespace CinemaRush.Screening
             return session;
         }
 
-        private ScreeningSession Current(int room)
+        public ScreeningSession Current(int room)
         {
             foreach (var session in sessions)
                 if (session.Room == rooms[room] && session.Phase != SessionPhase.Scheduled && session.Phase != SessionPhase.Done)
@@ -160,7 +166,7 @@ namespace CinemaRush.Screening
 
         private void HandleState(DayState next)
         {
-            if (next == DayState.Open)
+            if (next == DayState.Open && !ScheduleSuspended)
             {
                 // 준비 중에 디버그로 연 회차는 손님이 남아 있으므로 그대로 둔다.
                 float now = timeManager.GameMinutes;

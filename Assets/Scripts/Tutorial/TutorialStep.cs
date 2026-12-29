@@ -4,6 +4,18 @@ using UnityEngine;
 
 namespace CinemaRush.Tutorial
 {
+    /// <summary>단계가 시작될 때 어셔 튜토리얼이 할 일.</summary>
+    public enum StepAction
+    {
+        None,
+        OpenShow,
+        StartScreening,
+        RaiseFault,
+        EndShow,
+        AllowClockOut,
+        AwaitRecheck,
+    }
+
     /// <summary>
     /// 튜토리얼 한 단계. 안내 문구의 {0}, {1}…에는 <see cref="values"/>가 가리키는 데이터 값이 들어가므로
     /// 밸런스를 바꿔도 문구를 고칠 필요가 없다.
@@ -19,6 +31,7 @@ namespace CinemaRush.Tutorial
             BurnGraceSeconds,
             PopperCookSeconds,
             PopperBurnGraceSeconds,
+            NormalTemperature,
         }
 
         [Serializable]
@@ -39,12 +52,18 @@ namespace CinemaRush.Tutorial
         [SerializeField] private bool createOrder;
         [Tooltip("조리가 끝난 팝퍼기의 전원을 끄지 못하게 한다(첫 팝콘을 태우는 구간)")]
         [SerializeField] private bool lockPopperSwitch;
+        [Header("어셔 튜토리얼")]
+        [SerializeField] private StepAction action;
+        [Tooltip("진행 바에서 지금 칸. 1부터 센다. 0이면 진행 바를 숨기고, 칸 수보다 크면 모두 끝난 것으로 보인다")]
+        [SerializeField] private int stage;
 
         public string Id => id;
         public string[] Highlights => highlights;
         public StepCondition Condition => condition;
         public bool CreateOrder => createOrder;
         public bool LockPopperSwitch => lockPopperSwitch;
+        public StepAction Action => action;
+        public int Stage => stage;
 
         /// <summary>데이터 값을 채운 안내 문구. 문장이 중간에서 끊기지 않게 문장마다 줄을 바꾼다.</summary>
         public string BuildInstruction()
@@ -68,6 +87,7 @@ namespace CinemaRush.Tutorial
             ValueKind.BurnGraceSeconds => Duration(((CookRecipe)value.source).BurnGraceSeconds),
             ValueKind.PopperCookSeconds => Duration(((PopperSettings)value.source).CookSeconds),
             ValueKind.PopperBurnGraceSeconds => Duration(((PopperSettings)value.source).BurnGraceSeconds),
+            ValueKind.NormalTemperature => ((ScreeningCheckSettings)value.source).NormalTemperatureText,
             _ => string.Empty,
         };
 

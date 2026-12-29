@@ -24,6 +24,9 @@ namespace CinemaRush.Screening
         private readonly List<ScreeningSession> due = new List<ScreeningSession>();
         private readonly List<Incident> open = new List<Incident>();
 
+        /// <summary>true면 확률로 고장을 정하지 않는다(튜토리얼은 정한 때에 일으킨다).</summary>
+        public bool RandomSuspended { get; set; }
+
         /// <summary>돌발 이벤트가 일어나거나 끝났을 때.</summary>
         public event Action<Incident> Changed;
 
@@ -129,7 +132,7 @@ namespace CinemaRush.Screening
 
         private void HandleStarted(ScreeningSession session)
         {
-            if (Random.value < balance.ProjectorFaultChance) planned[session] = settings.PickProjectorFaultTime();
+            if (!RandomSuspended && Random.value < balance.ProjectorFaultChance) planned[session] = settings.PickProjectorFaultTime();
         }
 
         // 고치기 전에 상영이 끝나면 방치로 본다. 다음 회차는 정상 화면으로 시작한다.

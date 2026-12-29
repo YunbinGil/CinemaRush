@@ -34,6 +34,9 @@ namespace CinemaRush.Screening
         /// <summary>관마다 가장 최근 청소. 끝난 것도 들어 있다.</summary>
         public IReadOnlyList<CleaningJob> Jobs => jobs;
 
+        /// <summary>값이 있으면 확률 대신 상영이 끝날 때 좌석마다 하나씩 차례로 남긴다(튜토리얼).</summary>
+        public IReadOnlyList<SeatEventKind> Script { get; set; }
+
         /// <summary>남은 수나 상태가 바뀌었을 때.</summary>
         public event Action<CleaningJob> Changed;
 
@@ -117,7 +120,41 @@ namespace CinemaRush.Screening
             return true;
         }
 
-        private void HandleEnded(ScreeningSession session) => Open(session);
+        private void HandleEnded(ScreeningSession session)
+        {
+            var job = Open(session);
+            if (Script == null) return;
+
+            var seats = session.Room.Seats.GetComponentsInChildren<Seat>();
+            // 겹쳐 보이지 않게 좌석을 고르게 벌린다.
+            int stride = Mathf.Max(1, seats.Length / (Script.Count + 1));
+            for (int i = 0; i < Script.Count; i++) Leave(job, seats[(i + 1) * stride % seats.Length], Script[i]);
+            Changed?.Invoke(job);
+        }
+
+        /// <summary>그 관의 진행 중인 청소에 남은 것. 없으면 아무것도 담지 않는다.</summary>
+        public void CollectRemaining(ScreenRoom room, List<GameObject> into)
+        {
+            foreach (var job in jobs)
+            {
+                if (job.Session.Room != room) continue;
+                foreach (var mess in job.Messes) into.Add(mess.gameObject);
+                foreach (var sheet in job.Sheets) into.Add(sheet.gameObject);
+            }
+        }
+
+        /// <summary>디버그: 그 관에 남은 것을 모두 치운 것으로 한다.</summary>
+        public void DebugFinish(ScreenRoom room)
+        {
+            foreach (var job in jobs)
+            {
+                if (job.Session.Room != room) continue;
+                for (int i = job.Messes.Count - 1; i >= 0; i--) job.Messes[i].Finish();
+                foreach (var sheet in job.Sheets) Discard(sheet.gameObject);
+                job.Sheets.Clear();
+                Changed?.Invoke(job);
+            }
+        }
 
         private CleaningJob Open(ScreeningSession session)
         {
@@ -139,7 +176,7 @@ namespace CinemaRush.Screening
         private void HandleVacated(ScreeningSession session, Seat seat)
         {
             var job = jobs.Find(item => item.Session == session);
-            if (job == null) return;
+            if (job == null || Script != null) return;
 
             foreach (var kind in Kinds)
                 if (Random.value < balance.SeatEventChance(kind)) Leave(job, seat, kind);

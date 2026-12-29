@@ -57,11 +57,29 @@ namespace CinemaRush.Screening
         private readonly List<Customer> closing = new List<Customer>();
         private Customer checking;
         private float untilRelease;
+        private int scriptIndex;
 
         public bool IsGateOpen { get; private set; }
 
         /// <summary>디버그: 값이 있으면 다음 신분증 확인부터 손님을 이 유형으로 본다.</summary>
         public VisitorKind? DebugKind { get; set; }
+
+        /// <summary>
+        /// 값이 있으면 청불 회차의 손님 수와 유형이 이 목록을 따르고, 직원이 검표 자리에 있을 때만 들어간다(튜토리얼).
+        /// </summary>
+        public IReadOnlyList<VisitorKind> Script { get; set; }
+        /// <summary><see cref="Script"/>에서 검표를 틀렸을 때 보여 줄 말. 그 손님은 다시 검표한다.</summary>
+        public Func<VisitorKind, string> ScriptHint { get; set; }
+
+        /// <summary>이 회차의 손님이 모두 와서 앉았는지(거절한 손님은 빼고).</summary>
+        public bool AllSeated(ScreeningSession session)
+        {
+            foreach (var batch in arrivals)
+                if (batch.Session == session) return false;
+            foreach (var pair in tickets)
+                if (pair.Value.Session == session && pair.Key.State != CustomerState.Seated) return false;
+            return true;
+        }
 
         /// <summary>손님 한 명이 입장했을 때. 뒤의 값은 티켓 매출로 치는지.</summary>
         public event Action<ScreeningSession, bool> Admitted;
@@ -75,7 +93,9 @@ namespace CinemaRush.Screening
         /// <summary>이 회차의 손님이 오기 시작한다.</summary>
         public void Open(ScreeningSession session)
         {
-            int count = settings.NextCustomerCount();
+            bool scripted = Script != null && session.Movie.Rating == MovieRating.Adult;
+            int count = scripted ? Script.Count : settings.NextCustomerCount();
+            scriptIndex = 0;
             arrivals.Add(new Arrivals
             {
                 Session = session,
@@ -165,7 +185,8 @@ namespace CinemaRush.Screening
             if (!session.Room.Seats.TryReserve(out var seat)) return;
 
             var customer = spawner.Rent();
-            var kind = session.Movie.Rating == MovieRating.Adult ? ageSettings.NextKind() : VisitorKind.Legit;
+            var kind = session.Movie.Rating != MovieRating.Adult ? VisitorKind.Legit
+                : Script != null ? Script[scriptIndex++ % Script.Count] : ageSettings.NextKind();
             tickets[customer] = new Ticket { Session = session, Seat = seat, Kind = kind };
             line.Add(customer);
             MoveToSlot(line.Count - 1);
@@ -196,7 +217,7 @@ namespace CinemaRush.Screening
             untilRelease -= Time.deltaTime;
 
             // 검표 중에 직원이 자리를 비우면 그 손님은 그냥 들어간다.
-            if (checking != null && !checkpoint.StaffPresent) Admit(checking);
+            if (checking != null && Script == null && !checkpoint.StaffPresent) Admit(checking);
             if (checking != null || untilRelease > 0f) return;
 
             // 입장 시각이 된 회차의 손님 가운데 가장 앞사람.
@@ -205,6 +226,7 @@ namespace CinemaRush.Screening
             if (next == line.Count || !line[next].Settled) return;
 
             var customer = line[next];
+            if (Script != null && tickets[customer].Session.Movie.Rating == MovieRating.Adult && !checkpoint.StaffPresent) return;
             line.RemoveAt(next);
             for (int i = next; i < line.Count; i++) MoveToSlot(i);
 
@@ -237,7 +259,7 @@ namespace CinemaRush.Screening
                     settlement.RecordIncident(IncidentType.AgeCheck, true, ageSettings.CaughtStars);
                 if (pass) Admit(customer);
                 else Refuse(customer);
-            });
+            }, Script == null ? null : pass => pass == AgeCheckMinigame.IsValid(ticket.Kind) ? null : ScriptHint?.Invoke(ticket.Kind));
         }
 
         // 검표를 거절당한 손님은 좌석을 내놓고 돌아간다.

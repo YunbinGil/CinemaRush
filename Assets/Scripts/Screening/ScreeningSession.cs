@@ -33,7 +33,9 @@ namespace CinemaRush.Screening
         /// <summary>디버그로 연 회차. 게임 시계가 멈춰 있어도 흐른다.</summary>
         public bool Manual { get; }
         public SessionPhase Phase { get; internal set; }
+        /// <summary>시계가 이 시각에서 기다린다(튜토리얼). 평소에는 무한대.</summary>
+        public float HoldAt { get; set; } = float.PositiveInfinity;
 
-        internal void Advance(float minutes) => Clock += minutes;
+        internal void Advance(float minutes) => Clock = System.Math.Min(Clock + minutes, HoldAt);
     }
 }

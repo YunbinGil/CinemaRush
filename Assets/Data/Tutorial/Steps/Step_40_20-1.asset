@@ -20,3 +20,5 @@ MonoBehaviour:
   condition: {fileID: 11400000, guid: 4a224e47599429249b579890141b7621, type: 2}
   createOrder: 0
   lockPopperSwitch: 0
+  action: 0
+  stage: 6

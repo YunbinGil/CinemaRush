@@ -82,7 +82,7 @@ namespace CinemaRush.UI
             {
                 float amount = Mathf.Clamp01(stars - i);
                 // 여백을 빼고 별 모양 안에서만 채워야 작은 변화가 보인다.
-                fills[i].fillAmount = amount <= 0f ? 0f : Mathf.Lerp(padding, 1f - padding, amount);
+                fills[i].fillAmount = amount <= 0f ? 0f : amount >= 1f ? 1f : Mathf.Lerp(padding, 1f - padding, amount);
             }
         }
 

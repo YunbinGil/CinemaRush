@@ -19,6 +19,9 @@ namespace CinemaRush.UI
 
         private CanvasGroup Group => group != null ? group : (group = GetComponent<CanvasGroup>());
 
+        /// <summary>나타나기 시작해 다 사라질 때까지 true</summary>
+        public bool IsShowing => routine != null;
+
         private void Awake() => Group.alpha = 0f;
 
         /// <summary>"[키] 설명"을 띄운다. 이미 떠 있으면 처음부터 다시 띄운다.</summary>

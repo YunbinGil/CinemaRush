@@ -22,6 +22,7 @@ namespace CinemaRush.Tutorial
         public AttendanceMachine Machine;
         public AttendanceUI Attendance;
         public ItemData NameTagItem;
+        public UsherTraining Usher;
 
         /// <summary>튜토리얼 주문. 아직 만들기 전이면 null.</summary>
         public Order Order;

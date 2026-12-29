@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f92aba86449cd341b1264cf2374f2c4, type: 3}
+  m_Name: UsherTrainingSettings
+  m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Data.UsherTrainingSettings
+  day: 2
+  movie: {fileID: 11400000, guid: ac5debb76007315469ec207ec3c4301a, type: 2}
+  room: 0
+  visitors: 000000000100000000000000020000000300000000000000i
+  legitHint: "\uC774 \uC190\uB2D8\uC740 \uB4E4\uC5B4\uC62C \uC218 \uC788\uC5B4\uC694. \uB2E4\uC2DC \uBD10\uC694."
+  underageHint: "\uC544\uC9C1 \uB9CC 19\uC138\uAC00 \uC548 \uB410\uC5B4\uC694. \uCD9C\uC0DD\uC5F0\uB3C4\uB97C \uB2E4\uC2DC \uBD10\uC694."
+  borrowedHint: "\uC0AC\uC9C4\uACFC \uC190\uB2D8 \uC5BC\uAD74\uC774 \uB2EC\uB77C\uC694. \uB2E4\uC2DC \uBD10\uC694."
+  forgedHint: "\uC9C4\uC9DC \uC2E0\uBD84\uC99D\uC5D0\uB294 \uD640\uB85C\uADF8\uB7A8\uC774 \uC788\uC5B4\uC694. \uB2E4\uC2DC \uBD10\uC694."
+  temperature: 27
+  reportHint: "\uC628\uB3C4\uAC00 \uB192\uC544\uC694. \n\uC22B\uC790\uD0A4 [2] '\uC628\uB3C4'\uB9CC \uACE8\uB77C \uB2E4\uC2DC \uBCF4\uACE0\uD574\uC694."
+  faultDelaySeconds: 3
+  leftovers: 0100000000000000020000000300000004000000i

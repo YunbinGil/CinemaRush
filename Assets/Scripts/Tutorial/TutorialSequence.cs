@@ -11,7 +11,11 @@ namespace CinemaRush.Tutorial
         [Tooltip("튜토리얼에서 들어오는 주문")]
         [SerializeField] private ComboData orderCombo;
 
+        [Tooltip("진행 바의 칸 이름")]
+        [SerializeField] private string[] stageNames = System.Array.Empty<string>();
+
         public TutorialStep[] Steps => steps;
+        public string[] StageNames => stageNames;
         public ComboData OrderCombo => orderCombo;
     }
 }

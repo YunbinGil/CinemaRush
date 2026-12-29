@@ -207,22 +207,13 @@ namespace CinemaRush.Kitchen
             return true;
         }
 
-        /// <summary>탄 팝콘이면 청소를 시작하고, 완성 팝콘이면 임시로 비운다(퍼담기 #16이 생기면 제거).</summary>
+        /// <summary>탄 팝콘이면 청소를 시작한다.</summary>
         public bool TryClean()
         {
-            if (phase == PopperPhase.Burnt)
-            {
-                timer = settings.CleanSeconds;
-                SetPhase(PopperPhase.Cleaning);
-                return true;
-            }
-            if (phase == PopperPhase.Popped)
-            {
-                ClearPieces();
-                SetPhase(PopperPhase.Empty);
-                return true;
-            }
-            return false;
+            if (phase != PopperPhase.Burnt) return false;
+            timer = settings.CleanSeconds;
+            SetPhase(PopperPhase.Cleaning);
+            return true;
         }
 
         // ─── 팝콘 퍼담기 ─────────────────────────────────────────────────────
@@ -594,7 +585,7 @@ namespace CinemaRush.Kitchen
             {
                 case PopperPartRole.Pot: return phase == PopperPhase.Empty && (ready == null || !ready.IsWarmingUp) && HeldFilledCup(hands) != null;
                 case PopperPartRole.Switch: return phase == PopperPhase.Loaded || phase == PopperPhase.Ready;
-                case PopperPartRole.Inside: return phase == PopperPhase.Burnt || phase == PopperPhase.Popped || ScoopableBucket(hands) != null;
+                case PopperPartRole.Inside: return phase == PopperPhase.Burnt || ScoopableBucket(hands) != null;
                 default: return false;
             }
         }
@@ -631,7 +622,7 @@ namespace CinemaRush.Kitchen
             PopperPartRole.Switch => phase != PopperPhase.Ready ? "팝콘 튀기기"
                 : SwitchLocked ? "지금은 주문 먼저!" : "Heat 전원 끄기",
             _ => ScoopableBucket(aimedHands) != null ? "누르고 있는 시간만큼 퍼담기"
-                : phase == PopperPhase.Burnt ? "내부 청소" : "팝콘 비우기(임시)",
+                : "내부 청소",
         };
 
         // 손에 든 팝콘통이 아직 덜 찼고 퍼담을 팝콘이 있을 때만 돌려준다.
