@@ -21,7 +21,7 @@ namespace CinemaRush.UI
         [Header("안내")]
         [Tooltip("살 수 있는 시간에 보인다")]
         [SerializeField] private GameObject openBanner;
-        [Tooltip("영업 중에 보인다")]
+        [Tooltip("살 수 없는 시간에 보인다")]
         [SerializeField] private GameObject closedBanner;
 
         [Header("구매 목록")]
@@ -145,7 +145,7 @@ namespace CinemaRush.UI
             balanceText.text = $"{store.Balance:N0}원";
             totalText.text = total > 0 ? $"-{total:N0}원" : "0원";
             afterText.text = affordable ? $"{store.Balance - total:N0}원" : "부족";
-            reasonText.text = !open ? "영업 중에는 구매 불가"
+            reasonText.text = !open ? "영업 준비 때만 구매 가능"
                 : !affordable ? $"잔고가 {total - store.Balance:N0}원 부족"
                 : "";
             buyButton.interactable = open && affordable && total > 0;

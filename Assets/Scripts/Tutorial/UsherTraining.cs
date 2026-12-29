@@ -152,7 +152,7 @@ namespace CinemaRush.Tutorial
             {
                 foreach (var ready in MachineReadyState.Instances)
                     if (ready.RequiredToOpen) ready.PowerOn();
-                gameManager.StartDay();
+                gameManager.StartDay(skipPrepCheck: true);
             }
             if (!screening.StartNow(settings.Room, settings.Movie)) return;
             session = screening.Current(settings.Room);

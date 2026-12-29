@@ -273,7 +273,7 @@ namespace CinemaRush.Screening
                 return;
             }
             // 난동 중에 영업이 끝나면 벌점 없이 돌아간다. 다음 날 준비 때는 CustomerSpawner가 치운다.
-            if (next == DayState.Settlement && customer != null) Dismiss();
+            if (next == DayState.Closing && customer != null) Dismiss();
             Clear();
         }
 

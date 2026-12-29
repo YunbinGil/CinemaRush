@@ -274,7 +274,7 @@ namespace CinemaRush.Orders
 
         private void HandleState(DayState next)
         {
-            if (next == DayState.Settlement) CloseDay();
+            if (next == DayState.Closing) CloseDay();
             if (next != DayState.Prep) return;
 
             orders.Clear();

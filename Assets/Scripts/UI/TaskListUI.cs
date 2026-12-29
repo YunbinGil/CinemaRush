@@ -101,7 +101,7 @@ namespace CinemaRush.UI
 
         private bool IsActive(ScreeningSession session, StaffAction action)
         {
-            if (gameManager.State == DayState.Settlement) return false;
+            if (gameManager.State == DayState.Settlement || gameManager.State == DayState.Closing) return false;
             if (action == StaffAction.Entrance)
                 return session.Phase == SessionPhase.Entrance && session.Clock >= -screening.Entry.OpenBefore;
 

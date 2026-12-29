@@ -256,7 +256,7 @@ namespace CinemaRush.Tutorial
         private void OpenForDebug()
         {
             foreach (var machine in MachineReadyState.Instances) machine.PowerOn();
-            gameManager.StartDay();
+            gameManager.StartDay(skipPrepCheck: true);
         }
 
         private void End()

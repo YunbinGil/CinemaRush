@@ -17,6 +17,8 @@ namespace CinemaRush.UI
         [SerializeField] private TimeManager timeManager;
         [SerializeField] private GameManager gameManager;
         [SerializeField] private TMP_Text clockText;
+        [Tooltip("시계 옆의 며칠째 표시")]
+        [SerializeField] private TMP_Text dayText;
         [Tooltip("시계 아래의 목록 전체. 보여 줄 일이 없는 날에는 끈다")]
         [SerializeField] private GameObject list;
         [Tooltip("위아래로 움직이는 종이")]
@@ -55,7 +57,7 @@ namespace CinemaRush.UI
         private void HandleState(DayState next)
         {
             // 편성은 하루 단위로만 바뀐다. 시계가 되돌아간 뒤 그리도록 다음 Update에서 맞춘다.
-            if (next == DayState.Settlement) return;
+            if (next == DayState.Settlement || next == DayState.Closing) return;
             minute = -1;
             tasks.Clear();
         }
@@ -72,6 +74,7 @@ namespace CinemaRush.UI
             }
             else StaffTimetable.Build(screening.Timetable, screening.Entry, checks.Settings, tasks);
             list.SetActive(tasks.Count > 0);
+            dayText.SetText("{0}일차", gameManager.CurrentDay);
             minute = Mathf.FloorToInt(timeManager.GameMinutes);
             top = targetTop = FindTop();
             rollTime = -1f;

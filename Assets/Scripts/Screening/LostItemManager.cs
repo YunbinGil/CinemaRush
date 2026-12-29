@@ -234,7 +234,7 @@ namespace CinemaRush.Screening
 
         private void HandleState(DayState next)
         {
-            if (next == DayState.Settlement)
+            if (next == DayState.Closing)
             {
                 // 기다리던 주인도 돌아간다. 보관해 두었으면 할 일은 한 것으로 본다.
                 if (owner != null)
