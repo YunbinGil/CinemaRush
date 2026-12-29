@@ -1,3 +1,4 @@
+using CinemaRush.Data;
 using CinemaRush.Screening;
 using TMPro;
 using UnityEngine;
@@ -16,13 +17,17 @@ namespace CinemaRush.UI
         [SerializeField] private CanvasGroup group;
         [Tooltip("지난 줄의 투명도")]
         [SerializeField, Range(0f, 1f)] private float pastAlpha = 0.4f;
+        [SerializeField] private Color adultColor = new Color(0.8f, 0.16f, 0.12f);
 
         public void Show(in StaffTask task)
         {
             group.alpha = 1f;
             timeText.text = $"{task.Start / 60:00}:{task.Start % 60:00}";
             actionText.text = $"{task.RoomNumber}관 {Name(task.Action)}";
-            movieText.text = task.Movie.Title;
+            // 신분증을 봐야 하는 영화는 제목 옆에 표시한다.
+            movieText.text = task.Movie.Rating == MovieRating.Adult
+                ? $"{task.Movie.Title} <color=#{ColorUtility.ToHtmlStringRGB(adultColor)}>(청불)</color>"
+                : task.Movie.Title;
         }
 
         public void SetTime(in StaffTask task, int minute)

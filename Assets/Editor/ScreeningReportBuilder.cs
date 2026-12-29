@@ -39,6 +39,7 @@ namespace CinemaRush.EditorTools
         private static readonly Color Brown = Ui.Hex("7a6a48");
         private static readonly Color Ink = Ui.Hex("33291a");
         private static readonly Color Red = Ui.Hex("c5352c");
+        private const string CheckIcon = "Assets/Imported/Low Poly Icon Pack/Images/Icons/UI/Icon_Ui_Checkmark_LP.png";
         private static readonly Color CaseWhite = Ui.Hex("eef0f2");
         private static readonly Color CaseRim = Ui.Hex("c3c8ce");
         private static readonly Color ButtonGray = Ui.Hex("9aa0a8");
@@ -328,8 +329,7 @@ namespace CinemaRush.EditorTools
             Directory.CreateDirectory(SpriteFolder);
             var clipboard = Art.Save($"{SpriteFolder}/Clipboard.png",
                 Art.Shoot(ClipboardModel(), new Rect(-8f, -8f, Width + 16f, Height + 16f), Paper));
-            var check = Art.Save($"{SpriteFolder}/CheckMark.png",
-                Art.Shoot(CheckModel(), new Rect(0f, 0f, 60f, 56f), Red));
+            var check = AssetDatabase.LoadAssetAtPath<Sprite>(CheckIcon);
             var key = Art.Save($"{SpriteFolder}/KeyCap.png",
                 Art.Shoot(KeyModel(), new Rect(0f, 0f, 36f, 36f), Ui.Hex("5c4d33")));
 
@@ -360,7 +360,9 @@ namespace CinemaRush.EditorTools
                 var label = Text("Label", row, names[i], 28f, Ink, 164f, RowY[i], 150f);
                 label.alignment = TextAlignmentOptions.MidlineLeft;
 
-                var mark = Ui.Box("Mark", row, Color.white, check).rectTransform;
+                var icon = Ui.Box("Mark", row, Red, check);
+                icon.preserveAspect = true;
+                var mark = icon.rectTransform;
                 Ui.At(mark, Vector2.zero, new Vector2(0.5f, 0.5f), BoxX + 6f, RowY[i] + 6f, 60f, 56f);
                 mark.gameObject.SetActive(false);
                 if (i == 0) clearMark = mark;
@@ -430,19 +432,6 @@ namespace CinemaRush.EditorTools
                 Art.Box(model, ink, new Vector3(BoxX - 15f, y, -7f), new Vector3(2f, 13f, 3f));
                 Art.Box(model, ink, new Vector3(BoxX + 15f, y, -7f), new Vector3(2f, 13f, 3f));
             }
-            return model;
-        }
-
-        private static LowPolyModel CheckModel()
-        {
-            var model = new LowPolyModel();
-            var color = new Color(0.8f, 0.2f, 0.16f);
-            Vector3 a = new(4f, 28f), b = new(22f, 6f), c = new(56f, 44f), d = new(48f, 52f), e = new(22f, 24f), f = new(12f, 36f);
-            Art.Front(model, color, a, b, e);
-            Art.Front(model, color, a, e, f);
-            Art.Front(model, color, b, c, e);
-            Art.Front(model, color, e, c, d);
-            Art.Sides(model, color, new List<Vector3> { a, b, c, d, e, f }, new Vector3(2f, -3f, 8f));
             return model;
         }
 

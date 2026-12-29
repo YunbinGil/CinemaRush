@@ -69,3 +69,11 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 4fe4e916c44fd7e448ad9476069cb8ca, type: 2}
   - {fileID: 11400000, guid: 36856f0654795754d90e4d9540fb33ec, type: 2}
   orderCombo: {fileID: 11400000, guid: 089c68c46a6febf4bad4510ac6ffe4a8, type: 2}
+  stageNames:
+  - "\uCD9C\uADFC"
+  - "\uC601\uC5C5 \uC900\uBE44"
+  - "\uC8FC\uBB38 \uC811\uC218"
+  - "\uC74C\uB8CC"
+  - "\uD31D\uCF58"
+  - "\uD56B\uB3C4\uADF8"
+  - "\uC8FC\uBB38 \uD638\uCD9C"

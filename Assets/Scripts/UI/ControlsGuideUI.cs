@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 namespace CinemaRush.UI
 {
     /// <summary>
-    /// 기본 조작 안내 패널을 [H]로 펼치고 접는다. 처음에는 펼쳐져 있다.
+    /// 기본 조작 안내 패널을 [H]로 펼치고 접는다. 처음에는 접혀 있다.
     /// 안내 내용과 모양은 씬에 두고 여기서는 표시 여부만 바꾼다.
     /// </summary>
     public class ControlsGuideUI : MonoBehaviour
@@ -14,7 +14,7 @@ namespace CinemaRush.UI
         [Tooltip("접었을 때 대신 보이는 작은 [H] 안내")]
         [SerializeField] private GameObject collapsed;
 
-        private void Awake() => SetExpanded(true);
+        private void Awake() => SetExpanded(false);
 
         private void Update()
         {

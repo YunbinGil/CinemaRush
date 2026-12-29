@@ -66,8 +66,12 @@ namespace CinemaRush.UI
         [SerializeField] private TMP_Text ruleText;
         [SerializeField] private Button passButton;
         [SerializeField] private Button refuseButton;
+        [Tooltip("잘못 골랐을 때 점장의 말을 띄우는 상자(튜토리얼)")]
+        [SerializeField] private GameObject feedbackBox;
+        [SerializeField] private TMP_Text feedbackText;
 
         private Action<bool> decided;
+        private Func<bool, string> review;
         private Vector2[] paperSpots;
 
         /// <summary>들여보내도 되는 손님인지.</summary>
@@ -83,9 +87,11 @@ namespace CinemaRush.UI
 
         /// <summary><paramref name="customer"/>의 표와 신분증을 띄운다. 고르면 <paramref name="onDecided"/>에 입장 여부를 준다.</summary>
         public void Show(ScreeningSession session, VisitorKind kind, string seat, CustomerAppearance customer,
-            Action<bool> onDecided)
+            Action<bool> onDecided, Func<bool, string> onReview = null)
         {
             decided = onDecided;
+            review = onReview;
+            feedbackBox.SetActive(false);
             movieText.text = session.Movie.Title;
             int now = Mathf.FloorToInt(timeManager.GameMinutes);
             int start = Mathf.RoundToInt(timeManager.GameMinutes - session.Clock);
@@ -123,6 +129,15 @@ namespace CinemaRush.UI
 
         private void Decide(bool pass)
         {
+            // 틀렸다고 알려 줄 것이 있으면 도장을 찍지 않고 다시 고르게 한다.
+            string hint = review?.Invoke(pass);
+            if (hint != null)
+            {
+                feedbackText.text = hint;
+                feedbackBox.SetActive(true);
+                return;
+            }
+            feedbackBox.SetActive(false);
             passButton.interactable = refuseButton.interactable = false;
             StartCoroutine(Stamp(pass));
         }

@@ -27,6 +27,7 @@ namespace CinemaRush.UI
             checks.Changed += HandleChanged;
             checks.Reported += HandleReported;
             checks.ReportRefused += HandleRefused;
+            checks.ReportRejected += HandleRejected;
         }
 
         private void OnDisable()
@@ -34,6 +35,7 @@ namespace CinemaRush.UI
             checks.Changed -= HandleChanged;
             checks.Reported -= HandleReported;
             checks.ReportRefused -= HandleRefused;
+            checks.ReportRejected -= HandleRejected;
         }
 
         private void HandleChanged(ScreeningCheck check)
@@ -85,6 +87,8 @@ namespace CinemaRush.UI
             }
             return line.ToString();
         }
+
+        private void HandleRejected(string hint) => popup.Show(hint);
 
         private void HandleRefused(ScreeningCheck unobserved) =>
             popup.Show(unobserved != null ? $"{unobserved.RoomNumber}관에 먼저 가 보세요" : "보고할 점검이 없습니다");

@@ -14,12 +14,14 @@ using UnityEngine;
 namespace CinemaRush.Tutorial
 {
     /// <summary>
-    /// 튜토리얼 단계를 순서대로 실행한다. 사무실 문을 처음 열면 시작한다.
+    /// 튜토리얼 단계를 순서대로 실행한다. 1일차는 게임 시작(또는 사무실 문을 처음 열 때), 2일차 어셔 교육은 그날 준비 단계에 시작한다.
     /// 튜토리얼 동안에는 영업 시계를 멈춰(자동 주문·인내심 정지) 신선도도 줄지 않는다.
     /// </summary>
     public class TutorialManager : MonoBehaviour
     {
         [SerializeField] private TutorialSequence sequence;
+        [SerializeField] private TutorialSequence usherSequence;
+        [SerializeField] private UsherTraining usher;
         [SerializeField] private InteractionSettings interaction;
         [Tooltip("playOnStart를 끄면 이 문을 처음 열 때 도입부를 건너뛴 단계부터 시작한다")]
         [SerializeField] private CabinetDoors startDoor;
@@ -49,13 +51,15 @@ namespace CinemaRush.Tutorial
 
         private readonly TutorialContext context = new TutorialContext();
         private readonly List<HighlightEffect> highlighted = new List<HighlightEffect>();
+        private readonly List<GameObject> found = new List<GameObject>();
+        private TutorialSequence active;
         private int index = -1;
         private float untilCheck;
 
         public bool IsRunning => index >= 0;
         /// <summary>지금 노란색으로 강조한 대상. 화살표가 읽는다.</summary>
         public IReadOnlyList<HighlightEffect> Highlighted => highlighted;
-        public TutorialStep Current => IsRunning ? sequence.Steps[index] : null;
+        public TutorialStep Current => IsRunning ? active.Steps[index] : null;
 
         /// <summary>튜토리얼을 끝까지 마쳤거나 건너뛰었을 때.</summary>
         public event Action Finished;
@@ -72,12 +76,14 @@ namespace CinemaRush.Tutorial
             context.Machine = machine;
             context.Attendance = attendance;
             context.NameTagItem = intro.NameTag;
+            context.Usher = usher;
         }
 
         private void OnEnable()
         {
             startDoor.FirstOpened += BeginFromDoor;
             gameManager.OnDayStarted += HandleDayStarted;
+            gameManager.OnStateChanged += HandleState;
             popper.PopcornBurnt += HandleBurnt;
         }
 
@@ -85,12 +91,13 @@ namespace CinemaRush.Tutorial
         {
             startDoor.FirstOpened -= BeginFromDoor;
             gameManager.OnDayStarted -= HandleDayStarted;
+            gameManager.OnStateChanged -= HandleState;
             popper.PopcornBurnt -= HandleBurnt;
         }
 
         private void Start()
         {
-            if (playOnStart) Begin(0);
+            if (playOnStart) Begin(sequence, 0);
         }
 
         // 게임 시작과 함께 시작하면 문은 상관없다. 건너뛴 뒤에 문을 열어도 다시 시작하지 않는다.
@@ -99,20 +106,22 @@ namespace CinemaRush.Tutorial
             if (playOnStart) return;
             int first = 0;
             while (first < sequence.Steps.Length && sequence.Steps[first].Condition is IntroCondition) first++;
-            Begin(first);
+            Begin(sequence, first);
         }
 
         // 이미 진행 중이거나 영업 준비 단계가 아니면 아무것도 하지 않는다.
-        private void Begin(int first)
+        private void Begin(TutorialSequence target, int first)
         {
-            if (IsRunning || gameManager.State != DayState.Prep || first >= sequence.Steps.Length) return;
+            if (IsRunning || gameManager.State != DayState.Prep || first >= target.Steps.Length) return;
+            active = target;
 
             context.Order = null;
             context.PopcornBurnt = false;
             context.RememberHomes();
-            prepChecklist.RequireAll = true;
+            prepChecklist.RequireAll = active == sequence;
             freshness.Frozen = true;
-            if (sequence.Steps[first].Condition is IntroCondition) boss.Begin();
+            if (active == usherSequence) usher.Prepare();
+            else if (active.Steps[first].Condition is IntroCondition) boss.Begin();
             Enter(first);
         }
 
@@ -120,7 +129,8 @@ namespace CinemaRush.Tutorial
         public void Advance()
         {
             if (!IsRunning) return;
-            if (index + 1 < sequence.Steps.Length) Enter(index + 1);
+            // 시간이 지나 넘어가는 단계는 안내일 뿐이라 완료 표시를 하지 않는다.
+            if (index + 1 < active.Steps.Length) Enter(index + 1, !(Current.Condition is WaitSecondsCondition));
             else End();
         }
 
@@ -139,6 +149,27 @@ namespace CinemaRush.Tutorial
         public void Skip()
         {
             if (IsRunning) StartCoroutine(CompleteRemaining());
+        }
+
+        /// <summary>디버그: 진행 중인 튜토리얼을 접고 2일차 어셔 튜토리얼을 처음부터 시작한다.</summary>
+        public void DebugBeginUsher()
+        {
+            if (IsRunning) End();
+            gameManager.DebugJumpToDay(usher.Settings.Day);
+        }
+
+        // 다른 것들이 새 날 준비를 마친 다음 프레임에 시작한다.
+        private void HandleState(DayState next)
+        {
+            // 정산 화면은 시간을 멈추므로 퇴근하는 순간 교육을 끝낸다.
+            if (next == DayState.Settlement && IsRunning && active == usherSequence) End();
+            if (next == DayState.Prep && gameManager.CurrentDay == usher.Settings.Day) StartCoroutine(BeginUsherNextFrame());
+        }
+
+        private IEnumerator BeginUsherNextFrame()
+        {
+            yield return null;
+            Begin(usherSequence, 0);
         }
 
         // 없앤 물건이 실제로 사라진 뒤 다음 조건을 확인하도록 한 프레임에 한 단계씩 처리한다.
@@ -162,9 +193,17 @@ namespace CinemaRush.Tutorial
 
             var condition = Current.Condition;
             if (condition == null || condition.IsMet(context)) Advance();
+            // 치우거나 집어 들면 가리킬 대상이 달라진다.
+            else if (active == usherSequence) Refresh();
         }
 
-        private void Enter(int next)
+        private void Refresh()
+        {
+            ClearHighlights();
+            foreach (var id in Current.Highlights) Highlight(id);
+        }
+
+        private void Enter(int next, bool previousDone = false)
         {
             ClearHighlights();
             index = next;
@@ -174,10 +213,11 @@ namespace CinemaRush.Tutorial
             var step = Current;
             // 디버그로 단계를 건너뛰어 영업 전이면, 주문을 받을 수 있게 영업부터 연다.
             if (step.CreateOrder && gameManager.State == DayState.Prep) OpenForDebug();
-            if (step.CreateOrder && context.Order == null) context.Order = orders.CreateFixed(sequence.OrderCombo, 1);
+            if (step.CreateOrder && context.Order == null) context.Order = orders.CreateFixed(active.OrderCombo, 1);
             popper.SwitchLocked = step.LockPopperSwitch;
+            if (step.Action != StepAction.None) usher.Run(step.Action);
             foreach (var id in step.Highlights) Highlight(id);
-            hud.Show(step.BuildInstruction());
+            hud.Show(step.BuildInstruction(), active.StageNames, step.Stage, previousDone);
         }
 
         private void OpenForDebug()
@@ -190,17 +230,24 @@ namespace CinemaRush.Tutorial
         {
             ClearHighlights();
             index = -1;
+            if (active == usherSequence) usher.Release();
             boss.Finish();
             popper.SwitchLocked = false;
             prepChecklist.RequireAll = false;
             freshness.Frozen = false;
             hud.Show(string.Empty);
+            // 어셔 교육을 중간에 건너뛰면 시계가 멈춘 채로 남지 않게 흘린다.
             if (gameManager.State == DayState.Open) timeManager.Resume();
             Finished?.Invoke();
         }
 
         /// <summary>id가 이것이면 튜토리얼 주문을 할당한 픽업존의 트레이를 강조한다.</summary>
         private const string OrderZoneId = "order_zone";
+        /// <summary>실행 중에 생기는 대상. 좌석에 남은 것과 보관하지 않은 분실물.</summary>
+        private const string LeftoversId = "leftovers";
+        private const string LostItemId = "lost_item";
+        /// <summary>지름길을 알려 주는 문. 한 번 열어 봤으면 더 가리키지 않는다.</summary>
+        private const string StaffDoorId = "staff_door";
 
         private void Highlight(string id)
         {
@@ -210,8 +257,26 @@ namespace CinemaRush.Tutorial
                 if (zone != null) Highlight(zone.Tray.GetComponent<HighlightEffect>());
                 return;
             }
+            if (id == LeftoversId || id == LostItemId)
+            {
+                found.Clear();
+                if (id == LeftoversId) usher.CollectLeftovers(found);
+                else usher.CollectLostItems(found);
+                foreach (var view in found) HighlightLoose(view.GetComponent<HighlightEffect>());
+                return;
+            }
             foreach (var target in TutorialTarget.Instances)
-                if (target.Id == id) Highlight(target.GetComponent<HighlightEffect>());
+            {
+                if (target.Id != id) continue;
+                if (id == StaffDoorId && target.TryGetComponent(out CabinetDoors door) && door.OpenedOnce) continue;
+                HighlightLoose(target.GetComponent<HighlightEffect>());
+            }
+        }
+
+        // 이미 손에 든 것은 가리키지 않는다.
+        private void HighlightLoose(HighlightEffect effect)
+        {
+            if (effect != null && effect.GetComponentInParent<PlayerHands>() == null) Highlight(effect);
         }
 
         private void Highlight(HighlightEffect effect)

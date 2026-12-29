@@ -81,6 +81,8 @@ namespace CinemaRush.Data
         public AudioClip NoiseClip => noiseClip;
 
         /// <summary>평소 온도 범위 안인지.</summary>
+        public string NormalTemperatureText => $"{normalTemperature.x:0.#}~{normalTemperature.y:0.#}℃";
+
         public bool IsNormalTemperature(float temperature) =>
             temperature >= normalTemperature.x && temperature <= normalTemperature.y;
         public float NoiseVolume => noiseVolume;

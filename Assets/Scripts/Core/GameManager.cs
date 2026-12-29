@@ -77,6 +77,22 @@ namespace CinemaRush.Core
             SetState(DayState.Prep);
         }
 
+        /// <summary>마감 시각을 기다리지 않고 오늘을 끝낸다(출근 기계의 퇴근).</summary>
+        public void EndDay()
+        {
+            if (State != DayState.Open) return;
+            timeManager.Pause();
+            HandleCloseTime();
+        }
+
+        /// <summary>디버그: 그 일차의 영업 준비 단계로 바로 옮긴다.</summary>
+        public void DebugJumpToDay(int day)
+        {
+            CurrentDay = day;
+            timeManager.ResetToOpen();
+            SetState(DayState.Prep);
+        }
+
         private void HandleCloseTime()
         {
             if (!CanTransition(DayState.Settlement)) return;

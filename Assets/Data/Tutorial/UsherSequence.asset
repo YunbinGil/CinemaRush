@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 526d59a7994407f4db84d49c744a9c57, type: 3}
+  m_Name: UsherSequence
+  m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Tutorial.TutorialSequence
+  steps:
+  - {fileID: 11400000, guid: ad090b6a1062f40479d3e1fc27a5ef7a, type: 2}
+  - {fileID: 11400000, guid: 95e2b4b5e13855a4a8c07b057239fc6f, type: 2}
+  - {fileID: 11400000, guid: 7576c06ea2e07bf4980c771050462b09, type: 2}
+  - {fileID: 11400000, guid: 2b0b96f9dc765cd4a8a23e9a0dd63a11, type: 2}
+  - {fileID: 11400000, guid: 1632a824e82a37747bc9d5f4a4c1841e, type: 2}
+  - {fileID: 11400000, guid: e61f06812e018124fae42a1671fdbbf8, type: 2}
+  - {fileID: 11400000, guid: 16401cbee53a4d44e90f07144dca0a9b, type: 2}
+  - {fileID: 11400000, guid: 5a3be62d5625d794283d041b48722961, type: 2}
+  - {fileID: 11400000, guid: aa85562552054734db5dd7af527af85c, type: 2}
+  - {fileID: 11400000, guid: 8761e866f9085bb4882b4f94302c3c6c, type: 2}
+  - {fileID: 11400000, guid: 496fd481c6cd4a8459553d99b5a9df38, type: 2}
+  - {fileID: 11400000, guid: f09da88990a613b40a1313ebe339afcb, type: 2}
+  - {fileID: 11400000, guid: ee263084568473342ae974bf5c59d74b, type: 2}
+  orderCombo: {fileID: 0}
+  stageNames:
+  - "\uCD9C\uADFC"
+  - "\uAC80\uD45C"
+  - "\uC810\uAC80"
+  - "\uB3CC\uBC1C"
+  - "\uCCAD\uC18C"
