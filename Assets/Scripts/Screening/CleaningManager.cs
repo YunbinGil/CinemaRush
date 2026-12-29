@@ -236,7 +236,7 @@ namespace CinemaRush.Screening
 
         private void HandleState(DayState next)
         {
-            if (next == DayState.Settlement)
+            if (next == DayState.Closing)
             {
                 foreach (var job in jobs)
                     if (job.IsOpen && job.Remaining > 0) Miss(job);

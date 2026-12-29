@@ -6,7 +6,7 @@ using UnityEngine;
 namespace CinemaRush.Core
 {
     /// <summary>
-    /// 재고 구매. 영업 중이 아니고 잔고가 충분할 때만 잔고를 빼고 재고를 늘린다.
+    /// 재고 구매. 영업 준비 때 잔고가 충분할 때만 잔고를 빼고 재고를 늘린다.
     /// 가격과 구매 단위는 StockSettings에 있다.
     /// </summary>
     public class StockStore : MonoBehaviour
@@ -18,8 +18,8 @@ namespace CinemaRush.Core
         /// <summary>살 수 있는 시간인지나 잔고가 바뀌었을 때.</summary>
         public event Action Changed;
 
-        /// <summary>영업 준비와 정산 때만 살 수 있다.</summary>
-        public bool IsOpenForPurchase => game.State != DayState.Open;
+        /// <summary>영업 준비 때만 살 수 있다.</summary>
+        public bool IsOpenForPurchase => game.State == DayState.Prep;
 
         public int Balance => economy.Balance;
 
@@ -43,7 +43,7 @@ namespace CinemaRush.Core
             return total;
         }
 
-        /// <summary>담은 것을 한 번에 산다. 영업 중이거나 잔고가 모자라면 아무것도 사지 않고 false.</summary>
+        /// <summary>담은 것을 한 번에 산다. 영업 준비가 아니거나 잔고가 모자라면 아무것도 사지 않고 false.</summary>
         public bool TryBuy(IReadOnlyDictionary<ItemData, int> order)
         {
             if (!IsOpenForPurchase || !economy.TrySpend(MoneySource.Supplies, PriceOf(order))) return false;

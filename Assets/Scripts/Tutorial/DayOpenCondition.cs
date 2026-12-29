@@ -13,7 +13,7 @@ namespace CinemaRush.Tutorial
         public override void Complete(TutorialContext context)
         {
             foreach (var machine in MachineReadyState.Instances) machine.PowerOn();
-            context.Game.StartDay();
+            context.Game.StartDay(skipPrepCheck: true);
         }
     }
 }
