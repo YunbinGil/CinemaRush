@@ -15,9 +15,9 @@ MonoBehaviour:
   id: cat_detective
   title: "\uACE0\uC591\uC774 \uD0D0\uC815\uB2E8"
   englishTitle: Cat Detectives
-  rating: 1
+  rating: 0
   runMinutes: 80
   ticketPrice: 13000
-  purchaseCost: 40000
-  purchaseReputation: 0.1
+  purchaseCost: 250000
+  purchaseReputation: 0.2
   posterColor: {r: 0.6901961, g: 0.47843137, b: 0.23529412, a: 1}

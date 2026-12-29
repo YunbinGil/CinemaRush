@@ -5,10 +5,8 @@ namespace CinemaRush.Data
     /// <summary>영화 등급. 청불만 입장 때 신분증을 본다(#30).</summary>
     public enum MovieRating
     {
-        All,
-        Age12,
-        Age15,
-        Adult,
+        All = 0,
+        Adult = 3,
     }
 
     /// <summary>상영하는 영화 하나. 제목은 가상으로만 짓는다.</summary>
