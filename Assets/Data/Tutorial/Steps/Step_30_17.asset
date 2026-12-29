@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Step_30_17
   m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Tutorial.TutorialStep
   id: 17
-  instruction: "\uB0C9\uC7A5\uACE0\uB97C [F]\uB85C \uC5F4\uACE0 [E]\uB85C \uC0DD\uC18C\uC2DC\uC9C0\uB97C \uAEBC\uB0B8 \uB4A4 [F]\uB85C \uB2EB\uC73C\uC138\uC694."
+  instruction: "\uB0C9\uC7A5\uACE0\uC5D0 \uC788\uB294  \uC0DD\uC18C\uC2DC\uC9C0\uB97C \uAEBC\uB0B4\uC138\uC694."
   values: []
   highlights:
   - fridge
