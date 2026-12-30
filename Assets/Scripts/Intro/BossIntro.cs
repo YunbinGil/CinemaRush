@@ -41,6 +41,9 @@ namespace CinemaRush.Intro
 
         private GameObject offered;
 
+        /// <summary>불러오기: 정식 명찰을 이미 받았으면 다시 건네지 않는다.</summary>
+        public void RestoreStaffTagReceived(bool received) => StaffTagReceived = received;
+
         private void Awake() => replyAction = inputActions.FindAction("Player/Jump", true);
 
         /// <summary>점장을 맞이 자리에 세우고 인사부터 시작한다.</summary>

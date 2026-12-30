@@ -42,6 +42,14 @@ namespace CinemaRush.Intro
         [Tooltip("캐릭터 순서대로 구운 슬롯 그림")]
         [SerializeField] private Sprite[] icons;
 
+        /// <summary>장면을 다시 열어도 남는 값이라 불러올 때(세이브가 없어도) 덮어쓴다.</summary>
+        public static void Restore(bool worn, bool wornTrainee)
+        {
+            Worn = worn;
+            WornTrainee = wornTrainee;
+            WornChanged?.Invoke();
+        }
+
         public bool Trainee => trainee;
         public Sprite Icon => PlayerProfile.Exists && PlayerProfile.Character < icons.Length
             ? icons[PlayerProfile.Character] : null;

@@ -39,6 +39,12 @@ namespace CinemaRush.Core
             if (tier != UnlockTier.Basic && unlocked.Add(tier)) Changed?.Invoke();
         }
 
+        public void Capture(List<int> tiers)
+        {
+            tiers.Clear();
+            foreach (var tier in unlocked) tiers.Add((int)tier);
+        }
+
         public static bool IsUnlocked(UnlockTier tier) =>
             tier == UnlockTier.Basic || (Instance != null && Instance.unlocked.Contains(tier));
 

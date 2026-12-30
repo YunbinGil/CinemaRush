@@ -35,6 +35,13 @@ namespace CinemaRush.Core
             if (Instance == this) Instance = null;
         }
 
+        /// <summary>저장한 평판을 되살린다.</summary>
+        public void Restore(float stars)
+        {
+            Stars = Mathf.Clamp(stars, 0f, MaxStars);
+            Changed?.Invoke();
+        }
+
         public void Apply(float delta)
         {
             float next = Mathf.Clamp(Stars + delta, 0f, MaxStars);

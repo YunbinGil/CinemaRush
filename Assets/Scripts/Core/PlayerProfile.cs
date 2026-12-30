@@ -4,7 +4,7 @@ using UnityEngine;
 namespace CinemaRush.Core
 {
     /// <summary>
-    /// 플레이어가 출근 기계에서 고른 캐릭터와 닉네임. 정식 세이브(#33)가 생기기 전까지 PlayerPrefs에 둔다.
+    /// 플레이어가 출근 기계에서 고른 캐릭터와 닉네임. PlayerPrefs에 둔다.
     /// </summary>
     public static class PlayerProfile
     {
@@ -21,12 +21,13 @@ namespace CinemaRush.Core
             Locked = false;
         }
 
-        /// <summary>
-        /// 명찰을 받아 더는 바꿀 수 없는 상태. 지금은 게임을 다시 시작하면 첫날부터라 저장하지 않는다(#33에서 저장).
-        /// </summary>
+        /// <summary>명찰을 받아 더는 바꿀 수 없는 상태. 세이브에 담는다.</summary>
         public static bool Locked { get; private set; }
 
         public static void Lock() => Locked = true;
+
+        /// <summary>장면을 다시 열어도 남는 값이라 불러올 때 덮어쓴다.</summary>
+        public static void RestoreLock(bool locked) => Locked = locked;
 
         public static bool Exists => PlayerPrefs.HasKey(CharacterKey);
         /// <summary>고른 캐릭터의 순번. 고르기 전에는 0.</summary>

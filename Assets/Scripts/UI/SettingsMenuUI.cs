@@ -40,9 +40,23 @@ namespace CinemaRush.UI
 
         [Header("하단 버튼")]
         [SerializeField] private Button resetButton;
-        [Tooltip("저장 기능이 없어 실수로 끄지 않게 두 번 눌러야 종료한다")]
+        [Tooltip("실수로 끄지 않게 두 번 눌러야 종료한다")]
         [SerializeField] private Button quitButton;
         [SerializeField] private TMP_Text quitText;
+
+        [Header("세이브 (타이틀처럼 없는 화면에서는 비워 둔다)")]
+        [SerializeField] private GameManager gameManager;
+        [SerializeField] private SaveSystem saveSystem;
+        [Tooltip("마지막 저장 시점으로 되돌린다. 두 번 눌러야 한다")]
+        [SerializeField] private Button restartButton;
+        [SerializeField] private TMP_Text restartText;
+        [SerializeField] private Button slotsButton;
+        [Tooltip("저장 슬롯 화면(출근 카드 꽂이). 설정 창의 자식")]
+        [SerializeField] private GameObject slotsScreen;
+        [Tooltip("마감 화면이 아닐 때 끄려 하면 띄우는 안내창. 설정 창의 자식이며 다른 버튼을 가린다")]
+        [SerializeField] private GameObject quitNotice;
+        [SerializeField] private Button quitConfirmButton;
+        [SerializeField] private Button quitCancelButton;
 
         private static readonly string[] OnOff = { "끄기", "켜기" };
         private static readonly string[] ScreenModes = { "전체 화면", "창 모드" };
@@ -50,6 +64,9 @@ namespace CinemaRush.UI
         private readonly List<Vector2Int> resolutions = new List<Vector2Int>();
         private string quitLabel;
         private bool quitArmed;
+        private bool quitConfirmed;
+        private string restartLabel;
+        private bool restartArmed;
         // Screen 값은 다음 프레임에야 바뀌므로 고른 값을 따로 둔다.
         private int screenMode;
         private int resolutionIndex;
@@ -63,6 +80,17 @@ namespace CinemaRush.UI
         private bool interactorWasEnabled;
         private CursorLockMode previousLockState;
         private bool previousCursorVisible;
+
+        /// <summary>저장 슬롯 화면만 열었는지(마감 화면의 저장 버튼). 그 화면을 닫으면 설정 창도 닫는다.</summary>
+        public bool SlotsOnly { get; private set; }
+
+        /// <summary>설정 창을 거치지 않고 저장 슬롯 화면을 연다.</summary>
+        public void OpenSlots()
+        {
+            Open();
+            SlotsOnly = true;
+            slotsScreen.SetActive(true);
+        }
 
         /// <summary>설정 창이 열려 있는지. 직접 키를 읽는 화면은 이 동안 입력을 받지 않는다.</summary>
         public static bool IsOpen { get; private set; }
@@ -99,6 +127,22 @@ namespace CinemaRush.UI
             resetButton.onClick.AddListener(ResetToDefaults);
             quitButton.onClick.AddListener(Quit);
             quitLabel = quitText.text;
+            if (restartButton != null)
+            {
+                restartButton.onClick.AddListener(Restart);
+                restartLabel = restartText.text;
+            }
+            if (slotsButton != null)
+            {
+                slotsButton.onClick.AddListener(() => slotsScreen.SetActive(true));
+                slotsScreen.SetActive(false);
+            }
+            if (quitNotice != null)
+            {
+                quitConfirmButton.onClick.AddListener(ConfirmQuit);
+                quitCancelButton.onClick.AddListener(Close);
+                quitNotice.SetActive(false);
+            }
 
             ShowValues();
             panel.SetActive(false);
@@ -149,14 +193,33 @@ namespace CinemaRush.UI
             ShowValues();
         }
 
+        /// <summary>마감 화면이 아니라서 마지막 자동 저장 뒤의 일이 남지 않을 수 있는지.</summary>
+        private bool Unsaved => quitNotice != null && gameManager != null && gameManager.State != DayState.Settlement;
+
         private void Quit()
         {
+            if (Unsaved)
+            {
+                quitNotice.SetActive(true);
+                return;
+            }
             if (!quitArmed)
             {
                 quitArmed = true;
                 quitText.text = "한 번 더 누르면 종료";
                 return;
             }
+            ExitGame();
+        }
+
+        private void ConfirmQuit()
+        {
+            quitConfirmed = true;
+            ExitGame();
+        }
+
+        private void ExitGame()
+        {
             UserPrefs.Save();
 #if UNITY_EDITOR
             UnityEditor.EditorApplication.isPlaying = false;
@@ -165,7 +228,35 @@ namespace CinemaRush.UI
 #endif
         }
 
-        private void OnDisable() => Close();
+        // 창 닫기 단추나 Alt+F4로 끄는 것을 붙잡는다. 에디터의 플레이 중지에는 불리지 않는다.
+        private bool HandleWantsToQuit()
+        {
+            if (quitConfirmed || !Unsaved) return true;
+            Open();
+            quitNotice.SetActive(true);
+            return false;
+        }
+
+        private void Restart()
+        {
+            if (!restartArmed)
+            {
+                restartArmed = true;
+                restartText.text = "한 번 더 누르면 다시 시작";
+                return;
+            }
+            Close();
+            Time.timeScale = 1f;
+            saveSystem.RestartFromSave();
+        }
+
+        private void OnEnable() => Application.wantsToQuit += HandleWantsToQuit;
+
+        private void OnDisable()
+        {
+            Application.wantsToQuit -= HandleWantsToQuit;
+            Close();
+        }
 
         private void Update()
         {
@@ -182,8 +273,13 @@ namespace CinemaRush.UI
             if (IsOpen) return;
             IsOpen = true;
 
+            SlotsOnly = false;
             quitArmed = false;
             quitText.text = quitLabel;
+            restartArmed = false;
+            if (restartButton != null) restartText.text = restartLabel;
+            if (quitNotice != null) quitNotice.SetActive(false);
+            if (slotsScreen != null) slotsScreen.SetActive(false);
             previousTimeScale = Time.timeScale;
             Time.timeScale = 0f;
             previousLockState = Cursor.lockState;

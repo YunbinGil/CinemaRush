@@ -37,6 +37,73 @@ namespace CinemaRush.EditorTools
         internal static Sprite Memo(string path, int seed) => Save(path,
             Shoot(MemoModel(seed), new Rect(0f, 0f, MemoWidth, MemoHeight), new Color(0.965f, 0.965f, 0.965f)));
 
+        internal const float CardWidth = 200f, CardHeight = 400f;
+        internal const float PocketWidth = 214f, PocketHeight = 66f;
+
+        /// <summary>출근 카드. 윗모서리를 잘라 낸 두꺼운 종이. 흰색에 가깝게 찍고 색은 Image에서 곱한다.</summary>
+        internal static Sprite TimeCard(string path) => Save(path,
+            Shoot(TimeCardModel(), new Rect(0f, 0f, CardWidth, CardHeight), new Color(0.965f, 0.965f, 0.965f)));
+
+        /// <summary>카드 아랫부분을 가리는 꽂이 주머니.</summary>
+        internal static Sprite CardPocket(string path) => Save(path,
+            Shoot(PocketModel(), new Rect(0f, 0f, PocketWidth, PocketHeight), new Color32(0x56, 0x60, 0x76, 0xff)));
+
+        private static LowPolyModel TimeCardModel()
+        {
+            var model = new LowPolyModel();
+            var random = new Random(5);
+            var paper = new Color(0.8f, 0.8f, 0.8f);
+            const float right = CardWidth - 6f, bottom = 6f, cut = 22f;
+            var xs = new[] { 0f, right * 0.34f, right * 0.67f, right };
+            var ys = new[] { bottom, 140f, 270f, CardHeight - cut };
+            var grid = new Vector3[xs.Length, ys.Length];
+            for (int i = 0; i < xs.Length; i++)
+                for (int j = 0; j < ys.Length; j++)
+                {
+                    bool side = i == 0 || i == xs.Length - 1, end = j == 0 || j == ys.Length - 1;
+                    float x = xs[i] + (side ? 0f : Wobble(random, 18f));
+                    float y = ys[j] + (end ? 0f : Wobble(random, 26f));
+                    grid[i, j] = new Vector3(x, y, side || end ? 0f : Wobble(random, 6f));
+                }
+            for (int i = 0; i < xs.Length - 1; i++)
+                for (int j = 0; j < ys.Length - 1; j++)
+                    Facets(model, paper, random, grid[i, j], grid[i + 1, j], grid[i + 1, j + 1], grid[i, j + 1]);
+
+            // 모서리를 자른 머리.
+            Vector3 topLeft = new(cut, CardHeight, 0f), topRight = new(right - cut, CardHeight, 0f);
+            var row = ys.Length - 1;
+            Front(model, paper, grid[0, row], grid[1, row], topLeft);
+            Front(model, paper, topLeft, grid[1, row], grid[2, row]);
+            Front(model, paper, topLeft, grid[2, row], topRight);
+            Front(model, paper, topRight, grid[2, row], grid[3, row]);
+
+            var outline = new List<Vector3> { grid[0, 0], grid[1, 0], grid[2, 0], grid[3, 0], grid[3, 1], grid[3, 2],
+                grid[3, 3], topRight, topLeft, grid[0, 3], grid[0, 2], grid[0, 1] };
+            Sides(model, new Color(0.55f, 0.55f, 0.55f), outline, new Vector3(6f, -6f, 6f));
+            return model;
+        }
+
+        private static LowPolyModel PocketModel()
+        {
+            var model = new LowPolyModel();
+            var random = new Random(8);
+            var metal = new Color(0.8f, 0.8f, 0.8f);
+            const float right = PocketWidth - 6f, bottom = 8f, lip = PocketHeight - 12f;
+            var xs = new[] { 0f, right * 0.5f, right };
+            for (int i = 0; i < xs.Length - 1; i++)
+            {
+                Facets(model, metal, random, new Vector3(xs[i], bottom, 0f), new Vector3(xs[i + 1], bottom, 0f),
+                    new Vector3(xs[i + 1], lip, 0f), new Vector3(xs[i], lip, 0f));
+                // 앞으로 젖힌 주머니 입.
+                Facets(model, metal, random, new Vector3(xs[i], lip, -10f), new Vector3(xs[i + 1], lip, -10f),
+                    new Vector3(xs[i + 1], PocketHeight, -2f), new Vector3(xs[i], PocketHeight, -2f));
+            }
+            var outline = new List<Vector3> { new(0f, bottom, 0f), new(right, bottom, 0f),
+                new(right, PocketHeight, 0f), new(0f, PocketHeight, 0f) };
+            Sides(model, new Color(0.55f, 0.55f, 0.55f), outline, new Vector3(6f, -8f, 8f));
+            return model;
+        }
+
         /// <summary>영수증이 나오는 프린터 입구.</summary>
         internal static Sprite PrinterMouth(string path) => Save(path,
             Shoot(MouthModel(), new Rect(-1f, 0f, MouthWidth, MouthHeight), new Color32(0x56, 0x60, 0x76, 0xff)));

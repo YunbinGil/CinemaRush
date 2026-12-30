@@ -85,6 +85,23 @@ namespace CinemaRush.Core
             return true;
         }
 
+        public void Capture(List<string> entryIds, List<string> movieIds)
+        {
+            entryIds.Clear();
+            entryIds.AddRange(owned);
+            movieIds.Clear();
+            foreach (var movie in ownedMovies) movieIds.Add(movie.Id);
+        }
+
+        /// <summary>처음부터 갖는 것에 저장한 구매 목록을 더한다.</summary>
+        public void Restore(List<string> entryIds, List<string> movieIds)
+        {
+            owned.UnionWith(entryIds);
+            foreach (var movie in movies)
+                if (movieIds.Contains(movie.Id)) ownedMovies.Add(movie);
+            Notify();
+        }
+
         /// <summary>그 차수에 필요한 기기 중 갖지 않은 것이 있는지.</summary>
         public bool HasEquipment(string title)
         {

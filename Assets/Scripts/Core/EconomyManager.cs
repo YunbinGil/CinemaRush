@@ -83,6 +83,27 @@ namespace CinemaRush.Core
         /// <summary>잔고가 정해진 일수만큼 연속으로 마이너스였는지. 폐업 처리는 부르는 쪽이 한다.</summary>
         public bool IsBankrupt() => NegativeDays >= config.BankruptNegativeDays;
 
+        public void Capture(SaveData.EconomyState state)
+        {
+            state.balance = Balance;
+            state.openingBalance = openingBalance;
+            state.negativeDays = NegativeDays;
+            state.today.Clear();
+            foreach (var transaction in today)
+                state.today.Add(new SaveData.TransactionState { source = transaction.Source, amount = transaction.Amount });
+        }
+
+        /// <summary>저장한 잔고와 열린 장부를 되살린다. 닫은 장부(<see cref="History"/>)는 저장하지 않는다.</summary>
+        public void Restore(SaveData.EconomyState state)
+        {
+            Balance = state.balance;
+            openingBalance = state.openingBalance;
+            NegativeDays = state.negativeDays;
+            today.Clear();
+            foreach (var transaction in state.today) today.Add(new Transaction(transaction.source, transaction.amount));
+            Changed?.Invoke();
+        }
+
         private void Record(MoneySource source, int amount)
         {
             today.Add(new Transaction(source, amount));
