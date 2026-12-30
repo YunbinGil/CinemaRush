@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using CinemaRush.Core;
 using CinemaRush.Data;
 using CinemaRush.Interaction;
 using CinemaRush.Player;
@@ -49,6 +50,9 @@ namespace CinemaRush.Kitchen
 
 
         private readonly List<PopcornPiece> pieces = new List<PopcornPiece>();
+        private CinemaShop shop;
+        // 퍼담을 때 알갱이 수로 떨어지지 않은 나머지. 쌓아 두어야 용량만큼 정확히 나온다.
+        private float scoopCarry;
         private PopperPhase phase = PopperPhase.Empty;
         private float timer;                 // 현재 단계의 남은 시간(초). Cooking·Ready·Cleaning에서만 쓴다.
         private int pendingSpawn;
@@ -126,6 +130,7 @@ namespace CinemaRush.Kitchen
         {
             // 씬의 퍼담기 게이지를 직접 연결하지 않았으면 찾아서 쓴다(프리팹은 씬 오브젝트를 참조할 수 없다). 설비를 새로 놓을 때 연결 작업이 필요 없게 한다.
             if (scoopGame == null) scoopGame = FindAnyObjectByType<PopcornScoopGame>();
+            shop = FindAnyObjectByType<CinemaShop>();
 
             if (settings == null || pool == null || moundArea == null || containerArea == null)
             {
@@ -241,8 +246,7 @@ namespace CinemaRush.Kitchen
                 bucket.PlayScoop(ScoopPoint(), () =>
                 {
                     if (phase != PopperPhase.Popped) return;   // 그 사이 팝콘이 치워졌으면 담기지 않는다
-                    int take = Mathf.CeilToInt(amount * Scoop.PiecesFor(bucket.Size));
-                    TakePieces(take);
+                    TakePieces(PiecesToTake(amount, bucket.Size));
                     bucket.AddFill(amount);
                 });
             });
@@ -252,6 +256,30 @@ namespace CinemaRush.Kitchen
         private Vector3 ScoopPoint()
         {
             return containerArea.TransformPoint(new Vector3(0f, 0.1f, 0f));
+        }
+
+        /// <summary>한 번 튀긴 팝콘으로 채울 수 있는 라지 통 수.</summary>
+        public int CapacityLarge
+        {
+            get
+            {
+                int capacity = settings.CapacityLarge;
+                if (shop == null) return capacity;
+                foreach (var level in settings.CapacityUpgrades)
+                    if (shop.Owns(level.upgradeId)) capacity = level.capacityLarge;
+                return capacity;
+            }
+        }
+
+        // 쌓인 알갱이 수는 연출이고, 한 통이 가져가는 몫은 용량으로 정한다.
+        private int PiecesToTake(float fill, BucketSize size)
+        {
+            float largeShare = (float)Scoop.PiecesFor(size) / Scoop.PiecesFor(BucketSize.Large);
+            float exact = fill * largeShare * settings.PopcornPieceCount / CapacityLarge + scoopCarry;
+            int take = Mathf.FloorToInt(exact);
+            scoopCarry = exact - take;
+            // 계산 오차로 남는 몇 알 때문에 한 통이 더 나오지 않게 함께 치운다.
+            return pieces.Count - take <= 3 ? pieces.Count : take;
         }
 
         // 가장 나중에 쌓인(맨 위) 알갱이부터 치운다. 다 치우면 기계가 빈다.
@@ -562,6 +590,7 @@ namespace CinemaRush.Kitchen
 
         private void ClearPieces()
         {
+            scoopCarry = 0f;
             pendingSpawn = 0;
             foreach (var piece in pieces) pool.Release(piece);
             pieces.Clear();

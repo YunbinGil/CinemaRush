@@ -31,6 +31,8 @@ namespace CinemaRush.Data
         [Header("주문 유입")]
         [Tooltip("영업 시작 후 첫 주문까지(현실 초)")]
         [SerializeField, Min(0f)] private float firstOrderDelaySeconds = 5f;
+        [Tooltip("이 시각(시)부터는 새 주문을 받지 않는다. 21.5면 21:30")]
+        [SerializeField, Range(0f, 24f)] private float lastOrderHour = 21.5f;
         [Tooltip("가로축: 게임 시각(시), 세로축: 다음 주문까지의 간격(현실 초)")]
         [SerializeField] private AnimationCurve orderIntervalByHour = AnimationCurve.Constant(0f, 24f, 30f);
         [Tooltip("간격에 곱하는 무작위 폭. 0.2면 ±20%")]
@@ -225,6 +227,8 @@ namespace CinemaRush.Data
         public float TemperatureAnomalyChance => temperatureAnomalyChance;
         public float ScreenAnomalyChance => screenAnomalyChance;
         public float SoundAnomalyChance => soundAnomalyChance;
+        /// <summary>이 시각부터는 새 매점 주문을 받지 않는다.</summary>
+        public float LastOrderHour => lastOrderHour;
         public float ProjectorFaultChance => projectorFaultChance;
         public float ProjectorFixedStars => projectorFixedStars;
         public float ProjectorMissedStars => projectorMissedStars;

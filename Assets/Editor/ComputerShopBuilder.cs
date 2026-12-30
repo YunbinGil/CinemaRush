@@ -154,7 +154,7 @@ public static class ComputerShopBuilder
             Entry("grill", ShopCategory.Equipment, "구이기", "5차 해금 조건\n구운 오징어", 70000, "grill"),
             Entry("tea", ShopCategory.Equipment, "온수기·티백", "6차 해금 조건\n차", 30000, "tea"),
 
-            Entry("popper_size", ShopCategory.Upgrade, "용량", "한 번에 8 → 10 라지분", 30000, machine: "popper"),
+            Entry("popper_size", ShopCategory.Upgrade, "용량 Lv2", "한 번에 8 → 10 라지분", 500000, available: true, machine: "popper"),
             Entry("popper_time", ShopCategory.Upgrade, "조리 시간", "튀기는 속도 증가", 30000, machine: "popper"),
             Entry("popper_grace", ShopCategory.Upgrade, "타기 전 유예", "타기까지 여유 시간 증가", 30000, machine: "popper"),
             Entry("popper_clean", ShopCategory.Upgrade, "청소 시간", "탄 솥 청소 시간 단축", 20000, machine: "popper"),

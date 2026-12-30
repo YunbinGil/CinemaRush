@@ -83,6 +83,8 @@ MonoBehaviour:
   runsClock: 0
   concessionOnly: 1
   shiftOrders: 3
+  shiftFirstDelaySeconds: 3
+  shiftIntervalSeconds: 10
   shiftCandidates:
   - combo: {fileID: 0}
     item: {fileID: 11400000, guid: c731b66498efe044eb6c0316a85b4820, type: 2}

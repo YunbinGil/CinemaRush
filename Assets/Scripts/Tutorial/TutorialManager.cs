@@ -284,7 +284,8 @@ namespace CinemaRush.Tutorial
         private void StartShift()
         {
             freshness.Frozen = false;
-            spawner.BeginShift(active.ShiftCandidates, active.ShiftOrders);
+            spawner.BeginShift(active.ShiftCandidates, active.ShiftOrders, active.ShiftFirstDelaySeconds,
+                active.ShiftIntervalSeconds);
             if (gameManager.State == DayState.Open) timeManager.Resume();
         }
 

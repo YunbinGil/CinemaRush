@@ -94,6 +94,11 @@ namespace CinemaRush.EditorTools
             var balance = Ui.Label("Balance", ticket, "0원", 42f, ink, TextAlignmentOptions.MidlineRight);
             Ui.At(balance.rectTransform, Vector2.one, Right, -18f - Depth, -(HeaderHeight + 34f), 210f, 56f);
             balance.fontStyle = FontStyles.Bold;
+            // 큰 금액은 캡션을 덮지 않게 글자를 줄인다.
+            balance.enableAutoSizing = true;
+            balance.fontSizeMin = 24f;
+            balance.fontSizeMax = 42f;
+            balance.textWrappingMode = TextWrappingModes.NoWrap;
 
             // 뽑히는 표는 잔고 칸 아래에서 나온다. 별과 잔고를 가리지 않는다.
             var mouth = Ui.Node("Mouth", body);

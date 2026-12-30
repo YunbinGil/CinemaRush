@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: BalanceTable
   m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Data.BalanceTable
   firstOrderDelaySeconds: 5
+  lastOrderHour: 21.5
   orderIntervalByHour:
     serializedVersion: 2
     m_Curve:
@@ -176,7 +177,7 @@ MonoBehaviour:
   checkUnfixedStars: -0.15
   temperatureAnomalyChance: 0.15
   screenAnomalyChance: 0.1
-  soundAnomalyChance: 0.1
+  soundAnomalyChance: 0
   inflowByStars:
     serializedVersion: 2
     m_Curve:
@@ -233,6 +234,15 @@ MonoBehaviour:
   lostCustomerGuidedStars: 0.1
   lostCustomerWrongStars: -0.05
   lostCustomerGaveUpStars: -0.15
+  ticketCustomerChance: 0.25
+  ticketSoldStars: 0.05
+  ticketGaveUpStars: -0.1
+  popcornComplaintChance: 0.2
+  refillResolvedStars: 0.05
+  refillGaveUpStars: -0.2
+  drinkComplaintChance: 0.15
+  drinkResolvedStars: 0.1
+  drinkGaveUpStars: -0.2
   seatEventChance:
   - kind: 0
     chance: 0.1

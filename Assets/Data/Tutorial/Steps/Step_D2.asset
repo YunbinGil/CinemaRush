@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Step_D2
   m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Tutorial.TutorialStep
   id: D2
-  instruction: "\uC7AC\uACE0 \uAD6C\uB9E4, \uC0C1\uC601\uAD00\uB9AC, \uB9E4\uC810 \uC7A5\uBE44, \uC778\uB825 \uACE0\uC6A9\uC740 \uAD00\uB9AC \uCEF4\uD4E8\uD130\uC5D0\uC11C \uC54C\uC544\uC11C \uD574\uC694."
+  instruction: "\uC7AC\uACE0 \uAD6C\uB9E4, \uC0C1\uC601\uAD00\uB9AC, \uB9E4\uC810 \uC7A5\uBE44, \uC778\uB825 \uACE0\uC6A9\uC740 \n\uAD00\uB9AC \uCEF4\uD4E8\uD130\uC5D0\uC11C \uD560 \uC218 \uC788\uC5B4\uC694."
   values: []
   highlights:
   - computer
