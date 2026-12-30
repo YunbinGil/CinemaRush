@@ -105,6 +105,21 @@ namespace CinemaRush.UI
         [Tooltip("주인을 바로 부른다. 보관한 물건이 없으면 보관함에 하나 넣는다")]
         [SerializeField] private Button callOwnerButton;
 
+        [Header("하위 패널 (같은 자리에 열리므로 한 번에 하나만 켠다)")]
+        [Tooltip("관 번호 순서")]
+        [SerializeField] private Button[] roomPanelButtons;
+        [SerializeField] private GameObject[] roomPanels;
+
+        [Header("손님 이벤트 (하위 패널)")]
+        [SerializeField] private Button eventPanelButton;
+        [SerializeField] private GameObject eventPanel;
+        [Tooltip("이 버튼 자체가 아이템 패널을 여닫는다(DebugItemSpawner)")]
+        [SerializeField] private Button itemPanelButton;
+        [SerializeField] private GameObject itemPanel;
+        [SerializeField] private LostCustomerManager lostCustomers;
+        [Tooltip("상영 중인 관의 손님 한 명을 바로 길 잃게 한다")]
+        [SerializeField] private Button callLostButton;
+
         [Header("진상 손님")]
         [SerializeField] private RudeCustomerManager rudeCustomers;
         [Tooltip("그 종류를 바로 부른다. RudeCustomerManager의 종류 순서")]
@@ -155,6 +170,16 @@ namespace CinemaRush.UI
             Bind(usherTutorialButton, () => tutorial.DebugBeginUsher());
             Bind(fullDayTutorialButton, () => tutorial.DebugBeginFullDay());
             Bind(callOwnerButton, CallOwner);
+            Bind(eventPanelButton, () => ToggleSubPanel(eventPanel));
+            // 아이템 패널은 DebugItemSpawner가 여닫으므로 나머지만 닫는다.
+            Bind(itemPanelButton, () => CloseSubPanels(itemPanel));
+            for (int i = 0; i < roomPanelButtons.Length; i++)
+            {
+                var roomPanel = roomPanels[i];
+                Bind(roomPanelButtons[i], () => ToggleSubPanel(roomPanel));
+            }
+            CloseSubPanels(null);
+            Bind(callLostButton, () => ShowRude(lostCustomers.DebugCall(), "길 잃은 손님이 오는 중", "앉은 손님이 있는 상영이 없음"));
             Bind(adultEntryButton, StartAdult);
             Bind(visitorKindButton, NextVisitorKind);
             for (int i = 0; i < callRudeButtons.Length; i++)
@@ -209,6 +234,21 @@ namespace CinemaRush.UI
         public void Close()
         {
             if (IsOpen) SetOpen(false);
+        }
+
+        private void ToggleSubPanel(GameObject sub)
+        {
+            bool open = !sub.activeSelf;
+            CloseSubPanels(null);
+            sub.SetActive(open);
+        }
+
+        private void CloseSubPanels(GameObject except)
+        {
+            foreach (var sub in roomPanels)
+                if (sub != null && sub != except) sub.SetActive(false);
+            if (eventPanel != null && eventPanel != except) eventPanel.SetActive(false);
+            if (itemPanel != null && itemPanel != except) itemPanel.SetActive(false);
         }
 
         private void SetOpen(bool open)

@@ -26,6 +26,7 @@ namespace CinemaRush.Tutorial
         [SerializeField] private TicketCheckpoint checkpoint;
         [SerializeField] private ScreeningCheckManager checks;
         [SerializeField] private IncidentManager incidents;
+        [SerializeField] private LostCustomerManager lostCustomers;
         [SerializeField] private CleaningManager cleaning;
         [SerializeField] private LostItemManager lostItems;
         [SerializeField] private AttendanceMachine machine;
@@ -88,6 +89,7 @@ namespace CinemaRush.Tutorial
             checks.ScriptedTemperature = settings.Temperature;
             checks.ScriptedRetryHint = settings.ReportHint;
             incidents.RandomSuspended = true;
+            lostCustomers.RandomSuspended = true;
             cleaning.Script = settings.Leftovers;
         }
 
@@ -104,6 +106,7 @@ namespace CinemaRush.Tutorial
             checks.ScriptedTemperature = null;
             checks.ScriptedRetryHint = null;
             incidents.RandomSuspended = false;
+            lostCustomers.RandomSuspended = false;
             cleaning.Script = null;
         }
 

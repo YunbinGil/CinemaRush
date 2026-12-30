@@ -33,6 +33,8 @@ namespace CinemaRush.Customers
         FightingBack,
         /// <summary>맞고 쓰러졌다가 일어나는 중.</summary>
         KnockedDown,
+        /// <summary>플레이어를 따라 걷는다(길 안내).</summary>
+        Following,
     }
 
     /// <summary>
@@ -130,6 +132,8 @@ namespace CinemaRush.Customers
             leaving = false;
             farewell = null;
             kitchen = null;
+            leader = null;
+            SetVisible(true);
             State = CustomerState.Entering;
             Settled = false;
             StopAllCoroutines();
@@ -413,6 +417,7 @@ namespace CinemaRush.Customers
         {
             // 자리에 앉으러 가던 중이면 그만둔다.
             StopAllCoroutines();
+            StopFollow();
             partner = null;
             exit = exitPoint;
             exited = onExited;
@@ -527,6 +532,11 @@ namespace CinemaRush.Customers
             if (!agent.enabled) return;
             TickGawk();
             if (leaving) StartLeaving();
+            if (State == CustomerState.Following)
+            {
+                TickFollow();
+                return;
+            }
 
             animator.Moving = !agent.isStopped && agent.velocity.sqrMagnitude > MovingSpeed * MovingSpeed;
 

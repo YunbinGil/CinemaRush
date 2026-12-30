@@ -120,6 +120,15 @@ namespace CinemaRush.Data
         [Tooltip("영사 고장을 방치했을 때 더하는 평판")]
         [SerializeField] private float projectorMissedStars = -0.3f;
 
+        [Tooltip("상영 한 번마다 길 잃은 손님이 나올 확률")]
+        [SerializeField, Range(0f, 1f)] private float lostCustomerChance = 0.1f;
+        [Tooltip("한 번에 맞는 입구로 데려다줬을 때 더하는 평판")]
+        [SerializeField] private float lostCustomerGuidedStars = 0.1f;
+        [Tooltip("틀린 입구로 데려갈 때마다 더하는 평판")]
+        [SerializeField] private float lostCustomerWrongStars = -0.05f;
+        [Tooltip("인내심이 다해 떠났을 때 더하는 평판")]
+        [SerializeField] private float lostCustomerGaveUpStars = -0.15f;
+
         [Header("퇴장 청소")]
         [SerializeField] private SeatChance[] seatEventChance =
         {
@@ -205,6 +214,10 @@ namespace CinemaRush.Data
         public float ProjectorFaultChance => projectorFaultChance;
         public float ProjectorFixedStars => projectorFixedStars;
         public float ProjectorMissedStars => projectorMissedStars;
+        public float LostCustomerChance => lostCustomerChance;
+        public float LostCustomerGuidedStars => lostCustomerGuidedStars;
+        public float LostCustomerWrongStars => lostCustomerWrongStars;
+        public float LostCustomerGaveUpStars => lostCustomerGaveUpStars;
         public float CleanDoneStars => cleanDoneStars;
         public float CleanMissedStars => cleanMissedStars;
         public float DirtySeatStars => dirtySeatStars;

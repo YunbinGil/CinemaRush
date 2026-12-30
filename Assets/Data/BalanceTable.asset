@@ -229,6 +229,10 @@ MonoBehaviour:
   projectorFaultChance: 0.25
   projectorFixedStars: 0
   projectorMissedStars: -0.3
+  lostCustomerChance: 0.1
+  lostCustomerGuidedStars: 0.1
+  lostCustomerWrongStars: -0.05
+  lostCustomerGaveUpStars: -0.15
   seatEventChance:
   - kind: 0
     chance: 0.1

@@ -46,6 +46,8 @@ namespace CinemaRush.Interaction
         public event Action Toggled;
 
         public bool IsOpen => wantOpen;
+        /// <summary>문이 완전히 열리거나 닫히는 데 걸리는 시간(초).</summary>
+        public float MoveSeconds => moveSeconds;
         /// <summary>한 번이라도 연 적이 있는지. <see cref="FirstOpened"/>를 늦게 구독할 때 확인한다.</summary>
         public bool OpenedOnce => openedOnce;
         public string KeyHint => "F";

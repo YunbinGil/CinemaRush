@@ -34,6 +34,7 @@ namespace CinemaRush.Player
         private InputAction swapAction;       // R
         private InputAction clickAction;      // 좌클릭 (Player/Attack)
         private InputAction[] allActions;
+        private readonly RaycastHit[] triggerHits = new RaycastHit[16];
         private IInteractable target;
         private bool placing;
         private float lastSeenTime;
@@ -277,9 +278,15 @@ namespace CinemaRush.Player
             collider = null;
             point = default;
             AimedCollider = null;
-            if (!Physics.Raycast(ray, out RaycastHit hit, settings.MaxDistance,
-                    settings.RaycastMask, QueryTriggerInteraction.Ignore))
-                return null;
+            bool solid = Physics.Raycast(ray, out RaycastHit hit, settings.MaxDistance,
+                settings.RaycastMask, QueryTriggerInteraction.Ignore);
+            var trigger = FindTriggerTarget(ray, solid ? hit.distance : settings.MaxDistance, out collider, out point);
+            if (trigger != null)
+            {
+                AimedCollider = collider;
+                return trigger;
+            }
+            if (!solid) return null;
 
             AimedCollider = hit.collider;
 
@@ -289,6 +296,27 @@ namespace CinemaRush.Player
             collider = hit.collider;
             point = hit.point;
             return found;
+        }
+
+        // 막고 있는 콜라이더보다 앞에 있는 조준용 트리거(IAimTrigger) 가운데 지금 조작할 수 있는 가장 가까운 것.
+        private IInteractable FindTriggerTarget(Ray ray, float distance, out Collider collider, out Vector3 point)
+        {
+            collider = null;
+            point = default;
+            IInteractable nearest = null;
+            float best = float.MaxValue;
+            int count = Physics.RaycastNonAlloc(ray, triggerHits, distance, settings.RaycastMask, QueryTriggerInteraction.Collide);
+            for (int i = 0; i < count; i++)
+            {
+                RaycastHit hit = triggerHits[i];
+                if (hit.distance >= best || !hit.collider.isTrigger || !hit.collider.TryGetComponent(out IAimTrigger _)) continue;
+                if (!hit.collider.TryGetComponent(out IInteractable found) || !found.CanInteract(hands)) continue;
+                best = hit.distance;
+                nearest = found;
+                collider = hit.collider;
+                point = hit.point;
+            }
+            return nearest;
         }
 
         // 호버 UI를 붙일 월드 좌표. 작은 물체는 윗면 중앙, 큰 물체(카운터 등)는 조준한 지점 위쪽.
