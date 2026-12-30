@@ -63,6 +63,28 @@ namespace CinemaRush.Core
             }
         }
 
+        public void Capture(List<SaveData.StockState> states)
+        {
+            states.Clear();
+            foreach (var line in stock)
+                states.Add(new SaveData.StockState { itemId = line.Key.Id, count = line.Value });
+        }
+
+        /// <summary>저장에 없는 품목(나중에 추가한 것)은 처음 재고 그대로 둔다.</summary>
+        public void Restore(List<SaveData.StockState> states)
+        {
+            foreach (var state in states)
+            {
+                foreach (var entry in settings.Entries)
+                {
+                    if (entry.Item == null || entry.Item.Id != state.itemId) continue;
+                    stock[entry.Item] = state.count;
+                    OnStockChanged?.Invoke(entry.Item, state.count);
+                    break;
+                }
+            }
+        }
+
         /// <summary>재고 개수. 설정에 없는 품목은 0.</summary>
         public int GetCount(ItemData item) =>
             item != null && stock.TryGetValue(item, out int count) ? count : 0;

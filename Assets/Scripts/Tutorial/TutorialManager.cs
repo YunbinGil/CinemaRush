@@ -20,6 +20,7 @@ namespace CinemaRush.Tutorial
     /// 튜토리얼 동안에는 영업 시계를 멈춰(자동 주문·인내심 정지) 신선도도 줄지 않는다.
     /// 1일차 마지막의 근무 구간(<see cref="StepAction.StartShift"/>)부터는 시계와 신선도가 흐른다.
     /// </summary>
+    [DefaultExecutionOrder(100)] // Start가 SaveSystem의 불러오기 뒤여야 일차를 안다.
     public class TutorialManager : MonoBehaviour
     {
         [SerializeField] private TutorialSequence sequence;
@@ -70,6 +71,8 @@ namespace CinemaRush.Tutorial
         private bool staffTagDue;
 
         public bool IsRunning => index >= 0;
+        /// <summary>튜토리얼을 마쳐 정식 명찰을 건네야 하는 상태. 세이브에 담는다.</summary>
+        public bool StaffTagDue => staffTagDue;
         /// <summary>지금 노란색으로 강조한 대상. 화살표가 읽는다.</summary>
         public IReadOnlyList<HighlightEffect> Highlighted => highlighted;
         public TutorialStep Current => IsRunning ? active.Steps[index] : null;
@@ -111,15 +114,19 @@ namespace CinemaRush.Tutorial
             spawner.ShiftProgressed -= ShowInstruction;
         }
 
+        /// <summary>불러오기가 준비 단계를 알리기 전에 부른다.</summary>
+        public void RestoreStaffTagDue(bool due) => staffTagDue = due;
+
+        // 불러온 날이 2일차부터면 도입부를 하지 않는다. 그날의 교육은 준비 단계 알림이 시작한다.
         private void Start()
         {
-            if (playOnStart) Begin(sequence, 0);
+            if (playOnStart && gameManager.CurrentDay == 1) Begin(sequence, 0);
         }
 
         // 게임 시작과 함께 시작하면 문은 상관없다. 건너뛴 뒤에 문을 열어도 다시 시작하지 않는다.
         private void BeginFromDoor()
         {
-            if (playOnStart) return;
+            if (playOnStart || gameManager.CurrentDay != 1) return;
             int first = 0;
             while (first < sequence.Steps.Length && sequence.Steps[first].Condition is IntroCondition) first++;
             Begin(sequence, first);

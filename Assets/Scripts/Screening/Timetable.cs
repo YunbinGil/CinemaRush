@@ -60,6 +60,15 @@ namespace CinemaRush.Screening
             return true;
         }
 
+        /// <summary>표를 통째로 바꾼다(불러오기). 지금 규칙에 맞지 않는 회차는 뺀다.</summary>
+        public void Replace(IEnumerable<ScreeningSchedule.Show> next)
+        {
+            shows.Clear();
+            foreach (var show in next)
+                if (CanPlace(show)) shows.Add(show);
+            Changed?.Invoke();
+        }
+
         public bool Remove(ScreeningSchedule.Show show)
         {
             if (!shows.Remove(show)) return false;

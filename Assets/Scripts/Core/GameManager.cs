@@ -100,6 +100,14 @@ namespace CinemaRush.Core
             ClockOut();
         }
 
+        /// <summary>불러오기: 저장한 일차의 영업 준비부터 시작한다. 준비 단계를 듣는 곳도 다시 알린다.</summary>
+        public void RestoreDay(int day)
+        {
+            CurrentDay = Mathf.Max(1, day);
+            timeManager.ResetToOpen();
+            SetState(DayState.Prep);
+        }
+
         /// <summary>디버그: 그 일차의 영업 준비 단계로 바로 옮긴다.</summary>
         public void DebugJumpToDay(int day)
         {

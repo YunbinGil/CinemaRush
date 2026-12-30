@@ -46,6 +46,12 @@ namespace CinemaRush.Core
         // ReputationManager의 Awake가 시작 평판을 채운 뒤에 읽는다.
         private void Start() => starsBefore = reputation.Stars;
 
+        /// <summary>오늘 평판 변화를 세는 기준값.</summary>
+        public float StarsBefore => starsBefore;
+
+        /// <summary>불러오기가 평판을 되살린 뒤에 부른다.</summary>
+        public void RestoreStarsBefore(float stars) => starsBefore = stars;
+
         /// <summary>
         /// 돌발 이벤트나 점검의 결과를 남긴다. 평판과 사례금도 여기서 반영하므로 부르는 쪽은 따로 바꾸지 않는다.
         /// </summary>

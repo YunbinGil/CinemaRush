@@ -127,6 +127,9 @@ namespace CinemaRush.UI
 
         [Header("버튼")]
         [SerializeField] private Button nextButton;
+        [Tooltip("저장 슬롯 화면을 여는 버튼. 다음 날 버튼과 함께 나타난다")]
+        [SerializeField] private Button saveButton;
+        [SerializeField] private SettingsMenuUI settingsMenu;
 
         [Header("색")]
         [SerializeField] private Color good = new Color32(0x8f, 0xd1, 0x9e, 0xff);
@@ -161,6 +164,7 @@ namespace CinemaRush.UI
         private void Awake()
         {
             nextButton.onClick.AddListener(HandleNextClicked);
+            saveButton.onClick.AddListener(settingsMenu.OpenSlots);
             // 기울기는 씬에 놓은 값을 기억해 두고 붙는 연출이 끝나면 되돌린다.
             noteTilts = new float[notes.Length];
             for (int i = 0; i < notes.Length; i++) noteTilts[i] = Mathf.DeltaAngle(0f, notes[i].root.localEulerAngles.z);
@@ -261,15 +265,15 @@ namespace CinemaRush.UI
                 Pop(repChip, k);
                 breakdownGroup.alpha = k;
             });
-            yield return Tween(0.35f, k => Pop((RectTransform)nextButton.transform, k));
-            nextButton.interactable = true;
+            yield return Tween(0.35f, PopButtons);
+            nextButton.interactable = saveButton.interactable = true;
             phase = Phase.Ready;
         }
 
         private IEnumerator Leave()
         {
             Begin(Phase.Leaving);
-            nextButton.interactable = false;
+            nextButton.interactable = saveButton.interactable = false;
             curtain.SetActive(true);
             caption.alpha = 0f;
             yield return Tween(curtainSeconds, CurtainAt);
@@ -440,8 +444,14 @@ namespace CinemaRush.UI
             repText.text = Stars(k < 1f ? report.StarsBefore : report.StarsAfter);
             Pop(repChip, k);
             breakdownGroup.alpha = k;
+            PopButtons(k);
+            nextButton.interactable = saveButton.interactable = k >= 1f;
+        }
+
+        private void PopButtons(float k)
+        {
             Pop((RectTransform)nextButton.transform, k);
-            nextButton.interactable = k >= 1f;
+            Pop((RectTransform)saveButton.transform, k);
         }
 
         // 0은 열림, 1은 닫힘. 앵커를 옮기므로 해상도와 상관없이 화면 밖까지 나간다.
