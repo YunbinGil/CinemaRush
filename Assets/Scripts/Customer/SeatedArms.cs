@@ -30,6 +30,7 @@ namespace CinemaRush.Customers
 
         private Transform offered;   // 오른손으로 내밀고 있는 물건
         private bool rightOnly;
+        private Vector3 offerSpot;   // 내민 손의 자리(손님 기준). 걸어도 함께 움직인다.
 
         private Arm left;
         private Arm right;
@@ -50,14 +51,15 @@ namespace CinemaRush.Customers
         }
 
         /// <summary>오른손으로 <paramref name="item"/>을 앞으로 내민다. 물건의 앞면(-Z)은 마주 선 사람을 본다.</summary>
-        public void Offer(Transform item, float seconds)
+        public void Offer(Transform item, float seconds, float lower = 0f)
         {
             if (left.Upper == null) Collect();
             offered = item;
             rightOnly = true;
             Transform head = animator.GetBoneTransform(HumanBodyBones.Head);
-            right.Target = head.position + Vector3.down * offerDrop + transform.forward * offerForward
-                + transform.right * offerSide;
+            offerSpot = transform.InverseTransformPoint(head.position + Vector3.down * (offerDrop + lower)
+                + transform.forward * offerForward + transform.right * offerSide);
+            right.Target = transform.TransformPoint(offerSpot);
             goal = 1f;
             speed = 1f / seconds;
             enabled = true;
@@ -116,6 +118,7 @@ namespace CinemaRush.Customers
                 if (goal <= 0f) enabled = false;
                 return;
             }
+            if (rightOnly && goal > 0f) right.Target = transform.TransformPoint(offerSpot);
             Apply(weight);
             Carry();
         }

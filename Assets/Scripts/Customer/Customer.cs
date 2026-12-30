@@ -141,6 +141,7 @@ namespace CinemaRush.Customers
             agent.enabled = true;
             GiveBackSpace();
             arms.Clear();
+            DropHeld();
 
             resultPopup.Hide();
             speech.Hide();
@@ -408,7 +409,7 @@ namespace CinemaRush.Customers
         {
             State = CustomerState.ToPickup;
             Stop();
-            animator.Interrupt(() => animator.Play(CustomerAnimationSet.Pick(animations.Called, false),
+            animator.Interrupt(() => animator.Play(CustomerAnimationSet.Pick(animations.Called, false, held == null),
                 () => Walk(CustomerState.ToPickup, point, look, onArrived)));
         }
 
@@ -459,7 +460,7 @@ namespace CinemaRush.Customers
             leaving = false;
             State = CustomerState.Receiving;
             Stop();
-            var reaction = farewell != null ? CustomerAnimationSet.Pick(farewell, false) : null;
+            var reaction = farewell != null ? CustomerAnimationSet.Pick(farewell, false, held == null) : null;
             animator.Interrupt(() => animator.Play(reaction, WalkOut));
         }
 
@@ -603,7 +604,7 @@ namespace CinemaRush.Customers
             bool impatient = patienceLeft() < animations.ImpatientBelow;
             actIn = animations.NextInterval(impatient);
             bool hasRoom = crowd.HasRoom(this, animations.SpaceRadius);
-            animator.Play(CustomerAnimationSet.Pick(impatient ? animations.Impatient : animations.Fidgets, hasRoom), null);
+            animator.Play(CustomerAnimationSet.Pick(impatient ? animations.Impatient : animations.Fidgets, hasRoom, held == null), null);
         }
     }
 }

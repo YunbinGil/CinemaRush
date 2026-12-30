@@ -34,6 +34,8 @@ namespace CinemaRush.Data
             [Min(0f)] public float blendSeconds;
             [Tooltip("main을 유지하는 동안 오른손으로 플레이어를 삿대질한다")]
             public bool pointsAtPlayer;
+            [Tooltip("몸째 돌거나 뛰는 동작. 물건을 든 손님은 하지 않는다")]
+            public bool movesBody;
             [Tooltip("동작하는 동안 손에 드는 소품. 비워 두면 없음")]
             public GameObject prop;
             public HumanBodyBones propHand = HumanBodyBones.RightHand;
@@ -116,25 +118,31 @@ namespace CinemaRush.Data
         public float ImpatientBelow => impatientBelow;
         public float SpaceRadius => spaceRadius;
 
+        private static bool Fits(Action action, bool hasRoom, bool handsFree) =>
+            (hasRoom || !action.needsSpace) && (handsFree || (!action.needsSpace && action.prop == null && !action.pointsAtPlayer && !action.movesBody));
+
         public float NextInterval(bool isImpatient)
         {
             Vector2 range = isImpatient ? impatientInterval : fidgetInterval;
             return UnityEngine.Random.Range(range.x, range.y);
         }
 
-        /// <summary>가중치대로 하나 고른다. <paramref name="hasRoom"/>이 false면 자리를 차지하는 동작은 뺀다.</summary>
-        public static Action Pick(Action[] list, bool hasRoom)
+        /// <summary>
+        /// 가중치대로 하나 고른다. <paramref name="hasRoom"/>이 false면 자리를 차지하는 동작은 뺀다.
+        /// <paramref name="handsFree"/>가 false면(물건을 들고 있으면) 자리를 차지하거나, 소품을 들거나, 삿대질하는 동작도 뺀다.
+        /// </summary>
+        public static Action Pick(Action[] list, bool hasRoom, bool handsFree = true)
         {
             float total = 0f;
             foreach (var action in list)
-                if (hasRoom || !action.needsSpace) total += action.weight;
+                if (Fits(action, hasRoom, handsFree)) total += action.weight;
             if (total <= 0f) return null;
 
             float roll = UnityEngine.Random.value * total;
             Action last = null;
             foreach (var action in list)
             {
-                if (!hasRoom && action.needsSpace) continue;
+                if (!Fits(action, hasRoom, handsFree)) continue;
                 last = action;
                 if (roll < action.weight) break;
                 roll -= action.weight;

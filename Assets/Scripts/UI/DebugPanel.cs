@@ -1,3 +1,4 @@
+using CinemaRush.Intro;
 using CinemaRush.Core;
 using CinemaRush.Data;
 using CinemaRush.Kitchen;
@@ -121,6 +122,12 @@ namespace CinemaRush.UI
         [SerializeField] private Button callLostButton;
         [SerializeField] private TicketCustomerManager ticketCustomers;
         [SerializeField] private Button callTicketButton;
+        [Header("바로 영업")]
+        [SerializeField] private GameManager gameManager;
+        [SerializeField] private AttendanceMachine attendance;
+        [SerializeField] private Button openNowButton;
+        [SerializeField] private PopcornComplaintManager popcornComplaints;
+        [SerializeField] private Button callPopcornButton;
 
         [Header("진상 손님")]
         [SerializeField] private RudeCustomerManager rudeCustomers;
@@ -172,6 +179,7 @@ namespace CinemaRush.UI
             Bind(usherTutorialButton, () => tutorial.DebugBeginUsher());
             Bind(fullDayTutorialButton, () => tutorial.DebugBeginFullDay());
             Bind(callOwnerButton, CallOwner);
+            Bind(openNowButton, () => ShowRude(OpenNow(), "영업 시작", "영업 준비 중이 아니거나 튜토리얼 중"));
             Bind(eventPanelButton, () => ToggleSubPanel(eventPanel));
             // 아이템 패널은 DebugItemSpawner가 여닫으므로 나머지만 닫는다.
             Bind(itemPanelButton, () => CloseSubPanels(itemPanel));
@@ -183,6 +191,7 @@ namespace CinemaRush.UI
             CloseSubPanels(null);
             Bind(callLostButton, () => ShowRude(lostCustomers.DebugCall(), "길 잃은 손님이 오는 중", "앉은 손님이 있는 상영이 없음"));
             Bind(callTicketButton, () => ShowRude(ticketCustomers.DebugCall(), "표 손님이 오는 중", "영업 중이 아니거나 살 수 있는 표가 없음"));
+            Bind(callPopcornButton, () => ShowRude(popcornComplaints.DebugCall(), "팝콘 손님이 오는 중", "영업 중이 아니거나 이미 와 있음"));
             Bind(adultEntryButton, StartAdult);
             Bind(visitorKindButton, NextVisitorKind);
             for (int i = 0; i < callRudeButtons.Length; i++)
@@ -214,6 +223,16 @@ namespace CinemaRush.UI
                 Bind(roomButtons[i].missFault, () => ShowFault(room, incidents.DebugMiss(room), "고장 방치"));
             }
             if (panel != null) panel.SetActive(false);
+        }
+
+        // 출근을 찍고 머신을 모두 켠 뒤 영업을 연다. 튜토리얼 중에는 단계가 어긋나므로 열지 않는다.
+        private bool OpenNow()
+        {
+            if (gameManager.State != DayState.Prep || tutorial.IsRunning) return false;
+            attendance.ClockIn();
+            foreach (var machine in MachineReadyState.Instances) machine.PowerOn();
+            gameManager.StartDay(skipPrepCheck: true);
+            return true;
         }
 
         private void OnEnable()
