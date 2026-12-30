@@ -48,6 +48,27 @@ namespace CinemaRush.Core
             }
         }
 
+        // 새 게임을 고르고 아직 한 번도 저장하지 않은 슬롯. 앞 저장은 첫 자동 저장이 덮어쓰기 전까지 남는다.
+        private static int freshSlot = -1;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics() => freshSlot = -1;
+
+        /// <summary>타이틀의 이어하기. 게임 장면을 열기 전에 부른다.</summary>
+        public static void PrepareContinue(int slot)
+        {
+            freshSlot = -1;
+            ActiveSlot = slot;
+        }
+
+        /// <summary>타이틀의 새로 시작. 게임 장면을 열기 전에 부른다. 캐릭터와 닉네임도 다시 정하게 한다.</summary>
+        public static void PrepareNewGame(int slot)
+        {
+            freshSlot = slot;
+            ActiveSlot = slot;
+            PlayerProfile.Clear();
+        }
+
         public static string PathOf(int slot) => Path.Combine(Application.persistentDataPath, $"save{slot + 1}.json");
 
         public static bool HasSave(int slot) => File.Exists(PathOf(slot));
@@ -80,7 +101,7 @@ namespace CinemaRush.Core
             NameTag.Restore(false, false);
             SodaTower.SetPendingSodaOrders(0);
 
-            if (loadOnStart && TryRead(ActiveSlot, out var data)) Apply(data);
+            if (loadOnStart && freshSlot != ActiveSlot && TryRead(ActiveSlot, out var data)) Apply(data);
         }
 
         /// <summary>지금 상태를 고른 슬롯에 저장한다. 저장할 수 없는 때이거나 실패하면 false.</summary>
@@ -91,7 +112,7 @@ namespace CinemaRush.Core
         public bool LoadFrom(int slot)
         {
             if (!TryRead(slot, out _)) return false;
-            ActiveSlot = slot;
+            PrepareContinue(slot);
             RestartFromSave();
             return true;
         }
@@ -142,6 +163,7 @@ namespace CinemaRush.Core
                 File.WriteAllText(temp, JsonUtility.ToJson(data, true));
                 if (File.Exists(path)) File.Replace(temp, path, null);
                 else File.Move(temp, path);
+                if (slot == freshSlot) freshSlot = -1;
                 return true;
             }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
