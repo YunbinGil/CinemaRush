@@ -17,7 +17,7 @@ namespace CinemaRush.UI
         [SerializeField] private TimeManager timeManager;
         [SerializeField] private GameManager gameManager;
         [SerializeField] private TMP_Text clockText;
-        [Tooltip("시계 옆의 며칠째 표시")]
+        [Tooltip("시계 옆의 며칠째와 영업 상태 표시")]
         [SerializeField] private TMP_Text dayText;
         [Tooltip("시계 아래의 목록 전체. 보여 줄 일이 없는 날에는 끈다")]
         [SerializeField] private GameObject list;
@@ -56,6 +56,7 @@ namespace CinemaRush.UI
 
         private void HandleState(DayState next)
         {
+            ShowDay();
             // 편성은 하루 단위로만 바뀐다. 시계가 되돌아간 뒤 그리도록 다음 Update에서 맞춘다.
             if (next == DayState.Settlement || next == DayState.Closing) return;
             minute = -1;
@@ -74,7 +75,7 @@ namespace CinemaRush.UI
             }
             else StaffTimetable.Build(screening.Timetable, screening.Entry, checks.Settings, tasks);
             list.SetActive(tasks.Count > 0);
-            dayText.SetText("{0}일차", gameManager.CurrentDay);
+            ShowDay();
             minute = Mathf.FloorToInt(timeManager.GameMinutes);
             top = targetTop = FindTop();
             rollTime = -1f;
@@ -152,6 +153,18 @@ namespace CinemaRush.UI
                 if (top + i < tasks.Count) rows[i].Show(tasks[top + i]);
                 else rows[i].Clear();
             }
+        }
+
+        private void ShowDay()
+        {
+            string format = gameManager.State switch
+            {
+                DayState.Prep => "{0}일차 · 영업 준비중",
+                DayState.Open => "{0}일차 · 영업중",
+                DayState.Closing => "{0}일차 · 마감중",
+                _ => "{0}일차",
+            };
+            dayText.SetText(format, gameManager.CurrentDay);
         }
 
         private void ShowTime()

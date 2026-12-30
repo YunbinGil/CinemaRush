@@ -25,6 +25,10 @@ namespace CinemaRush.Tutorial
         [SerializeField] private TutorialSequence sequence;
         [SerializeField] private TutorialSequence usherSequence;
         [SerializeField] private UsherTraining usher;
+        [Tooltip("하루 전체를 처음 겪는 날(3일차)")]
+        [SerializeField] private TutorialSequence fullDaySequence;
+        [Tooltip("영업 준비 목록. 튜토리얼 중에는 단계가 요구할 때만 보인다")]
+        [SerializeField] private PrepListUI prepList;
         [SerializeField] private InteractionSettings interaction;
         [Tooltip("playOnStart를 끄면 이 문을 처음 열 때 도입부를 건너뛴 단계부터 시작한다")]
         [SerializeField] private CabinetDoors startDoor;
@@ -63,6 +67,7 @@ namespace CinemaRush.Tutorial
         private TutorialSequence active;
         private int index = -1;
         private float untilCheck;
+        private bool staffTagDue;
 
         public bool IsRunning => index >= 0;
         /// <summary>지금 노란색으로 강조한 대상. 화살표가 읽는다.</summary>
@@ -129,11 +134,12 @@ namespace CinemaRush.Tutorial
             context.Order = null;
             context.PopcornBurnt = false;
             context.RememberHomes();
-            prepChecklist.RequireAll = active == sequence;
-            freshness.Frozen = true;
+            prepChecklist.RequireAll = active != usherSequence;
+            freshness.Frozen = !active.RunsClock;
             if (active.ConcessionOnly) SetConcessionOnly(true);
             if (active == usherSequence) usher.Prepare();
-            else if (active.Steps[first].Condition is IntroCondition) boss.Begin();
+            // 점장 맞이는 첫 출근에만 한다. 다른 날의 출근 단계도 같은 조건을 쓴다.
+            else if (active == sequence && active.Steps[first].Condition is IntroCondition) boss.Begin();
             Enter(first);
         }
 
@@ -170,18 +176,41 @@ namespace CinemaRush.Tutorial
             gameManager.DebugJumpToDay(usher.Settings.Day);
         }
 
+        /// <summary>디버그: 진행 중인 튜토리얼을 접고 3일차 튜토리얼을 처음부터 시작한다.</summary>
+        public void DebugBeginFullDay()
+        {
+            if (IsRunning) End();
+            gameManager.DebugJumpToDay(fullDaySequence.Day);
+        }
+
         // 다른 것들이 새 날 준비를 마친 다음 프레임에 시작한다.
         private void HandleState(DayState next)
         {
             // 정산 화면은 시간을 멈추므로 퇴근하는 순간 튜토리얼을 끝낸다.
             if (next == DayState.Settlement && IsRunning) End();
-            if (next == DayState.Prep && gameManager.CurrentDay == usher.Settings.Day) StartCoroutine(BeginUsherNextFrame());
+            // 명찰을 안 받고 영업을 시작하면 점장은 자리로 돌아간다. 다음 준비 때 다시 건넨다.
+            if (next == DayState.Open) boss.WithdrawStaffTag();
+            if (next != DayState.Prep) return;
+
+            int day = gameManager.CurrentDay;
+            if (day == usher.Settings.Day) StartCoroutine(BeginNextFrame(usherSequence));
+            else if (day == fullDaySequence.Day) StartCoroutine(BeginNextFrame(fullDaySequence));
+            // 3일차 교육을 마친 다음 날부터, 점장이 "교육생"을 뗀 명찰을 건넨다. 안 받으면 다음 준비 때 다시 건넨다.
+            else if (day > fullDaySequence.Day && staffTagDue && !boss.StaffTagReceived) StartCoroutine(OfferStaffTagNextFrame());
         }
 
-        private IEnumerator BeginUsherNextFrame()
+        // 점장도 영업 준비가 되면 자리에 다시 앉으므로, 그 뒤에 건네야 말풍선과 받기가 남는다.
+        private IEnumerator OfferStaffTagNextFrame()
         {
             yield return null;
-            Begin(usherSequence, 0);
+            boss.OfferStaffTag();
+        }
+
+        private IEnumerator BeginNextFrame(TutorialSequence target)
+        {
+            yield return null;
+            Begin(target, 0);
+            if (target == fullDaySequence && active == target) staffTagDue = true;
         }
 
         // 없앤 물건이 실제로 사라진 뒤 다음 조건을 확인하도록 한 프레임에 한 단계씩 처리한다.
@@ -230,6 +259,7 @@ namespace CinemaRush.Tutorial
             if (step.Action == StepAction.StartShift) StartShift();
             else if (step.Action != StepAction.None) usher.Run(step.Action);
             foreach (var id in step.Highlights) Highlight(id);
+            prepList.FollowTutorial(true, step.ShowPrepList);
             hud.Show(step.BuildInstruction(spawner.ShiftRemaining), active.StageNames, step.Stage, previousDone);
         }
 
@@ -270,6 +300,7 @@ namespace CinemaRush.Tutorial
             popper.SwitchLocked = false;
             prepChecklist.RequireAll = false;
             freshness.Frozen = false;
+            prepList.FollowTutorial(false, false);
             hud.Show(string.Empty);
             // 어셔 교육을 중간에 건너뛰면 시계가 멈춘 채로 남지 않게 흘린다.
             if (gameManager.State == DayState.Open) timeManager.Resume();
@@ -332,7 +363,7 @@ namespace CinemaRush.Tutorial
         // StartDay가 시계를 흘린 직후에 온다.
         private void HandleDayStarted(int day)
         {
-            if (IsRunning) timeManager.Pause();
+            if (IsRunning && !active.RunsClock) timeManager.Pause();
         }
 
         private void HandleBurnt()

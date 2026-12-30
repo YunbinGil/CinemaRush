@@ -1,22 +1,21 @@
 using CinemaRush.Core;
+using CinemaRush.Tutorial;
 using UnityEngine;
 
 namespace CinemaRush.UI
 {
-    /// <summary>영업이 끝나면 퇴근하라는 안내를 화면 위에 띄운다.</summary>
+    /// <summary>영업이 끝나면 퇴근하라는 안내를 화면 위에 띄운다. 튜토리얼 중에는 튜토리얼 안내와 겹치므로 띄우지 않는다.</summary>
     public class ClosingGuideUI : MonoBehaviour
     {
         [SerializeField] private GameManager game;
         [SerializeField] private GameObject root;
+        [SerializeField] private TutorialManager tutorial;
 
-        private void OnEnable()
+        // 튜토리얼은 상태 알림 없이 끝날 수 있어 여기서 확인한다.
+        private void LateUpdate()
         {
-            game.OnStateChanged += HandleState;
-            HandleState(game.State);
+            bool visible = game.State == DayState.Closing && !tutorial.IsRunning;
+            if (root.activeSelf != visible) root.SetActive(visible);
         }
-
-        private void OnDisable() => game.OnStateChanged -= HandleState;
-
-        private void HandleState(DayState next) => root.SetActive(next == DayState.Closing);
     }
 }

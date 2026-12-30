@@ -60,6 +60,8 @@ namespace CinemaRush.Tutorial
         [SerializeField] private StepAction action;
         [Tooltip("진행 바에서 지금 칸. 1부터 센다. 0이면 진행 바를 숨기고, 칸 수보다 크면 모두 끝난 것으로 보인다")]
         [SerializeField] private int stage;
+        [Tooltip("영업 준비 목록을 함께 띄운다(3일차)")]
+        [SerializeField] private bool showPrepList;
 
         public string Id => id;
         public string[] Highlights => highlights;
@@ -68,6 +70,7 @@ namespace CinemaRush.Tutorial
         public bool LockPopperSwitch => lockPopperSwitch;
         public StepAction Action => action;
         public int Stage => stage;
+        public bool ShowPrepList => showPrepList;
 
         /// <summary>데이터 값을 채운 안내 문구. 문장이 중간에서 끊기지 않게 문장마다 줄을 바꾼다.</summary>
         public string BuildInstruction(int shiftRemaining = 0)
