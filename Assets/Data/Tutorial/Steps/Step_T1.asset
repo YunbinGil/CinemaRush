@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Step_T1
   m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Tutorial.TutorialStep
   id: T1
-  instruction: "[Space] \uC810\uC7A5\uB2D8\uAED8 \"\uB124~\" \uD558\uACE0 \uB300\uB2F5\uD574\uC694."
+  instruction: "\uC810\uC7A5\uB2D8\uAED8 \uB300\uB2F5\uD574\uC694.\n[Space] \uCC98\uC74C\uC774\uC5D0\uC694   [F] \uD574 \uBD24\uC5B4\uC694"
   values: []
   highlights: []
   condition: {fileID: 11400000, guid: ba8f3cbf59c6fea469fa1b864c34bf76, type: 2}

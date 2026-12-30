@@ -139,6 +139,7 @@ namespace CinemaRush.Core
                 profileLocked = PlayerProfile.Locked,
                 nameTagWorn = NameTag.Worn,
                 nameTagTrainee = NameTag.WornTrainee,
+                experienced = boss.Experienced,
                 staffTagDue = tutorial.StaffTagDue,
                 // 받고 달지 않은 명찰은 남지 않으므로 다시 건네게 한다.
                 staffTagReceived = boss.StaffTagReceived && NameTag.Worn && !NameTag.WornTrainee,
@@ -206,6 +207,7 @@ namespace CinemaRush.Core
             PlayerProfile.RestoreLock(data.profileLocked);
             NameTag.Restore(data.nameTagWorn, data.nameTagTrainee);
             tutorial.RestoreStaffTagDue(data.staffTagDue);
+            boss.RestoreExperienced(data.experienced);
             boss.RestoreStaffTagReceived(data.staffTagReceived);
 
             // 마지막에 불러야 준비 단계를 듣는 곳들이 되살린 값을 본다.

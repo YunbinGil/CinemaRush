@@ -11,8 +11,8 @@ using UnityEngine.InputSystem;
 namespace CinemaRush.Intro
 {
     /// <summary>
-    /// 첫 출근의 점장 연출. 인사에 [Space]로 대답하기 전에는 움직일 수 없고,
-    /// 출근을 확정하면 명찰을 건넨 뒤 자리로 돌아간다.
+    /// 첫 출근의 점장 연출. 인사에 대답하기 전에는 움직일 수 없고, 출근을 확정하면 명찰을 건넨 뒤 자리로 돌아간다.
+    /// [Space]는 처음이라는 대답이고, [F]는 해 봤다는 대답이다. 해 봤으면 처음부터 정식 명찰을 건넨다.
     /// </summary>
     public class BossIntro : MonoBehaviour
     {
@@ -31,10 +31,13 @@ namespace CinemaRush.Intro
         [SerializeField] private HintPopup replyPopup;
 
         private InputAction replyAction;
+        private InputAction experiencedAction;
         private bool running;
         private bool waitingStaffTag;
 
         public bool Replied { get; private set; }
+        /// <summary>해 봤다고 대답했는지. 그러면 튜토리얼을 하지 않는다. 세이브에 담는다.</summary>
+        public bool Experienced { get; private set; }
         public bool BadgeReceived { get; private set; }
         /// <summary>"교육생"을 뗀 새 명찰을 받았는지.</summary>
         public bool StaffTagReceived { get; private set; }
@@ -44,7 +47,14 @@ namespace CinemaRush.Intro
         /// <summary>불러오기: 정식 명찰을 이미 받았으면 다시 건네지 않는다.</summary>
         public void RestoreStaffTagReceived(bool received) => StaffTagReceived = received;
 
-        private void Awake() => replyAction = inputActions.FindAction("Player/Jump", true);
+        /// <summary>불러오기와 디버그의 교육 다시 하기에서 부른다.</summary>
+        public void RestoreExperienced(bool experienced) => Experienced = experienced;
+
+        private void Awake()
+        {
+            replyAction = inputActions.FindAction("Player/Jump", true);
+            experiencedAction = inputActions.FindAction("Player/SpecialAction", true);
+        }
 
         /// <summary>점장을 맞이 자리에 세우고 인사부터 시작한다.</summary>
         public void Begin()
@@ -67,30 +77,39 @@ namespace CinemaRush.Intro
             boss.Body.Say(settings.Greeting, Stay);
 
             replyAction.Enable();
+            // [F]는 다른 조작에도 쓰므로 대답한 뒤에도 끄지 않는다.
+            experiencedAction.Enable();
             while (!Replied)
             {
-                if (replyAction.WasPressedThisFrame() && !SettingsMenuUI.IsOpen) Reply();
+                if (!SettingsMenuUI.IsOpen)
+                {
+                    if (replyAction.WasPressedThisFrame()) Reply();
+                    else if (experiencedAction.WasPressedThisFrame()) Reply(true);
+                }
                 yield return null;
             }
         }
 
-        public void Reply()
+        public void Reply(bool experienced = false)
         {
             if (!running || Replied) return;
             Replied = true;
+            Experienced = experienced;
             replyAction.Disable();
             player.Frozen = false;
             boss.Body.Hush();
-            replyPopup.Show($"나: {settings.Reply}");
+            replyPopup.Show($"나: {(experienced ? settings.ExperiencedReply : settings.Reply)}");
         }
 
         private void OfferBadge()
         {
             if (BadgeReceived) return;
-            boss.Body.Say(settings.BadgeLine, Stay);
+            boss.Body.Say(Experienced ? settings.ExperiencedBadgeLine : settings.BadgeLine, Stay);
             boss.Body.Await(InteractKey.E, settings.ReceivePrompt, null, _ => HandOver());
-            HoldOut(settings.NameTag);
+            HoldOut(FirstNameTag);
         }
+
+        private ItemData FirstNameTag => Experienced ? settings.StaffNameTag : settings.NameTag;
 
         // 건넬 명찰을 점장 손에 들려 내민다. 받기 전에는 조준에 걸리지 않게 한다.
         private void HoldOut(ItemData item)
@@ -121,7 +140,8 @@ namespace CinemaRush.Intro
                 hands.NotifyBusy();
                 return;
             }
-            Give(settings.NameTag);
+            Give(FirstNameTag);
+            if (Experienced) StaffTagReceived = true;
             PlayerProfile.Lock();
             MarkBadgeReceived();
         }
