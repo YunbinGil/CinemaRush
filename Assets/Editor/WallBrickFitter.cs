@@ -102,7 +102,22 @@ namespace CinemaRush.EditorTools
                 if (tangent.sqrMagnitude < 0.5f) tangent = wall.right;
                 uv[i].x = Vector3.Dot(wall.TransformPoint(vertices[i]), tangent.normalized) / tile;
             }
+            if (Mathf.Abs(wall.lossyScale.y - 1f) > 0.01f) FitHeight(wall, source, uv);
             return uv;
+        }
+
+        // 높이를 늘리거나 줄인 벽은 V도 월드 높이로 다시 잡아, 벽돌 높이를 원본과 같게 둔다.
+        private static void FitHeight(Transform wall, Mesh source, Vector2[] uv)
+        {
+            var vertices = source.vertices;
+            var normals = source.normals;
+            var original = source.uv;
+            var faces = Enumerable.Range(0, uv.Length).Where(i => Mathf.Abs(normals[i].z) > 0.5f).ToList();
+            int low = faces.OrderBy(i => vertices[i].y).First();
+            int high = faces.OrderByDescending(i => vertices[i].y).First();
+            float perMeter = (original[high].y - original[low].y) / (vertices[high].y - vertices[low].y);
+            foreach (int i in faces)
+                uv[i].y = original[i].y + perMeter * (wall.TransformPoint(vertices[i]).y - vertices[i].y);
         }
 
         private static void Fill(Mesh mesh, Mesh source, Vector2[] uv)
