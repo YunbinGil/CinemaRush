@@ -108,7 +108,7 @@ namespace CinemaRush.Customers
             untilNext -= Time.deltaTime * timeManager.Speed;
             if (untilNext > 0f) return;
 
-            untilNext = balance.NextInterval(timeManager.GameMinutes / 60f);
+            untilNext = balance.NextInterval(timeManager.GameMinutes / 60f) / ReputationManager.Instance.InflowMultiplier;
             if (orders.Orders.Count >= balance.MaxActiveOrders) return;
             if (shiftCandidates == null) orders.Create();
             else if (shiftToSpawn > 0 && orders.Create(shiftCandidates) is { } order)
@@ -138,7 +138,8 @@ namespace CinemaRush.Customers
         {
             foreach (var other in active)
             {
-                if (!other.IsGawkingAt(target)) continue;
+                // 진상이 여럿이면 다른 진상을 쳐다보던 손님도 눈앞의 일은 본다.
+                if (other == target || !other.IsGawking) continue;
                 Vector3 to = target.transform.position - other.transform.position;
                 to.y = 0f;
                 if (to.sqrMagnitude > distance * distance) continue;
@@ -152,6 +153,22 @@ namespace CinemaRush.Customers
         {
             spectacle = customer;
             foreach (var other in active) other.Gawk(other == customer ? null : customer);
+        }
+
+        /// <summary>인내심이 다해 지금 나가려는 손님. 그 주문의 손님이 아니면 null.</summary>
+        public Customer Expiring(Order order) => removed.order == order ? removed.customer : null;
+
+        /// <summary>
+        /// 인내심이 다해 나가려던 손님을 붙잡는다(진상으로 바뀐다). <see cref="OrderManager.OnOrderExpired"/>를 받은 자리에서 부른다.
+        /// 그 주문의 손님이 아니면 null.
+        /// </summary>
+        public Customer Reclaim(Order order)
+        {
+            if (removed.order != order || removed.customer == null) return null;
+            var customer = removed.customer;
+            removed = default;
+            customer.StayBehind();
+            return customer;
         }
 
         /// <summary>출구로 내보내고, 나가면 풀에 돌려놓는다.</summary>
@@ -214,6 +231,7 @@ namespace CinemaRush.Customers
 
         private void HandleExpired(Order order)
         {
+            // 진상으로 바뀌어 붙잡힌 손님은 removed에서 빠져 있다.
             if (removed.order == order) removed.customer.Farewell(false);
         }
 

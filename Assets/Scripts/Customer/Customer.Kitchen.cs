@@ -19,7 +19,8 @@ namespace CinemaRush.Customers
         /// 주방에 내려서면 <paramref name="onStarted"/>를 한 번 부른다.
         /// </summary>
         public void Intrude(KitchenRoute route, RudeCustomerData kind, Action onStarted) =>
-            Walk(CustomerState.Walking, route.Outside, transform.rotation, () => StartCoroutine(Heckle(route, kind, onStarted)));
+            animator.Interrupt(() =>
+                Walk(CustomerState.Walking, route.Outside, transform.rotation, () => StartCoroutine(Heckle(route, kind, onStarted))));
 
         private IEnumerator Heckle(KitchenRoute route, RudeCustomerData kind, Action onStarted)
         {

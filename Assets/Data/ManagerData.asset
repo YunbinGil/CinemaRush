@@ -18,8 +18,8 @@ MonoBehaviour:
   walkPlaybackSpeed: 1.6
   talkDistance: 3
   standBeside: 1.2
-  rounds: 3
-  lineSeconds: 1.6
+  rounds: 2
+  lineSeconds: 1.4
   linePause: 0.25
   managerLines:
   - "\uC00D\uB6AB \uAFC7\uC03C?"

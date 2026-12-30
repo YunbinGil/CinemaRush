@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using CinemaRush.Core;
 using CinemaRush.Data;
 using CinemaRush.Kitchen;
+using CinemaRush.Screening;
 using UnityEngine;
 
 namespace CinemaRush.Orders
@@ -45,6 +46,8 @@ namespace CinemaRush.Orders
         public event Action<Order, JudgeResult> OnOrderCompleted;
         /// <summary>인내심이 다해 손님이 떠났을 때.</summary>
         public event Action<Order> OnOrderExpired;
+        /// <summary>마감 때 호출하지 못하고 남은 주문 수.</summary>
+        public event Action<int> Unserved;
         /// <summary>어떤 이유로든 주문이 목록에서 빠질 때. 영수증을 치우는 쪽이 듣는다.</summary>
         public event Action<Order> Removed;
 
@@ -77,7 +80,8 @@ namespace CinemaRush.Orders
         /// <summary><paramref name="candidates"/>에서 골라 주문을 만든다. 받을 수 있는 것이 없으면 null.</summary>
         public Order Create(BalanceTable.OrderCandidate[] candidates)
         {
-            var order = OrderFactory.Create(nextNumber, balance, candidates, salesBlock);
+            var rating = ScreeningManager.Instance != null ? ScreeningManager.Instance.UpcomingRating : null;
+            var order = OrderFactory.Create(nextNumber, balance, candidates, salesBlock, rating);
             if (order == null) return null;
             nextNumber++;
             Add(order);
@@ -260,14 +264,24 @@ namespace CinemaRush.Orders
             SodaTower.SetPendingSodaOrders(count);
         }
 
-        // 마감 때 호출한 주문은 바로 판정하고, 나머지는 벌점 없이 지운다.
+        // 마감 때 호출한 주문은 바로 판정하고, 나머지는 놓친 주문으로 친다(평판은 한도까지만 깎는다).
         private void CloseDay()
         {
+            int unserved = 0;
             for (int i = orders.Count - 1; i >= 0; i--)
             {
                 var order = orders[i];
                 if (order.State == OrderState.Called) Complete(order);
-                else Remove(order);
+                else
+                {
+                    Remove(order);
+                    unserved++;
+                }
+            }
+            if (unserved > 0)
+            {
+                reputation.Apply(balance.ClosingLeaveStars(unserved));
+                Unserved?.Invoke(unserved);
             }
             Changed?.Invoke();
         }

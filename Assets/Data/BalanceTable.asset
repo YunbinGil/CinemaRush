@@ -149,6 +149,13 @@ MonoBehaviour:
     maxCount: 2
   minLines: 1
   maxLines: 2
+  comboCountWeights: {x: 30, y: 65, z: 5}
+  allRatedComboCountWeights: {x: 20, y: 70, z: 10}
+  extraSingleChance: 0.3
+  doubleCountChance: 0.2
+  maxItemsPerOrder: 8
+  adultBoostItem: {fileID: 11400000, guid: a7e378d4756396e4d9743e0eff03a6ac, type: 2}
+  adultBoost: 3
   trashItems:
   - {fileID: 11400000, guid: 3f631e745d17d5144a1acbccb3711167, type: 2}
   - {fileID: 11400000, guid: 2cfae460d636cab43869f88d22dde250, type: 2}
@@ -161,6 +168,7 @@ MonoBehaviour:
   successStars: 0.1
   missingStars: -0.2
   leaveStars: -0.2
+  closingLeaveLimit: -1
   checkDoneStars: 0.1
   checkMissedStars: -0.2
   checkOverlookedStars: -0.15
@@ -169,6 +177,55 @@ MonoBehaviour:
   temperatureAnomalyChance: 0.15
   screenAnomalyChance: 0.1
   soundAnomalyChance: 0.1
+  inflowByStars:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 1
+      value: 0.7
+      inSlope: 0.15
+      outSlope: 0.15
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 5
+      value: 1.3
+      inSlope: 0.15
+      outSlope: 0.15
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  ticketByStars:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 1
+      value: 0.9
+      inSlope: 0.05
+      outSlope: 0.05
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 5
+      value: 1.1
+      inSlope: 0.05
+      outSlope: 0.05
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  ticketPriceStep: 100
   projectorFaultChance: 0.25
   projectorFixedStars: 0
   projectorMissedStars: -0.3
@@ -193,6 +250,7 @@ MonoBehaviour:
   lostReward: {x: 3000, y: 10000}
   lostRewardStep: 1000
   rudeCustomerChance: 0.35
+  maxRudeCustomers: 4
   rudePatienceRate: 1.5
   rudeSentAwayStars: 0
   rudePunchedStars: 0

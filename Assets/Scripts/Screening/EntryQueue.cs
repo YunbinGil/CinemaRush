@@ -94,7 +94,10 @@ namespace CinemaRush.Screening
         public void Open(ScreeningSession session)
         {
             bool scripted = Script != null && session.Movie.Rating == MovieRating.Adult;
-            int count = scripted ? Script.Count : settings.NextCustomerCount();
+            // 평판이 높을수록 관객이 많다. 좌석이 모자라면 남는 손님은 오지 않는다.
+            int count = scripted
+                ? Script.Count
+                : Mathf.Max(1, Mathf.RoundToInt(settings.NextCustomerCount() * ReputationManager.Instance.InflowMultiplier));
             scriptIndex = 0;
             arrivals.Add(new Arrivals
             {

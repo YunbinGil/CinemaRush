@@ -4,7 +4,7 @@ using UnityEngine;
 namespace CinemaRush.Data
 {
     /// <summary>
-    /// 밸런스 수치. 지금은 매점 주문 유입, 인내심, 수령 판정의 평판 증감만 있고, 이후 이슈에서 항목을 더한다.
+    /// 밸런스 수치. 매점 주문 유입과 구성, 인내심, 평판 증감과 평판 효과를 담는다. 이후 이슈에서 항목을 더한다.
     /// </summary>
     [CreateAssetMenu(fileName = "BalanceTable", menuName = "CinemaRush/Balance Table")]
     public class BalanceTable : ScriptableObject
@@ -40,8 +40,24 @@ namespace CinemaRush.Data
 
         [Header("주문 구성")]
         [SerializeField] private OrderCandidate[] candidates;
+        [Tooltip("콤보가 없는 주문의 단품 종류 수. 최소")]
         [SerializeField, Min(1)] private int minLines = 1;
+        [Tooltip("콤보가 없는 주문의 단품 종류 수. 최대")]
         [SerializeField, Min(1)] private int maxLines = 2;
+        [Tooltip("한 주문의 콤보가 0·1·2개일 비중")]
+        [SerializeField] private Vector3 comboCountWeights = new Vector3(30f, 65f, 5f);
+        [Tooltip("곧 입장하는 영화가 전체관람가일 때의 콤보 0·1·2개 비중")]
+        [SerializeField] private Vector3 allRatedComboCountWeights = new Vector3(20f, 70f, 10f);
+        [Tooltip("콤보가 하나인 주문에 단품이 하나 붙을 확률")]
+        [SerializeField, Range(0f, 1f)] private float extraSingleChance = 0.3f;
+        [Tooltip("최대 2개까지인 후보가 2개로 나올 확률")]
+        [SerializeField, Range(0f, 1f)] private float doubleCountChance = 0.2f;
+        [Tooltip("한 주문의 품목 수 상한. 콤보 구성품까지 센다")]
+        [SerializeField, Min(1)] private int maxItemsPerOrder = 8;
+        [Tooltip("곧 입장하는 영화가 청불일 때 더 자주 나오는 단품")]
+        [SerializeField] private MenuItemData adultBoostItem;
+        [Tooltip("위 단품의 가중치에 곱하는 값")]
+        [SerializeField, Min(0f)] private float adultBoost = 3f;
 
         [Header("남은 쓰레기")]
         [Tooltip("영업이 끝날 때 쓰레기통 밖에 남아 있으면 감점하는 품목. 상한 음식은 적지 않아도 센다")]
@@ -67,6 +83,8 @@ namespace CinemaRush.Data
         [SerializeField] private float missingStars = -0.2f;
         [Tooltip("인내심이 다해 떠났을 때 더하는 값")]
         [SerializeField] private float leaveStars = -0.2f;
+        [Tooltip("마감 때 남은 주문들로 깎는 평판의 한도. 한 건은 위의 값과 같다")]
+        [SerializeField] private float closingLeaveLimit = -1f;
         [Tooltip("상영 중 점검을 정확히 보고했을 때 더하는 값")]
         [SerializeField] private float checkDoneStars = 0.1f;
         [Tooltip("상영 중 점검을 제한 시간 안에 보고하지 못했을 때 더하는 값")]
@@ -83,6 +101,16 @@ namespace CinemaRush.Data
         [SerializeField, Range(0f, 1f)] private float screenAnomalyChance = 0.1f;
         [Tooltip("상영 한 번마다 소리 이상이 있을 확률")]
         [SerializeField, Range(0f, 1f)] private float soundAnomalyChance = 0.1f;
+
+        [Header("평판 효과")]
+        [Tooltip("가로축: 별점, 세로축: 손님 유입 배율(매점 주문 빈도와 상영관 관객 수)")]
+        [SerializeField] private AnimationCurve inflowByStars = new AnimationCurve(
+            new Keyframe(1f, 0.7f, 0.15f, 0.15f), new Keyframe(5f, 1.3f, 0.15f, 0.15f));
+        [Tooltip("가로축: 별점, 세로축: 티켓값 배율")]
+        [SerializeField] private AnimationCurve ticketByStars = new AnimationCurve(
+            new Keyframe(1f, 0.9f, 0.05f, 0.05f), new Keyframe(5f, 1.1f, 0.05f, 0.05f));
+        [Tooltip("배율을 곱한 티켓값을 맞추는 단위(원)")]
+        [SerializeField, Min(1)] private int ticketPriceStep = 100;
 
         [Header("돌발 이벤트")]
         [Tooltip("상영 한 번마다 영사기가 고장 날 확률")]
@@ -125,7 +153,9 @@ namespace CinemaRush.Data
         [Header("진상 손님")]
         [Tooltip("등장 판정(IncidentSettings의 간격)마다 진상이 올 확률")]
         [SerializeField, Range(0f, 1f)] private float rudeCustomerChance = 0.35f;
-        [Tooltip("난동 중에 주문 손님의 인내심이 줄어드는 배율")]
+        [Tooltip("동시에 난동을 부릴 수 있는 진상 수. 종류마다 한 명까지다")]
+        [SerializeField, Min(1)] private int maxRudeCustomers = 4;
+        [Tooltip("난동 중에 주문 손님의 인내심이 줄어드는 배율. 여러 명이어도 겹치지 않는다")]
         [SerializeField, Min(1f)] private float rudePatienceRate = 1.5f;
         [Tooltip("매니저가 돌려보냈을 때 더하는 평판")]
         [SerializeField] private float rudeSentAwayStars;
@@ -141,6 +171,19 @@ namespace CinemaRush.Data
         public OrderCandidate[] Candidates => candidates;
         public int MinLines => minLines;
         public int MaxLines => Mathf.Max(minLines, maxLines);
+        public Vector3 ComboCountWeights(bool allRated) => allRated ? allRatedComboCountWeights : comboCountWeights;
+        public float ExtraSingleChance => extraSingleChance;
+        public float DoubleCountChance => doubleCountChance;
+        public int MaxItemsPerOrder => maxItemsPerOrder;
+        public MenuItemData AdultBoostItem => adultBoostItem;
+        public float AdultBoost => adultBoost;
+        public float InflowMultiplier(float stars) => Mathf.Max(0.1f, inflowByStars.Evaluate(stars));
+        public float TicketMultiplier(float stars) => Mathf.Max(0f, ticketByStars.Evaluate(stars));
+        public int TicketPrice(int basePrice, float stars) =>
+            Mathf.RoundToInt(basePrice * TicketMultiplier(stars) / ticketPriceStep) * ticketPriceStep;
+        /// <summary>마감 때 주문 <paramref name="count"/>건이 남았을 때 더하는 평판(음수).</summary>
+        public float ClosingLeaveStars(int count) => Mathf.Max(closingLeaveLimit, leaveStars * count);
+        public int MaxRudeCustomers => maxRudeCustomers;
         /// <summary>주문 금액이 클수록 오래 기다린다.</summary>
         public float PatienceFor(int price) => patienceSeconds + patiencePerThousand * price / 1000f;
         public float UnacceptedPatienceRate => unacceptedPatienceRate;

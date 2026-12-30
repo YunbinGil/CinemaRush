@@ -190,46 +190,52 @@ namespace CinemaRush.Screening
         // 가는 동안 맞고 도망가거나 제풀에 떠났으면 그냥 돌아온다.
         private IEnumerator HandleRude()
         {
-            while (rudeCustomers.IsRanting)
+            // 난동 중인 진상이 여럿이면 온 순서대로 한 명씩 돌려보낸다.
+            while (rudeCustomers.Next is { } target)
             {
-                if (rudeCustomers.CanTalk && Near())
+                if (target.CanTalk && Near(target))
                 {
-                    yield return Talk();
-                    break;
+                    yield return Talk(target);
+                    continue;
                 }
 
                 bool arrived = false;
-                Vector3 spot = rudeCustomers.SpotBeside(data.StandBeside);
+                Vector3 spot = rudeCustomers.SpotBeside(target, data.StandBeside);
                 body.WalkTo(spot, body.transform.rotation, () => arrived = true);
                 // 진상이 드러누우러 옮기면 그쪽으로 다시 간다.
-                while (!arrived && rudeCustomers.IsRanting
-                       && (rudeCustomers.SpotBeside(data.StandBeside) - spot).sqrMagnitude < 1f) yield return null;
+                while (!arrived && target.IsRanting
+                       && (rudeCustomers.SpotBeside(target, data.StandBeside) - spot).sqrMagnitude < 1f) yield return null;
+                // 다른 손님에 막혀 서지 못했어도 말이 닿으면 시작한다.
+                if (arrived && target.CanTalk && InTalkRange(target)) yield return Talk(target);
                 yield return null;
             }
             GoHome();
         }
 
-        private bool Near() =>
-            (rudeCustomers.SpotBeside(data.StandBeside) - body.transform.position).magnitude < 0.6f
-            && (rudeCustomers.Position - body.transform.position).magnitude <= data.TalkDistance;
+        private bool Near(RudeVisitor target) =>
+            (rudeCustomers.SpotBeside(target, data.StandBeside) - body.transform.position).magnitude < 0.6f
+            && InTalkRange(target);
 
-        private IEnumerator Talk()
+        private bool InTalkRange(RudeVisitor target) =>
+            (target.Position - body.transform.position).magnitude <= data.TalkDistance;
+
+        private IEnumerator Talk(RudeVisitor target)
         {
-            var rude = rudeCustomers.BeginTalk(body);
+            var rude = rudeCustomers.BeginTalk(target, body);
             for (int round = 0; round < data.Rounds; round++)
             {
                 body.Gesture(rude, CustomerAnimationSet.Pick(data.Gestures, true));
-                yield return Speak(body, data.ManagerLines);
-                yield return Speak(rude, data.RudeLines);
+                yield return Speak(target, body, data.ManagerLines);
+                yield return Speak(target, rude, data.RudeLines);
                 // 대화 중에 영업이 끝나면 진상은 이미 떠나고 있다.
-                if (!rudeCustomers.IsRanting) yield break;
+                if (!target.IsRanting) yield break;
             }
-            rudeCustomers.ResolveByManager();
+            rudeCustomers.ResolveByManager(target);
         }
 
-        private IEnumerator Speak(Customer speaker, string[] lines)
+        private IEnumerator Speak(RudeVisitor target, Customer speaker, string[] lines)
         {
-            if (!rudeCustomers.IsRanting) yield break;
+            if (!target.IsRanting) yield break;
             speaker.Say(lines[Random.Range(0, lines.Length)], data.LineSeconds);
             yield return new WaitForSeconds(data.LineSeconds + data.LinePause);
         }

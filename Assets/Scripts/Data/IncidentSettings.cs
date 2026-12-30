@@ -32,6 +32,10 @@ namespace CinemaRush.Data
         [Tooltip("영업 종료보다 이만큼 전까지만 온다. 걸어와서 난동을 부릴 시간이 들어가야 한다")]
         [SerializeField, Min(0f)] private float lastRudeBeforeClose = 80f;
 
+        [Header("진상 손님의 자리")]
+        [Tooltip("진상이 여럿일 때 카운터 앞 자리 사이의 간격(m)")]
+        [SerializeField, Min(0.5f)] private float rudeSpotSpacing = 1f;
+
         [Header("펀치 목격자")]
         [Tooltip("맞는 손님에게서 이 거리(m) 안에서 쳐다보는 중이어야 목격한다")]
         [SerializeField, Min(0f)] private float witnessDistance = 4f;
@@ -46,6 +50,7 @@ namespace CinemaRush.Data
         public float KickStunSeconds => kickStunSeconds;
 
         public float WitnessDistance => witnessDistance;
+        public float RudeSpotSpacing => rudeSpotSpacing;
 
         public float RudeCheckInterval => rudeCheckInterval;
         public float FirstRudeAfterOpen => firstRudeAfterOpen;
