@@ -21,6 +21,7 @@ namespace CinemaRush.Core
         [SerializeField] private BalanceTable balance;
 
         private readonly List<IncidentRecord> incidents = new List<IncidentRecord>();
+        private readonly List<float> lowStars = new List<float>();
         private int succeeded;
         private int missed;
         private int left;
@@ -47,6 +48,19 @@ namespace CinemaRush.Core
 
         // ReputationManager의 Awake가 시작 평판을 채운 뒤에 읽는다.
         private void Start() => starsBefore = reputation.Stars;
+
+        /// <summary>폐점 기준보다 낮게 끝난 날이 이어진 평점.</summary>
+        public IReadOnlyList<float> LowStars => lowStars;
+
+        /// <summary>마지막 정산에서 폐점했는지. 폐점한 정산은 저장하지 않는다.</summary>
+        public bool Closed { get; private set; }
+
+        /// <summary>불러오기가 연속 일수를 되살린다.</summary>
+        public void RestoreLowStars(IEnumerable<float> stars)
+        {
+            lowStars.Clear();
+            lowStars.AddRange(stars);
+        }
 
         /// <summary>오늘 평판 변화를 세는 기준값.</summary>
         public float StarsBefore => starsBefore;
@@ -89,13 +103,25 @@ namespace CinemaRush.Core
         {
             RecordLeftTrash();
             economy.Charge(MoneySource.FixedCost, gameManager.Config.DailyFixedCost);
+            CountLowStars(day);
             var report = new DayReport(economy.CloseDay(day), starsBefore, reputation.Stars,
-                succeeded, missed, left, incidents.ToArray());
+                succeeded, missed, left, incidents.ToArray(), lowStars.ToArray(), Closed);
 
             incidents.Clear();
             succeeded = missed = left = 0;
             starsBefore = reputation.Stars;
             DayClosed?.Invoke(report);
+        }
+
+        // 화면에 적는 두 자리로 비교해야 "1.00"으로 보이는 날이 세어지지 않는다.
+        private void CountLowStars(int day)
+        {
+            var config = gameManager.Config;
+            bool low = day >= config.ClosureStartDay &&
+                Mathf.RoundToInt(reputation.Stars * 100f) < Mathf.RoundToInt(config.ClosureStars * 100f);
+            if (low) lowStars.Add(reputation.Stars);
+            else lowStars.Clear();
+            Closed = lowStars.Count >= config.ClosureDays;
         }
 
         // 작업대·바닥·손에 남은 쓰레기. 쓰레기통에 버린 것은 이미 없어졌다. 다음 날 또 세지 않게 센 것은 치운다.

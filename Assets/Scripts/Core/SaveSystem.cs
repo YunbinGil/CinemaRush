@@ -80,7 +80,7 @@ namespace CinemaRush.Core
         }
 
         /// <summary>직접 저장은 마감(정산) 화면에서만 한다. 다른 때는 불러와도 그 자리에서 이어지지 않는다.</summary>
-        public bool CanSave => gameManager.State == DayState.Settlement;
+        public bool CanSave => gameManager.State == DayState.Settlement && !settlement.Closed;
 
         private void OnEnable()
         {
@@ -120,7 +120,11 @@ namespace CinemaRush.Core
         /// <summary>마지막으로 저장한 시점으로 장면을 다시 연다. 저장이 없으면 처음부터다.</summary>
         public void RestartFromSave() => SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
 
-        private void SaveSettled(int day) => Write(ActiveSlot, Capture(day + 1));
+        // 폐점한 정산은 남기지 않아, 불러오면 그날 영업을 시작할 때의 저장에서 다시 한다.
+        private void SaveSettled(int day)
+        {
+            if (!settlement.Closed) Write(ActiveSlot, Capture(day + 1));
+        }
 
         private void SaveDayStart(int day)
         {
@@ -144,6 +148,7 @@ namespace CinemaRush.Core
                 // 받고 달지 않은 명찰은 남지 않으므로 다시 건네게 한다.
                 staffTagReceived = boss.StaffTagReceived && NameTag.Worn && !NameTag.WornTrainee,
             };
+            data.lowStars.AddRange(settlement.LowStars);
             economy.Capture(data.economy);
             menuUnlocks.Capture(data.unlockedTiers);
             shop.Capture(data.ownedShopIds, data.ownedMovieIds);
@@ -198,6 +203,7 @@ namespace CinemaRush.Core
             economy.Restore(data.economy);
             reputation.Restore(data.stars);
             settlement.RestoreStarsBefore(data.starsBefore);
+            settlement.RestoreLowStars(data.lowStars);
             foreach (int tier in data.unlockedTiers) menuUnlocks.Unlock((UnlockTier)tier);
             shop.Restore(data.ownedShopIds, data.ownedMovieIds);
             stock.Restore(data.stock);

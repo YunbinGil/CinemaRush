@@ -25,6 +25,8 @@ namespace CinemaRush.Core
         public float stars;
         /// <summary>정산 화면의 평판 변화를 세는 기준값.</summary>
         public float starsBefore;
+        /// <summary>폐점 기준보다 낮게 끝난 날이 이어진 평점.</summary>
+        public List<float> lowStars = new List<float>();
 
         public List<int> unlockedTiers = new List<int>();
         public List<string> ownedShopIds = new List<string>();

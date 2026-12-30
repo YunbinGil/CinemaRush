@@ -53,9 +53,10 @@ namespace CinemaRush.Core
     public sealed class DayReport
     {
         private readonly IncidentRecord[] incidents;
+        private readonly float[] lowStars;
 
         public DayReport(DayLedger ledger, float starsBefore, float starsAfter,
-            int succeeded, int missed, int left, IncidentRecord[] incidents)
+            int succeeded, int missed, int left, IncidentRecord[] incidents, float[] lowStars, bool closed)
         {
             Ledger = ledger;
             StarsBefore = starsBefore;
@@ -64,6 +65,8 @@ namespace CinemaRush.Core
             Missed = missed;
             Left = left;
             this.incidents = incidents;
+            this.lowStars = lowStars;
+            Closed = closed;
         }
 
         public DayLedger Ledger { get; }
@@ -77,6 +80,10 @@ namespace CinemaRush.Core
         /// <summary>기다리다 떠난 주문 수.</summary>
         public int Left { get; }
         public IReadOnlyList<IncidentRecord> Incidents => incidents;
+        /// <summary>폐점 기준보다 낮게 끝난 날이 오늘까지 이어진 평점. 오래된 날부터이고 오늘이 낮지 않으면 비어 있다.</summary>
+        public IReadOnlyList<float> LowStars => lowStars;
+        /// <summary>오늘 정산으로 폐점했는지.</summary>
+        public bool Closed { get; }
 
         /// <summary>사건으로 바뀐 평판의 합.</summary>
         public float IncidentStars
