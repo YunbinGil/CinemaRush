@@ -36,6 +36,7 @@ namespace CinemaRush.Core
         public bool nameTagWorn;
         public bool nameTagTrainee;
         public bool staffTagDue;
+        public bool experienced;
         public bool staffTagReceived;
 
         [Serializable]

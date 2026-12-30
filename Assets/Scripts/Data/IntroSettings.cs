@@ -11,6 +11,9 @@ namespace CinemaRush.Data
         [SerializeField] private string badgeLine = "어 출근 찍었니? 여기 명찰.";
         [SerializeField] private string receivePrompt = "받기";
         [SerializeField] private ItemData nameTag;
+        [Header("해 봤다고 대답했을 때")]
+        [SerializeField] private string experiencedReply = "해 봤어요~";
+        [SerializeField] private string experiencedBadgeLine = "경력직이구나? 정식 명찰 여기.";
         [Header("튜토리얼을 마친 뒤의 정식 명찰")]
         [SerializeField] private string staffTagLine = "교육 끝! 이제 정식 명찰 받아.";
         [SerializeField] private ItemData staffNameTag;
@@ -22,6 +25,8 @@ namespace CinemaRush.Data
         public string BadgeLine => badgeLine;
         public string ReceivePrompt => receivePrompt;
         public ItemData NameTag => nameTag;
+        public string ExperiencedReply => experiencedReply;
+        public string ExperiencedBadgeLine => experiencedBadgeLine;
         public string StaffTagLine => staffTagLine;
         public ItemData StaffNameTag => staffNameTag;
         public float LeaveDelay => leaveDelay;

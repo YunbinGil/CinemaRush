@@ -18,6 +18,7 @@ namespace CinemaRush.Tutorial
     /// <summary>
     /// 튜토리얼 단계를 순서대로 실행한다. 1일차는 게임 시작(또는 사무실 문을 처음 열 때), 2일차 어셔 교육은 그날 준비 단계에 시작한다.
     /// 튜토리얼 동안에는 영업 시계를 멈춰(자동 주문·인내심 정지) 신선도도 줄지 않는다.
+    /// 첫 출근에 점장에게 해 봤다고 대답하면 도입부까지만 하고, 2·3일차 교육도 하지 않는다.
     /// 1일차 마지막의 근무 구간(<see cref="StepAction.StartShift"/>)부터는 시계와 신선도가 흐른다.
     /// </summary>
     [DefaultExecutionOrder(100)] // Start가 SaveSystem의 불러오기 뒤여야 일차를 안다.
@@ -120,13 +121,13 @@ namespace CinemaRush.Tutorial
         // 불러온 날이 2일차부터면 도입부를 하지 않는다. 그날의 교육은 준비 단계 알림이 시작한다.
         private void Start()
         {
-            if (playOnStart && gameManager.CurrentDay == 1) Begin(sequence, 0);
+            if (playOnStart && gameManager.CurrentDay == 1 && !boss.Experienced) Begin(sequence, 0);
         }
 
         // 게임 시작과 함께 시작하면 문은 상관없다. 건너뛴 뒤에 문을 열어도 다시 시작하지 않는다.
         private void BeginFromDoor()
         {
-            if (playOnStart || gameManager.CurrentDay != 1) return;
+            if (playOnStart || gameManager.CurrentDay != 1 || boss.Experienced) return;
             int first = 0;
             while (first < sequence.Steps.Length && sequence.Steps[first].Condition is IntroCondition) first++;
             Begin(sequence, first);
@@ -155,9 +156,13 @@ namespace CinemaRush.Tutorial
         {
             if (!IsRunning) return;
             // 시간이 지나 넘어가는 단계는 안내일 뿐이라 완료 표시를 하지 않는다.
-            if (index + 1 < active.Steps.Length) Enter(index + 1, !(Current.Condition is WaitSecondsCondition));
-            else End();
+            if (index + 1 >= active.Steps.Length || LeavesIntroExperienced()) End();
+            else Enter(index + 1, !(Current.Condition is WaitSecondsCondition));
         }
+
+        // 해 봤다고 했으면 명찰을 다는 데까지인 도입부만 한다.
+        private bool LeavesIntroExperienced() =>
+            boss.Experienced && active == sequence && !(active.Steps[index + 1].Condition is IntroCondition);
 
         /// <summary>디버그용: 지금 단계에서 할 일을 대신 하고 다음 단계로 넘어간다.</summary>
         public void CompleteAndAdvance()
@@ -180,6 +185,7 @@ namespace CinemaRush.Tutorial
         public void DebugBeginUsher()
         {
             if (IsRunning) End();
+            boss.RestoreExperienced(false);
             gameManager.DebugJumpToDay(usher.Settings.Day);
         }
 
@@ -187,6 +193,7 @@ namespace CinemaRush.Tutorial
         public void DebugBeginFullDay()
         {
             if (IsRunning) End();
+            boss.RestoreExperienced(false);
             gameManager.DebugJumpToDay(fullDaySequence.Day);
         }
 
@@ -197,7 +204,7 @@ namespace CinemaRush.Tutorial
             if (next == DayState.Settlement && IsRunning) End();
             // 명찰을 안 받고 영업을 시작하면 점장은 자리로 돌아간다. 다음 준비 때 다시 건넨다.
             if (next == DayState.Open) boss.WithdrawStaffTag();
-            if (next != DayState.Prep) return;
+            if (next != DayState.Prep || boss.Experienced) return;
 
             int day = gameManager.CurrentDay;
             if (day == usher.Settings.Day) StartCoroutine(BeginNextFrame(usherSequence));

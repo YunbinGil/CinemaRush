@@ -12,7 +12,7 @@ namespace CinemaRush.Tutorial
         [Tooltip("음수면 제한 없음")]
         [SerializeField] private int max = -1;
         [Tooltip("디버그로 대신 만들 때 하나씩 없애는 재료")]
-        [SerializeField] private ItemData[] consumes;
+        [SerializeField] private ItemData[] consumes = System.Array.Empty<ItemData>();
 
         public override bool IsMet(TutorialContext context)
         {
