@@ -15,8 +15,7 @@ namespace CinemaRush.Kitchen
         private bool held;
 
         public RefillType Type => type;
-        /// <summary>위에 다른 통이 쌓여 있어 들 수 없다.</summary>
-        public bool Covered { get; set; }
+
         public bool Gripping => held;
 
         public Vector3 GripPoint(float side)
