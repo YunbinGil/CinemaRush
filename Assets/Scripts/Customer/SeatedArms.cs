@@ -29,7 +29,11 @@ namespace CinemaRush.Customers
         [SerializeField] private float offerTilt = 20f;
 
         private Transform offered;   // 오른손으로 내밀고 있는 물건
+        private bool cup;            // 컵이면 손에 쥔다. 아니면 손 위에 얹어 내민다
+        private Vector3 cupCenter;   // 컵 가운데(컵 기준)
+        private float cupRadius;
         private bool rightOnly;
+        private Vector3 offerSpot;   // 내민 손의 자리(손님 기준). 걸어도 함께 움직인다.
 
         private Arm left;
         private Arm right;
@@ -50,23 +54,99 @@ namespace CinemaRush.Customers
         }
 
         /// <summary>오른손으로 <paramref name="item"/>을 앞으로 내민다. 물건의 앞면(-Z)은 마주 선 사람을 본다.</summary>
-        public void Offer(Transform item, float seconds)
+        public void Offer(Transform item, float seconds, float lower = 0f, bool cup = false)
         {
             if (left.Upper == null) Collect();
             offered = item;
+            RelaxFingers();
+            this.cup = cup;
+            if (cup) MeasureCup(item);
             rightOnly = true;
             Transform head = animator.GetBoneTransform(HumanBodyBones.Head);
-            right.Target = head.position + Vector3.down * offerDrop + transform.forward * offerForward
-                + transform.right * offerSide;
+            offerSpot = transform.InverseTransformPoint(head.position + Vector3.down * (offerDrop + lower)
+                + transform.forward * offerForward + transform.right * offerSide);
+            right.Target = transform.TransformPoint(offerSpot);
             goal = 1f;
             speed = 1f / seconds;
             enabled = true;
             Carry();
         }
 
+        // 컵의 원점이 어디든 가운데를 쥐도록 모양에서 잰다.
+        private void MeasureCup(Transform item)
+        {
+            var parts = item.GetComponentsInChildren<Renderer>();
+            if (parts.Length == 0) return;
+
+            Bounds bounds = parts[0].bounds;
+            foreach (var part in parts) bounds.Encapsulate(part.bounds);
+            cupCenter = item.InverseTransformPoint(bounds.center);
+            // 뚜껑이 몸통보다 넓다.
+            cupRadius = Mathf.Min(bounds.extents.x, bounds.extents.z) * 0.85f;
+        }
+
+        // 손가락 마디를 컵 둘레로 감는다. 검지·나머지 손가락은 앞쪽, 엄지는 몸 쪽을 돌아간다.
+        private static readonly float[] FingerCurl = { 30f, 75f, 120f };
+        private static readonly float[] ThumbCurl = { 65f, 90f, 120f };
+
+        private Transform index;
+        private Transform[] fingers;       // 손가락, 검지, 엄지 순으로 셋씩
+        private Quaternion[] relaxed;
+
+        private void CollectFingers()
+        {
+            index = animator.GetBoneTransform(HumanBodyBones.RightIndexProximal);
+            var roots = new[] { right.Finger, index, right.Thumb };
+            fingers = new Transform[roots.Length * 3];
+            relaxed = new Quaternion[fingers.Length];
+            for (int f = 0; f < roots.Length; f++)
+            {
+                Transform joint = roots[f];
+                for (int j = 0; j < 3 && joint != null; j++)
+                {
+                    fingers[f * 3 + j] = joint;
+                    relaxed[f * 3 + j] = joint.localRotation;
+                    joint = joint.childCount > 0 ? joint.GetChild(0) : null;
+                }
+            }
+        }
+
+        private void CurlFingers()
+        {
+            for (int i = 0; i < fingers.Length; i++)
+            {
+                Transform joint = fingers[i];
+                if (joint == null || joint.childCount == 0) continue;
+
+                float angle = (i >= 6 ? ThumbCurl : FingerCurl)[i % 3];
+                Vector3 direction = Quaternion.AngleAxis(-angle, transform.up) * transform.forward;
+                Aim(joint, joint.GetChild(0).position, joint.position + direction);
+            }
+        }
+
+        // 클립이 손가락을 움직이지 않으면 감긴 채 남으므로 되돌린다.
+        private void RelaxFingers()
+        {
+            if (fingers == null) return;
+            for (int i = 0; i < fingers.Length; i++)
+                if (fingers[i] != null) fingers[i].localRotation = relaxed[i];
+        }
+
         private void Carry()
         {
             if (offered == null) return;
+            if (cup && right.Finger != null)
+            {
+                // 컵은 손바닥에 옆면을 대고 똑바로 세워 쥔다.
+                if (fingers == null) CollectFingers();
+                Vector3 knuckles = index != null ? (right.Finger.position + index.position) * 0.5f : right.Finger.position;
+                Vector3 center = right.Hand.position + transform.forward * 0.07f - transform.right * (cupRadius + 0.012f);
+                center.y = knuckles.y;
+                Quaternion upright = Quaternion.LookRotation(-transform.forward);
+                offered.SetPositionAndRotation(center - upright * cupCenter, upright);
+                CurlFingers();
+                return;
+            }
             offered.SetPositionAndRotation(right.Hand.position + transform.forward * offerReach + Vector3.up * offerLift,
                 Quaternion.LookRotation(-transform.forward) * Quaternion.Euler(-offerTilt, 0f, 0f));
         }
@@ -75,12 +155,14 @@ namespace CinemaRush.Customers
         public void Release(float seconds)
         {
             offered = null;
+            RelaxFingers();
             goal = 0f;
             speed = 1f / seconds;
         }
 
         public void Clear()
         {
+            RelaxFingers();
             weight = goal = 0f;
             offered = null;
             enabled = false;
@@ -116,6 +198,7 @@ namespace CinemaRush.Customers
                 if (goal <= 0f) enabled = false;
                 return;
             }
+            if (rightOnly && goal > 0f) right.Target = transform.TransformPoint(offerSpot);
             Apply(weight);
             Carry();
         }
@@ -162,6 +245,8 @@ namespace CinemaRush.Customers
             Vector3 axis = (arm.Finger.position - arm.Hand.position).normalized;
             Vector3 thumb = Vector3.ProjectOnPlane(arm.Thumb.position - arm.Hand.position, axis);
             Vector3 inward = Vector3.ProjectOnPlane((rightOnly ? arm.Side : -arm.Side) * transform.right, axis);
+            // 컵을 쥘 때는 엄지를 위로 두어 손바닥이 컵 옆면을 향한다.
+            if (rightOnly && cup) inward = Vector3.ProjectOnPlane(Vector3.up, axis);
             arm.Hand.rotation = Quaternion.AngleAxis(Vector3.SignedAngle(thumb, inward, axis), axis) * arm.Hand.rotation;
             arm.Hand.rotation = Quaternion.Slerp(before, arm.Hand.rotation, amount);
         }

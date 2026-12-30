@@ -63,7 +63,7 @@ namespace CinemaRush.Kitchen
                 return;
             }
             // 도구나 시트, 분실물을 트레이에 담으면 손님에게 건넬 때 함께 사라지므로 위에 놓이기만 한다.
-            if (item.Data.Kind is ItemKind.Tool or ItemKind.Sheet or ItemKind.LostItem) return;
+            if (item.Data.Kind is ItemKind.Tool or ItemKind.Sheet or ItemKind.LostItem or ItemKind.Refill) return;
             item.View.transform.SetParent(tray.transform, true);
         }
 

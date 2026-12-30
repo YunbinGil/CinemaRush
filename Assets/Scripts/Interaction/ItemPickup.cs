@@ -54,7 +54,7 @@ namespace CinemaRush.Interaction
                 if (pickUpName != name)
                 {
                     pickUpName = name;
-                    pickUpDescription = $"{name} 줍기";
+                    pickUpDescription = item.Kind == ItemKind.Refill ? $"{name} 들기" : $"{name} 줍기";
                 }
                 return pickUpDescription;
             }

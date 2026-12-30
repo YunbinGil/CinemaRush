@@ -227,7 +227,7 @@ MonoBehaviour:
     title: "\uB9E4\uC810 \uBCF4\uC870"
     effect: "\uC18C\uB2E4\uCEF5 \uB9CC\uB4E4\uAE30\n\uC77C\uAE09\uC744 \uB354 \uC8FC\uBA74 \uD31D\uCF58 \uAC00\uB984\uC885\uC774 \uB07C\uC6B0\uAE30"
     price: 0
-    dailyWage: 40000
+    dailyWage: 350000
     picture: {fileID: 21300000, guid: fbf9a53127868e640a23a9d40c767a4d, type: 3}
     machine: 
     available: 0
@@ -238,7 +238,7 @@ MonoBehaviour:
     title: "\uC0C1\uC601\uAD00 \uCCAD\uC18C"
     effect: "\uD1F4\uC7A5 \uD6C4 \uC88C\uC11D \uCCAD\uC18C\n\uC2DC\uD2B8\xB7\uD31D\uCF58\xB7\uC74C\uB8CC\xB7\uC4F0\uB808\uAE30"
     price: 0
-    dailyWage: 50000
+    dailyWage: 500000
     picture: {fileID: 21300000, guid: c73c6e99f4a232b4799f3fb53d65e9fc, type: 3}
     machine: 
     available: 0

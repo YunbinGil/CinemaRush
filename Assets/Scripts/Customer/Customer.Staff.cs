@@ -56,6 +56,28 @@ namespace CinemaRush.Customers
 
         public void Withdraw() => arms.Release(OfferSeconds);
 
+        // 손님이 제 것으로 들고 다니는 물건. 다음에 이 손님을 다시 쓸 때 없앤다.
+        private GameObject held;
+        // 큰 물건이 턱을 가리지 않게, 내밀 때보다 이만큼(m) 낮춰 든다.
+        private const float HeldDrop = 0.14f;
+
+        /// <summary>
+        /// <paramref name="item"/>을 손님에게 준다. 걷는 동안에도 오른손에 들고 있다.
+        /// <paramref name="cup"/>이면 손 위에 얹지 않고 쥔다.
+        /// </summary>
+        public void Hold(GameObject item, bool cup = false)
+        {
+            held = item;
+            item.transform.SetParent(transform, true);
+            arms.Offer(item.transform, OfferSeconds, HeldDrop, cup);
+        }
+
+        private void DropHeld()
+        {
+            if (held != null) Destroy(held);
+            held = null;
+        }
+
         private const float OfferSeconds = 0.35f;
 
         /// <summary>길에서 벗어나 다시 NavMesh 위를 걷는다.</summary>

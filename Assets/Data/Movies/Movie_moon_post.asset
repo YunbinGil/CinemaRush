@@ -17,7 +17,7 @@ MonoBehaviour:
   englishTitle: Moonlight Post
   rating: 0
   runMinutes: 100
-  ticketPrice: 15000
+  ticketPrice: 13000
   purchaseCost: 350000
   purchaseReputation: 0.3
   posterColor: {r: 0.47843137, g: 0.41568628, b: 0.65882355, a: 1}

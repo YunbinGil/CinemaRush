@@ -213,6 +213,7 @@ namespace CinemaRush.Player
         /// </summary>
         public bool Discard()
         {
+            if (Inventory.IsHeavy) return false;
             ItemInstance item = Inventory.Discard();
             if (item == null) return false;
 

@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 58a354c005c74664e8d7c65d5cd103fd, type: 3}
+  m_Name: TicketSettings
+  m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Data.TicketSettings
+  visitWindow: {x: 5, y: 40}
+  patienceSeconds: 45
+  wrongPickPenalty: 0.35
+  lunchWindow: {x: 690, y: 810}
+  lineSeconds: 5
+  repeatSeconds: 12
+  icon: {fileID: 21300000, guid: 114da3d8bb5bfcf40b37421734690006, type: 3}
+  prompt: "\uD45C \uB04A\uC5B4 \uC8FC\uAE30"
+  titleLine: "\u300C{0}\u300D \uD55C \uC7A5 \uC8FC\uC138\uC694."
+  timeLine: "{0} \uAC70 \uD55C \uC7A5 \uC8FC\uC138\uC694."
+  earliestLine: "\uC81C\uC77C \uBE60\uB978 \uAC78\uB85C \uD558\uB098 \uC8FC\uC138\uC694."
+  latestLine: "\uC81C\uC77C \uB2A6\uC740 \uAC78\uB85C \uC8FC\uC138\uC694."
+  lunchLine: "\uC810\uC2EC \uC988\uC74C \uAC70 \uC788\uC5B4\uC694?"
+  wrongLine: "\uADF8\uAC70 \uB9D0\uACE0\uC694."
+  soldLine: "\uAC10\uC0AC\uD569\uB2C8\uB2E4!"
+  giveUpLine: "\uB410\uC5B4\uC694, \uB2E4\uC74C\uC5D0 \uBCFC\uAC8C\uC694."
+  misheard:
+  - movie: {fileID: 11400000, guid: 0670eda8fb11e8f4cb99d65058084ec8, type: 2}
+    line: "\uACE0\uC591\uC774 \uB098\uC624\uB294 \uAC70\u2026 \uACE0\uC591\uC774 \uC218\uC0AC\uB300? \uADF8\uAC70\uC694."
+  - movie: {fileID: 11400000, guid: f9db09951d22db049b5b8adfa56bc7e3, type: 2}
+    line: "\uADF8\u2026 \uB9C8\uC74C \uBB50\uB354\uB77C? \uB9C8\uC74C \uC6D0\uC815\uB300? \uADF8\uAC70\uC694."
+  - movie: {fileID: 11400000, guid: 58b55870818d39a4ba09536c4af0869d, type: 2}
+    line: "\uB2EC\u2026 \uB2EC\uBE5B \uBC30\uB2EC\uBD80? \uC544\uBB34\uD2BC \uADF8\uAC70\uC694."
+  - movie: {fileID: 11400000, guid: 30b483271aa9b9444bc65006618330bb, type: 2}
+    line: "\uADF8 \uBC30 \uD0C0\uB294 \uAC70\uC694. \uBCC4\uBC14\uB2E4 \uC5EC\uD589\uC778\uAC00?"

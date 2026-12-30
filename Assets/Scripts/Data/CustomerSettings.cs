@@ -12,6 +12,8 @@ namespace CinemaRush.Data
         [SerializeField, Min(0.1f)] private float fleeSpeed = 5f;
         [Tooltip("이 시간(초) 안에 목적지에 못 닿으면 도착한 것으로 친다. 길이 막혀 주문이 멈추지 않게 하는 안전장치")]
         [SerializeField, Min(1f)] private float travelTimeoutSeconds = 20f;
+        [Tooltip("나가는 손님은 출구에서 이 거리(m) 안에 들면 나간 것으로 친다. 한 점에 몰려 서로 막지 않게")]
+        [SerializeField, Min(0f)] private float exitRadius = 2f;
 
         [Header("대기 군중")]
         [Tooltip("대기하는 손님끼리의 최소 거리(m)")]
@@ -62,6 +64,7 @@ namespace CinemaRush.Data
         public float FleeSpeed => fleeSpeed;
         public float EyeHeight => eyeHeight;
         public float TravelTimeoutSeconds => travelTimeoutSeconds;
+        public float ExitRadius => exitRadius;
         public float Spacing => spacing;
         public float JoinChance => joinChance;
         public int MaxGroupSize => maxGroupSize;

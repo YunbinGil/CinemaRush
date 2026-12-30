@@ -53,6 +53,10 @@ namespace CinemaRush.Tutorial
         [SerializeField] private CustomerSpawner spawner;
         [SerializeField] private ScreeningManager screening;
         [SerializeField] private RudeCustomerManager rudeCustomers;
+        [SerializeField] private LostCustomerManager lostCustomers;
+        [SerializeField] private TicketCustomerManager ticketCustomers;
+        [SerializeField] private PopcornComplaintManager popcornComplaints;
+        [SerializeField] private DrinkComplaintManager drinkComplaints;
 
         [Header("도입부")]
         [SerializeField] private BossIntro boss;
@@ -295,6 +299,10 @@ namespace CinemaRush.Tutorial
         {
             screening.ScheduleSuspended = on;
             rudeCustomers.RandomSuspended = on;
+            lostCustomers.RandomSuspended = on;
+            ticketCustomers.RandomSuspended = on;
+            popcornComplaints.RandomSuspended = on;
+            drinkComplaints.RandomSuspended = on;
         }
 
         private void OpenForDebug()

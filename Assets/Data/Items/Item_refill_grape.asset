@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a96a93880ca37514f93b7ceae53db7a1, type: 3}
+  m_Name: Item_refill_grape
+  m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Data.ItemData
+  id: refill_grape
+  displayName: "\uC6F0\uB2C8\uC2A4 \uD3EC\uB3C4 \uC2DC\uB7FD"
+  kind: 11
+  canInspect: 0
+  prefab: {fileID: 8277970838773193886, guid: 32406985ddb2639468bd691d8a389752, type: 3}
+  icon: {fileID: 21300000, guid: fc57548d3b97d6c409d54a46e879ffbf, type: 3}
+  shelfLifeSeconds: 0

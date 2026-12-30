@@ -34,6 +34,7 @@ namespace CinemaRush.Player
         private InputAction swapAction;       // R
         private InputAction clickAction;      // 좌클릭 (Player/Attack)
         private InputAction[] allActions;
+        private readonly RaycastHit[] triggerHits = new RaycastHit[16];
         private IInteractable target;
         private bool placing;
         private float lastSeenTime;
@@ -107,6 +108,8 @@ namespace CinemaRush.Player
             // 자세히 보는 중에는 조준 안내가 물건을 덮지 않게 대상을 놓는다.
             var found = FindTarget(out Collider foundCollider, out Vector3 foundPoint);
             if (hands.IsInspecting) found = null;
+            // 무거운 것을 든 동안에는 교체 자리만 조준한다.
+            if (hands.Inventory.IsHeavy && !(found is RefillSlot)) found = null;
             if (found != null)
             {
                 lastSeenTime = Time.time;
@@ -229,6 +232,8 @@ namespace CinemaRush.Player
             {
                 // 대상이 처리하지 않은 키의 기본 동작.
                 if (key == InteractKey.V) handled = hands.BeginInspect();
+                // 무거운 것은 [E]로 다시 내려놓는다.
+                else if (key == InteractKey.E && hands.Inventory.IsHeavy) handled = PutDown();
                 // [F]: 손에 든 포장 뜯기.
                 else if (key == InteractKey.F && hands.HasMainItem
                          && hands.Inventory.MainSlot.View.TryGetComponent(out Packaged packaged))
@@ -249,6 +254,15 @@ namespace CinemaRush.Player
                 SetTarget(null);
             }
             return handled;
+        }
+
+        // 조준한 윗면에, 마땅치 않으면 발 앞 바닥에 내려놓는다.
+        private bool PutDown()
+        {
+            if (TryAimSurface(out RaycastHit hit) && hit.normal.y > 0.7f) return hands.DropAt(hit.point, hit.normal, hit.collider);
+            Vector3 ahead = hands.transform.position + hands.transform.forward * 0.7f + Vector3.up;
+            return Physics.Raycast(ahead, Vector3.down, out hit, 2.5f, settings.RaycastMask, QueryTriggerInteraction.Ignore)
+                && hands.DropAt(hit.point, hit.normal, hit.collider);
         }
 
         // 이동·시점 회전이 모두 끝난 뒤의 카메라 기준으로 위치를 잡아야 한 프레임 늦게 따라와 흔들리지 않는다.
@@ -277,9 +291,15 @@ namespace CinemaRush.Player
             collider = null;
             point = default;
             AimedCollider = null;
-            if (!Physics.Raycast(ray, out RaycastHit hit, settings.MaxDistance,
-                    settings.RaycastMask, QueryTriggerInteraction.Ignore))
-                return null;
+            bool solid = Physics.Raycast(ray, out RaycastHit hit, settings.MaxDistance,
+                settings.RaycastMask, QueryTriggerInteraction.Ignore);
+            var trigger = FindTriggerTarget(ray, solid ? hit.distance : settings.MaxDistance, out collider, out point);
+            if (trigger != null)
+            {
+                AimedCollider = collider;
+                return trigger;
+            }
+            if (!solid) return null;
 
             AimedCollider = hit.collider;
 
@@ -289,6 +309,27 @@ namespace CinemaRush.Player
             collider = hit.collider;
             point = hit.point;
             return found;
+        }
+
+        // 막고 있는 콜라이더보다 앞에 있는 조준용 트리거(IAimTrigger) 가운데 지금 조작할 수 있는 가장 가까운 것.
+        private IInteractable FindTriggerTarget(Ray ray, float distance, out Collider collider, out Vector3 point)
+        {
+            collider = null;
+            point = default;
+            IInteractable nearest = null;
+            float best = float.MaxValue;
+            int count = Physics.RaycastNonAlloc(ray, triggerHits, distance, settings.RaycastMask, QueryTriggerInteraction.Collide);
+            for (int i = 0; i < count; i++)
+            {
+                RaycastHit hit = triggerHits[i];
+                if (hit.distance >= best || !hit.collider.isTrigger || !hit.collider.TryGetComponent(out IAimTrigger _)) continue;
+                if (!hit.collider.TryGetComponent(out IInteractable found) || !found.CanInteract(hands)) continue;
+                best = hit.distance;
+                nearest = found;
+                collider = hit.collider;
+                point = hit.point;
+            }
+            return nearest;
         }
 
         // 호버 UI를 붙일 월드 좌표. 작은 물체는 윗면 중앙, 큰 물체(카운터 등)는 조준한 지점 위쪽.

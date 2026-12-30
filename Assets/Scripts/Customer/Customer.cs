@@ -33,6 +33,8 @@ namespace CinemaRush.Customers
         FightingBack,
         /// <summary>맞고 쓰러졌다가 일어나는 중.</summary>
         KnockedDown,
+        /// <summary>플레이어를 따라 걷는다(길 안내).</summary>
+        Following,
     }
 
     /// <summary>
@@ -130,6 +132,8 @@ namespace CinemaRush.Customers
             leaving = false;
             farewell = null;
             kitchen = null;
+            leader = null;
+            SetVisible(true);
             State = CustomerState.Entering;
             Settled = false;
             StopAllCoroutines();
@@ -137,6 +141,7 @@ namespace CinemaRush.Customers
             agent.enabled = true;
             GiveBackSpace();
             arms.Clear();
+            DropHeld();
 
             resultPopup.Hide();
             speech.Hide();
@@ -404,7 +409,7 @@ namespace CinemaRush.Customers
         {
             State = CustomerState.ToPickup;
             Stop();
-            animator.Interrupt(() => animator.Play(CustomerAnimationSet.Pick(animations.Called, false),
+            animator.Interrupt(() => animator.Play(CustomerAnimationSet.Pick(animations.Called, false, held == null),
                 () => Walk(CustomerState.ToPickup, point, look, onArrived)));
         }
 
@@ -413,6 +418,7 @@ namespace CinemaRush.Customers
         {
             // 자리에 앉으러 가던 중이면 그만둔다.
             StopAllCoroutines();
+            StopFollow();
             partner = null;
             exit = exitPoint;
             exited = onExited;
@@ -454,7 +460,7 @@ namespace CinemaRush.Customers
             leaving = false;
             State = CustomerState.Receiving;
             Stop();
-            var reaction = farewell != null ? CustomerAnimationSet.Pick(farewell, false) : null;
+            var reaction = farewell != null ? CustomerAnimationSet.Pick(farewell, false, held == null) : null;
             animator.Interrupt(() => animator.Play(reaction, WalkOut));
         }
 
@@ -527,6 +533,11 @@ namespace CinemaRush.Customers
             if (!agent.enabled) return;
             TickGawk();
             if (leaving) StartLeaving();
+            if (State == CustomerState.Following)
+            {
+                TickFollow();
+                return;
+            }
 
             animator.Moving = !agent.isStopped && agent.velocity.sqrMagnitude > MovingSpeed * MovingSpeed;
 
@@ -539,7 +550,8 @@ namespace CinemaRush.Customers
             if (arrived != null)
             {
                 travelled += Time.deltaTime;
-                bool there = !agent.pathPending && agent.remainingDistance <= agent.stoppingDistance + ArriveTolerance;
+                float reach = State == CustomerState.Leaving ? settings.ExitRadius : agent.stoppingDistance + ArriveTolerance;
+                bool there = !agent.pathPending && agent.remainingDistance <= reach;
                 if (there || travelled >= settings.TravelTimeoutSeconds)
                 {
                     agent.isStopped = true;
@@ -592,7 +604,7 @@ namespace CinemaRush.Customers
             bool impatient = patienceLeft() < animations.ImpatientBelow;
             actIn = animations.NextInterval(impatient);
             bool hasRoom = crowd.HasRoom(this, animations.SpaceRadius);
-            animator.Play(CustomerAnimationSet.Pick(impatient ? animations.Impatient : animations.Fidgets, hasRoom), null);
+            animator.Play(CustomerAnimationSet.Pick(impatient ? animations.Impatient : animations.Fidgets, hasRoom, held == null), null);
         }
     }
 }
