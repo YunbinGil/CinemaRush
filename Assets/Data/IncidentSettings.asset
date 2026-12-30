@@ -22,6 +22,7 @@ MonoBehaviour:
   rudeCheckInterval: 60
   firstRudeAfterOpen: 60
   lastRudeBeforeClose: 80
+  rudeSpotSpacing: 1
   witnessDistance: 4
   kickReach: 2.6
   kickStunSeconds: 2

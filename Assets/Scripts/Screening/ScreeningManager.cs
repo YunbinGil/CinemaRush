@@ -10,8 +10,11 @@ namespace CinemaRush.Screening
     /// 편성표대로 회차를 진행한다. 영업을 시작할 때 그날 회차를 만들고, 게임 시계를 따라
     /// 입장 → 상영 → 퇴장으로 넘기며 조명과 입장 줄을 부른다. 티켓 매출도 여기서 남긴다.
     /// </summary>
-    public class ScreeningManager : MonoBehaviour
+    [Unity.Scripting.LifecycleManagement.AutoStaticsCleanup]
+    public partial class ScreeningManager : MonoBehaviour
     {
+        public static ScreeningManager Instance { get; private set; }
+
         [SerializeField] private ScreeningSchedule schedule;
         [SerializeField] private EntrySettings entry;
         [SerializeField] private GameManager gameManager;
@@ -38,8 +41,16 @@ namespace CinemaRush.Screening
         public event Action<ScreeningSession> OnScreeningStarted;
         public event Action<ScreeningSession> OnScreeningEnded;
 
-        private void Awake() =>
+        private void Awake()
+        {
+            Instance = this;
             Timetable = new Timetable(schedule, gameManager.Config.OpenHour * 60, gameManager.Config.CloseHour * 60);
+        }
+
+        private void OnDestroy()
+        {
+            if (Instance == this) Instance = null;
+        }
 
         private void OnEnable()
         {
@@ -62,6 +73,22 @@ namespace CinemaRush.Screening
                 if (session.Phase == SessionPhase.Done) continue;
                 if (session.Manual || timeManager.IsRunning) session.Advance(minutes);
                 Progress(session);
+            }
+        }
+
+        /// <summary>지금 입장 중이거나 다음에 입장하는 회차의 영화 등급. 남은 회차가 없으면 null.</summary>
+        public MovieRating? UpcomingRating
+        {
+            get
+            {
+                ScreeningSession next = null;
+                foreach (var session in sessions)
+                {
+                    if (session.Phase != SessionPhase.Scheduled && session.Phase != SessionPhase.Entrance) continue;
+                    // 상영 시작에 가까울수록 Clock이 크다.
+                    if (next == null || session.Clock > next.Clock) next = session;
+                }
+                return next?.Movie.Rating;
             }
         }
 
@@ -161,7 +188,7 @@ namespace CinemaRush.Screening
 
         private void HandleAdmitted(ScreeningSession session, bool paid)
         {
-            if (paid) economy.AddIncome(MoneySource.TicketSales, session.Movie.TicketPrice);
+            if (paid) economy.AddIncome(MoneySource.TicketSales, ReputationManager.Instance.TicketPrice(session.Movie.TicketPrice));
         }
 
         private void HandleState(DayState next)

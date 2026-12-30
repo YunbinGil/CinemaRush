@@ -251,8 +251,8 @@ namespace CinemaRush.Customers
                 Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) || hit.collider == other.body;
         }
 
-        /// <summary>난동을 부리는 <paramref name="other"/>에게 고개를 돌려 쳐다보는 중인지.</summary>
-        public bool IsGawkingAt(Customer other) => spectacle == other && glance.Facing;
+        /// <summary>난동에 고개를 돌려 쳐다보는 중인지.</summary>
+        public bool IsGawking => spectacle != null && glance.Facing;
 
         private bool CanGawk() =>
             spectacle != null
@@ -423,6 +423,16 @@ namespace CinemaRush.Customers
             }
             // 반응(Farewell)이 이어서 정해질 수 있으므로 다음 Update에서 움직인다.
             leaving = true;
+        }
+
+        /// <summary>같은 프레임에 부른 <see cref="Leave"/>를 물린다. 이어서 <see cref="Rant"/>나 <see cref="Intrude"/>를 부른다.</summary>
+        public void StayBehind()
+        {
+            leaving = false;
+            exited = null;
+            farewell = null;
+            State = CustomerState.Walking;
+            Stop();
         }
 
         /// <summary>출구로 뛰어 나간다. 도착하면 <paramref name="onExited"/>를 부른다.</summary>

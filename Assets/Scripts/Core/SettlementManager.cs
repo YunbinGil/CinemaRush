@@ -34,6 +34,7 @@ namespace CinemaRush.Core
             gameManager.OnDayEnded += HandleDayEnded;
             orderManager.OnOrderCompleted += HandleCompleted;
             orderManager.OnOrderExpired += HandleExpired;
+            orderManager.Unserved += HandleUnserved;
         }
 
         private void OnDisable()
@@ -41,6 +42,7 @@ namespace CinemaRush.Core
             gameManager.OnDayEnded -= HandleDayEnded;
             orderManager.OnOrderCompleted -= HandleCompleted;
             orderManager.OnOrderExpired -= HandleExpired;
+            orderManager.Unserved -= HandleUnserved;
         }
 
         // ReputationManager의 Awake가 시작 평판을 채운 뒤에 읽는다.
@@ -78,6 +80,9 @@ namespace CinemaRush.Core
         }
 
         private void HandleExpired(Order order) => left++;
+
+        // 마감 때 남은 주문도 놓친 주문으로 센다.
+        private void HandleUnserved(int count) => left += count;
 
         // 마감 때 호출해 둔 주문은 상태가 바뀌면서 먼저 판정되므로, 여기서는 이미 세어져 있다.
         private void HandleDayEnded(int day)
