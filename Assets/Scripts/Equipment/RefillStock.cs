@@ -7,7 +7,7 @@ using UnityEngine;
 namespace CinemaRush.Kitchen
 {
     /// <summary>
-    /// 창고에 쌓아 둔 여분. 자식으로 놓은 통들의 자리를 기억해 두고, 재고 개수만큼 아래부터 채운다.
+    /// 창고에 쌓아 둔 여분. 자식으로 놓은 통들의 자리를 기억해 두고, 재고 개수만큼 씬에 놓인 순서대로 채운다(아래 상자를 앞에 둔다).
     /// 자리보다 많이 산 것은 재고에만 남아 있다가 빈자리가 생기면 다음 날 준비 때 나온다.
     /// 위에 다른 것이 쌓여 있는 통은 못 든다.
     /// </summary>
@@ -59,8 +59,6 @@ namespace CinemaRush.Kitchen
 
         private void Start()
         {
-            // 낮은 자리부터 채운다.
-            spots.Sort((a, b) => a.Position.y.CompareTo(b.Position.y));
             foreach (var spot in spots) Sync(spot.Item);
         }
 
