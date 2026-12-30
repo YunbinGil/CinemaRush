@@ -34,9 +34,6 @@ namespace CinemaRush.UI
         [SerializeField] private OptionSelector screenModeSelector;
         [SerializeField] private OptionSelector resolutionSelector;
         [SerializeField] private OptionSelector vSyncSelector;
-        [SerializeField] private OptionSelector frameLimitSelector;
-        [Tooltip("프레임 제한 선택지. -1은 무제한")]
-        [SerializeField] private int[] frameLimits = { 30, 60, 120, 144, -1 };
 
         [Header("하단 버튼")]
         [SerializeField] private Button resetButton;
@@ -60,6 +57,8 @@ namespace CinemaRush.UI
 
         private static readonly string[] OnOff = { "끄기", "켜기" };
         private static readonly string[] ScreenModes = { "전체 화면", "창 모드" };
+        // 이보다 작으면 글씨를 읽기 어려워 목록에서 뺀다.
+        private static readonly Vector2Int MinResolution = new Vector2Int(1280, 720);
 
         private readonly List<Vector2Int> resolutions = new List<Vector2Int>();
         private string quitLabel;
@@ -107,19 +106,10 @@ namespace CinemaRush.UI
 
             invertYSelector.SetOptions(OnOff, 0);
             vSyncSelector.SetOptions(OnOff, 0);
-            var frameLabels = new string[frameLimits.Length];
-            for (int i = 0; i < frameLimits.Length; i++)
-                frameLabels[i] = frameLimits[i] < 0 ? "무제한" : $"{frameLimits[i]} FPS";
-            frameLimitSelector.SetOptions(frameLabels, 0);
             SetUpScreen();
 
             invertYSelector.Changed += i => UserPrefs.InvertY = i == 1;
-            vSyncSelector.Changed += i =>
-            {
-                UserPrefs.VSync = i == 1;
-                frameLimitSelector.SetInteractable(i == 0);
-            };
-            frameLimitSelector.Changed += i => UserPrefs.FrameLimit = frameLimits[i];
+            vSyncSelector.Changed += i => UserPrefs.VSync = i == 1;
             screenModeSelector.Changed += i => { screenMode = i; ApplyScreen(); };
             resolutionSelector.Changed += i => { resolutionIndex = i; ApplyScreen(); };
 
@@ -153,6 +143,7 @@ namespace CinemaRush.UI
             foreach (var resolution in Screen.resolutions)
             {
                 var size = new Vector2Int(resolution.width, resolution.height);
+                if (size.x < MinResolution.x || size.y < MinResolution.y) continue;
                 if (!resolutions.Contains(size)) resolutions.Add(size);
             }
             // 창 크기를 직접 바꿨거나 에디터면 목록에 없을 수 있다.
@@ -183,8 +174,6 @@ namespace CinemaRush.UI
             ShowVolume(volumeSlider.value);
             invertYSelector.Show(UserPrefs.InvertY ? 1 : 0);
             vSyncSelector.Show(UserPrefs.VSync ? 1 : 0);
-            frameLimitSelector.Show(Mathf.Max(0, System.Array.IndexOf(frameLimits, UserPrefs.FrameLimit)));
-            frameLimitSelector.SetInteractable(!UserPrefs.VSync);
         }
 
         private void ResetToDefaults()

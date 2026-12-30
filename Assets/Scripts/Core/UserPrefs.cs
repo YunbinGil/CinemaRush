@@ -13,13 +13,12 @@ namespace CinemaRush.Core
         private const string InvertYKey = "user.invertY";
         private const string VolumeKey = "user.masterVolume";
         private const string VSyncKey = "user.vSync";
-        private const string FrameLimitKey = "user.frameLimit";
 
         private static float? lookSensitivity;
         private static bool? invertY;
         private static int defaultVSyncCount;
 
-        /// <summary>저장한 음량, 수직동기화, 프레임 제한을 게임 시작 때 적용한다.</summary>
+        /// <summary>저장한 음량과 수직동기화를 게임 시작 때 적용한다.</summary>
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void ApplyOnStartup()
         {
@@ -32,7 +31,6 @@ namespace CinemaRush.Core
 
             AudioListener.volume = MasterVolume;
             QualitySettings.vSyncCount = VSync ? 1 : 0;
-            Application.targetFrameRate = FrameLimit;
         }
 
         private static void RestoreVSync() => QualitySettings.vSyncCount = defaultVSyncCount;
@@ -73,7 +71,7 @@ namespace CinemaRush.Core
 
         public static bool VSync
         {
-            get => PlayerPrefs.GetInt(VSyncKey, defaultVSyncCount > 0 ? 1 : 0) == 1;
+            get => PlayerPrefs.GetInt(VSyncKey, 1) == 1;
             set
             {
                 PlayerPrefs.SetInt(VSyncKey, value ? 1 : 0);
@@ -81,27 +79,15 @@ namespace CinemaRush.Core
             }
         }
 
-        /// <summary>초당 프레임 상한. -1은 무제한. 수직동기화가 켜져 있으면 Unity가 무시한다.</summary>
-        public static int FrameLimit
-        {
-            get => PlayerPrefs.GetInt(FrameLimitKey, -1);
-            set
-            {
-                PlayerPrefs.SetInt(FrameLimitKey, value);
-                Application.targetFrameRate = value;
-            }
-        }
-
         /// <summary>화면 설정을 뺀 값을 기본값으로 되돌린다.</summary>
         public static void ResetToDefaults()
         {
-            foreach (var key in new[] { LookSensitivityKey, InvertYKey, VolumeKey, VSyncKey, FrameLimitKey })
+            foreach (var key in new[] { LookSensitivityKey, InvertYKey, VolumeKey, VSyncKey })
                 PlayerPrefs.DeleteKey(key);
             lookSensitivity = null;
             invertY = null;
             AudioListener.volume = MasterVolume;
             QualitySettings.vSyncCount = VSync ? 1 : 0;
-            Application.targetFrameRate = FrameLimit;
         }
 
         public static void Save() => PlayerPrefs.Save();
