@@ -158,13 +158,13 @@ MonoBehaviour:
     room: 0
   - id: popper_size
     category: 2
-    title: "\uC6A9\uB7C9"
+    title: "\uC6A9\uB7C9 Lv2"
     effect: "\uD55C \uBC88\uC5D0 8 \u2192 10 \uB77C\uC9C0\uBD84"
-    price: 30000
+    price: 500000
     dailyWage: 0
     picture: {fileID: 21300000, guid: 8c98795809eeeef4196d6756b1a97321, type: 3}
     machine: popper
-    available: 0
+    available: 1
     ownedAtStart: 0
     room: 0
   - id: popper_time

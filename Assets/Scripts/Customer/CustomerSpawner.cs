@@ -39,6 +39,9 @@ namespace CinemaRush.Customers
         private BalanceTable.OrderCandidate[] shiftCandidates;
         private readonly HashSet<Order> shiftWaiting = new HashSet<Order>();
         private int shiftToSpawn;
+        private float shiftInterval;
+        // 근무 구간에서 콤보를 꼭 넣는 주문이 남은 손님 중 몇 번째인지(남은 수로 센다). 없으면 0.
+        private int shiftComboAt;
 
         /// <summary>근무 구간에서 아직 받아 가거나 떠나지 않은 손님 수(올 손님 포함).</summary>
         public int ShiftRemaining => shiftToSpawn + shiftWaiting.Count;
@@ -46,11 +49,17 @@ namespace CinemaRush.Customers
         /// <summary>근무 구간의 손님 한 명이 받아 가거나 떠났을 때.</summary>
         public event Action ShiftProgressed;
 
-        /// <summary><paramref name="candidates"/>에서만 고른 주문을 <paramref name="count"/>건 받고 그만 받는다.</summary>
-        public void BeginShift(BalanceTable.OrderCandidate[] candidates, int count)
+        /// <summary>
+        /// <paramref name="candidates"/>에서만 고른 주문을 <paramref name="count"/>건 받고 그만 받는다.
+        /// 그중 무작위 한 건은 콤보가 하나 들어간다.
+        /// </summary>
+        public void BeginShift(BalanceTable.OrderCandidate[] candidates, int count, float firstDelay, float interval)
         {
             shiftCandidates = candidates;
             shiftToSpawn = count;
+            shiftInterval = interval;
+            shiftComboAt = count > 0 ? Random.Range(1, count + 1) : 0;
+            untilNext = firstDelay;
             shiftWaiting.Clear();
         }
 
@@ -108,10 +117,15 @@ namespace CinemaRush.Customers
             untilNext -= Time.deltaTime * timeManager.Speed;
             if (untilNext > 0f) return;
 
-            untilNext = balance.NextInterval(timeManager.GameMinutes / 60f) / ReputationManager.Instance.InflowMultiplier;
+            float hour = timeManager.GameMinutes / 60f;
+            untilNext = shiftCandidates != null ? shiftInterval
+                : balance.NextInterval(hour) / ReputationManager.Instance.InflowMultiplier;
             if (orders.Orders.Count >= balance.MaxActiveOrders) return;
-            if (shiftCandidates == null) orders.Create();
-            else if (shiftToSpawn > 0 && orders.Create(shiftCandidates) is { } order)
+            if (shiftCandidates == null)
+            {
+                if (hour < balance.LastOrderHour) orders.Create();
+            }
+            else if (shiftToSpawn > 0 && orders.Create(shiftCandidates, shiftToSpawn == shiftComboAt ? 1 : (int?)null) is { } order)
             {
                 shiftToSpawn--;
                 shiftWaiting.Add(order);

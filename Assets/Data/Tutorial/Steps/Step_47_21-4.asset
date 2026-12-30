@@ -20,4 +20,5 @@ MonoBehaviour:
   createOrder: 0
   lockPopperSwitch: 0
   action: 0
-  stage: 7
+  stage: 8
+  showPrepList: 0

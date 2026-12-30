@@ -13,7 +13,7 @@ namespace CinemaRush.Orders
     {
         /// <summary>주문을 받을 수 있는 메뉴가 하나도 없으면 null.</summary>
         public static Order Create(int number, BalanceTable balance, BalanceTable.OrderCandidate[] candidates, SalesBlock block,
-            MovieRating? rating = null)
+            MovieRating? rating = null, int? forcedCombos = null)
         {
             var combos = new List<BalanceTable.OrderCandidate>();
             var singles = new List<BalanceTable.OrderCandidate>();
@@ -32,7 +32,7 @@ namespace CinemaRush.Orders
             var used = new HashSet<MenuItemData>();
             int items = 0;
 
-            int comboCount = PickComboCount(balance.ComboCountWeights(rating == MovieRating.All));
+            int comboCount = forcedCombos ?? PickComboCount(balance.ComboCountWeights(rating == MovieRating.All));
             if (singles.Count == 0) comboCount = Mathf.Max(1, comboCount);
             // 콤보가 두 개면 서로 다른 콤보를 고른다. 팔 콤보가 하나뿐이면 그것을 두 개 담는다.
             bool twin = comboCount == 2 && combos.Count == 1;

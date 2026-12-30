@@ -25,6 +25,10 @@ namespace CinemaRush.Tutorial
         [SerializeField] private bool concessionOnly;
         [Tooltip("StartShift 단계부터 받는 손님 수")]
         [SerializeField, Min(0)] private int shiftOrders;
+        [Tooltip("근무 구간을 시작하고 첫 손님이 오기까지(초)")]
+        [SerializeField, Min(0f)] private float shiftFirstDelaySeconds = 3f;
+        [Tooltip("근무 구간의 손님 간격(초)")]
+        [SerializeField, Min(1f)] private float shiftIntervalSeconds = 10f;
         [Tooltip("그 손님들이 시키는 메뉴. 가르친 것만 넣는다")]
         [SerializeField] private BalanceTable.OrderCandidate[] shiftCandidates = System.Array.Empty<BalanceTable.OrderCandidate>();
 
@@ -32,6 +36,8 @@ namespace CinemaRush.Tutorial
         public bool RunsClock => runsClock;
         public bool ConcessionOnly => concessionOnly;
         public int ShiftOrders => shiftOrders;
+        public float ShiftFirstDelaySeconds => shiftFirstDelaySeconds;
+        public float ShiftIntervalSeconds => shiftIntervalSeconds;
         public BalanceTable.OrderCandidate[] ShiftCandidates => shiftCandidates;
         public TutorialStep[] Steps => steps;
         public string[] StageNames => stageNames;

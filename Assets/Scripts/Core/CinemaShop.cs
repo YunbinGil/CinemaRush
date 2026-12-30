@@ -53,6 +53,8 @@ namespace CinemaRush.Core
 
         public bool Owns(ShopCatalog.Entry entry) => owned.Contains(entry.id);
 
+        public bool Owns(string entryId) => owned.Contains(entryId);
+
         public bool Owns(MovieData movie) => ownedMovies.Contains(movie);
 
         public bool IsRoomOpen(int room)

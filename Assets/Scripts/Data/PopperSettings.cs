@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace CinemaRush.Data
@@ -16,6 +17,23 @@ namespace CinemaRush.Data
         [SerializeField, Min(1f)] private float burnGraceSeconds = 15f;
         [Tooltip("탄 팝콘 내부 청소에 걸리는 시간(초)")]
         [SerializeField, Min(0.1f)] private float cleanSeconds = 3f;
+
+        [Serializable]
+        public struct CapacityLevel
+        {
+            [Tooltip("ShopCatalog의 업그레이드 id")]
+            public string upgradeId;
+            [Min(1)] public int capacityLarge;
+        }
+
+        [Header("용량")]
+        [Tooltip("한 번 튀긴 팝콘으로 채울 수 있는 라지 통 수. 레귤러는 퍼담기 설정의 알갱이 비율만큼 덜 쓴다")]
+        [SerializeField, Min(1)] private int capacityLarge = 8;
+        [Tooltip("용량 업그레이드 단계. 낮은 단계부터 적고, 산 것 중 가장 뒤의 것을 쓴다")]
+        [SerializeField] private CapacityLevel[] capacityUpgrades =
+        {
+            new CapacityLevel { upgradeId = "popper_size", capacityLarge = 10 },
+        };
 
         [Header("타이머 링 그림")]
         [Tooltip("조리 중·완성일 때 링 가운데에 띄울 그림")]
@@ -60,6 +78,8 @@ namespace CinemaRush.Data
         public float CookSeconds => cookSeconds;
         public float BurnGraceSeconds => burnGraceSeconds;
         public float CleanSeconds => cleanSeconds;
+        public int CapacityLarge => capacityLarge;
+        public CapacityLevel[] CapacityUpgrades => capacityUpgrades;
         public Sprite PopcornIcon => popcornIcon;
         public Sprite BurntIcon => burntIcon;
         public float PotRockAngle => potRockAngle;
