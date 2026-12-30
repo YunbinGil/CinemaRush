@@ -79,8 +79,10 @@ MonoBehaviour:
   - "\uD31D\uCF58"
   - "\uD56B\uB3C4\uADF8"
   - "\uC8FC\uBB38 \uD638\uCD9C"
+  day: 0
+  runsClock: 0
   concessionOnly: 1
-  shiftOrders: 5
+  shiftOrders: 3
   shiftCandidates:
   - combo: {fileID: 0}
     item: {fileID: 11400000, guid: c731b66498efe044eb6c0316a85b4820, type: 2}
