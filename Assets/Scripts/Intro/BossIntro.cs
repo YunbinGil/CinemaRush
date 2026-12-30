@@ -32,9 +32,12 @@ namespace CinemaRush.Intro
 
         private InputAction replyAction;
         private bool running;
+        private bool waitingStaffTag;
 
         public bool Replied { get; private set; }
         public bool BadgeReceived { get; private set; }
+        /// <summary>"교육생"을 뗀 새 명찰을 받았는지.</summary>
+        public bool StaffTagReceived { get; private set; }
 
         private GameObject offered;
 
@@ -132,10 +135,30 @@ namespace CinemaRush.Intro
         }
 
         /// <summary>
-        /// 튜토리얼을 다 마치면 자리의 점장이 "교육생"을 뗀 새 명찰을 건넨다.
-        /// 3일차 끝(#24)에서 부른다.
+        /// 튜토리얼을 다 마치면 점장이 첫 출근 때처럼 맞이 자리에 서 있다가, 출근을 찍으면 "교육생"을 뗀 새 명찰을 건넨다.
+        /// 4일차 영업 준비 때 부른다.
         /// </summary>
         public void OfferStaffTag()
+        {
+            // 지난번에 안 받은 명찰이 남아 있을 수 있다.
+            DropOffer();
+            waitingStaffTag = true;
+            boss.StandAt(greetSpot);
+            boss.Body.Say(settings.Greeting, Stay);
+            machine.Clocked -= HoldOutStaffTag;
+            machine.Clocked += HoldOutStaffTag;
+        }
+
+        /// <summary>명찰을 건네던 중이면 접고 점장을 돌려보낸다.</summary>
+        public void WithdrawStaffTag()
+        {
+            if (!waitingStaffTag) return;
+            boss.Body.CancelAwait();
+            DropOffer();
+            EndStaffTag();
+        }
+
+        private void HoldOutStaffTag()
         {
             boss.Body.Say(settings.StaffTagLine, Stay);
             boss.Body.Await(InteractKey.E, settings.ReceivePrompt, null, _ => HandOverStaffTag());
@@ -150,8 +173,17 @@ namespace CinemaRush.Intro
                 return;
             }
             Give(settings.StaffNameTag);
+            StaffTagReceived = true;
+            boss.Body.CancelAwait();
+            EndStaffTag();
+        }
+
+        private void EndStaffTag()
+        {
+            waitingStaffTag = false;
+            machine.Clocked -= HoldOutStaffTag;
             boss.Body.Hush();
-            boss.ResumeWaiting();
+            StartCoroutine(Leave());
         }
 
         /// <summary>명찰을 받은 것으로 치고 점장을 돌려보낸다.</summary>

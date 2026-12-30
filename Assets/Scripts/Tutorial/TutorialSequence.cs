@@ -14,6 +14,12 @@ namespace CinemaRush.Tutorial
         [Tooltip("진행 바의 칸 이름")]
         [SerializeField] private string[] stageNames = System.Array.Empty<string>();
 
+        [Header("하루 전체 (3일차)")]
+        [Tooltip("이 날 영업 준비에 시작한다. 0이면 다른 곳에서 시작한다")]
+        [SerializeField, Min(0)] private int day;
+        [Tooltip("영업을 시작하면 시계와 신선도가 평소처럼 흐른다")]
+        [SerializeField] private bool runsClock;
+
         [Header("근무 규칙 (1일차)")]
         [Tooltip("이 튜토리얼 동안 편성표 상영과 진상 손님이 없다")]
         [SerializeField] private bool concessionOnly;
@@ -22,6 +28,8 @@ namespace CinemaRush.Tutorial
         [Tooltip("그 손님들이 시키는 메뉴. 가르친 것만 넣는다")]
         [SerializeField] private BalanceTable.OrderCandidate[] shiftCandidates = System.Array.Empty<BalanceTable.OrderCandidate>();
 
+        public int Day => day;
+        public bool RunsClock => runsClock;
         public bool ConcessionOnly => concessionOnly;
         public int ShiftOrders => shiftOrders;
         public BalanceTable.OrderCandidate[] ShiftCandidates => shiftCandidates;

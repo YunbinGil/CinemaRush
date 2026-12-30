@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed32bf6e935764b4a9f551fd4d9cd143, type: 3}
+  m_Name: Step_D6
+  m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Tutorial.TutorialStep
+  id: D6
+  instruction: "\uC774\uC81C \uB9E4\uC810 \uC8FC\uBB38\uACFC \uC0C1\uC601\uAD00 \uC5C5\uBB34\uB97C \uD568\uAED8 \uD574\uC694. \uB9C8\uAC10\uAE4C\uC9C0 \uD798\uB0B4\uC694!"
+  values: []
+  highlights: []
+  condition: {fileID: 11400000, guid: b594ee579d7478d45ad91f18ece2a801, type: 2}
+  createOrder: 0
+  lockPopperSwitch: 0
+  action: 0
+  stage: 0
+  showPrepList: 0

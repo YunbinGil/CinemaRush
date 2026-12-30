@@ -83,6 +83,7 @@ namespace CinemaRush.UI
         [SerializeField] private Button tutorialNextButton;
         [SerializeField] private Button tutorialSkipButton;
         [SerializeField] private Button usherTutorialButton;
+        [SerializeField] private Button fullDayTutorialButton;
 
         [Header("상영관")]
         [SerializeField] private ScreeningManager screening;
@@ -152,6 +153,7 @@ namespace CinemaRush.UI
             Bind(tutorialNextButton, () => tutorial.CompleteAndAdvance());
             Bind(tutorialSkipButton, () => tutorial.Skip());
             Bind(usherTutorialButton, () => tutorial.DebugBeginUsher());
+            Bind(fullDayTutorialButton, () => tutorial.DebugBeginFullDay());
             Bind(callOwnerButton, CallOwner);
             Bind(adultEntryButton, StartAdult);
             Bind(visitorKindButton, NextVisitorKind);
