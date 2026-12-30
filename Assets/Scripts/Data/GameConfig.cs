@@ -27,6 +27,14 @@ namespace CinemaRush.Data
         [Tooltip("잔고가 이 일수만큼 연속으로 마이너스이면 폐업")]
         [SerializeField, Min(1)] private int bankruptNegativeDays = 3;
 
+        [Header("폐점")]
+        [Tooltip("정산 때 평점이 이 값보다 낮으면 하루를 센다")]
+        [SerializeField, Range(0f, 5f)] private float closureStars = 1f;
+        [Tooltip("낮은 평점이 이 일수만큼 이어지면 폐점")]
+        [SerializeField, Min(1)] private int closureDays = 3;
+        [Tooltip("이 일차부터 센다. 튜토리얼 3일은 세지 않는다")]
+        [SerializeField, Min(1)] private int closureStartDay = 4;
+
         public int OpenHour => openHour;
         public int CloseHour => closeHour;
         public float SecondsPerGameHour => secondsPerGameHour;
@@ -36,6 +44,9 @@ namespace CinemaRush.Data
         public float TargetStars => targetStars;
         public int DailyFixedCost => dailyFixedCost;
         public int BankruptNegativeDays => bankruptNegativeDays;
+        public float ClosureStars => closureStars;
+        public int ClosureDays => closureDays;
+        public int ClosureStartDay => closureStartDay;
 
         private void OnValidate()
         {

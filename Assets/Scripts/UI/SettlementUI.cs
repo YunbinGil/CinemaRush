@@ -38,7 +38,7 @@ namespace CinemaRush.UI
             public TMP_Text detail;
         }
 
-        private enum Phase { Closed, Entering, Revealing, Ready, Leaving }
+        private enum Phase { Closed, Entering, Revealing, Ready, Leaving, Closing }
 
         // 장면이 시작되자마자 누른 것은 게임을 하던 클릭일 수 있어 넘기기로 치지 않는다.
         private const float SkipGuardSeconds = 0.3f;
@@ -46,6 +46,7 @@ namespace CinemaRush.UI
         private const float FaceSeconds = 0.25f;
         private const float NoteSeconds = 0.35f;
         private const float NoteGap = 0.4f;
+        private const float WarningInSeconds = 0.45f, WarningOutSeconds = 0.5f;
 
         [Header("연결")]
         [SerializeField] private SettlementManager settlement;
@@ -125,8 +126,21 @@ namespace CinemaRush.UI
         [Tooltip("사건이 없는 날에 찍힌다")]
         [SerializeField] private TMP_Text noIncidentText;
 
+        [Header("폐점")]
+        [Tooltip("폐점 전날까지 화면 가운데에 뜨는 경고문. 누르면 날아간다")]
+        [SerializeField] private GameObject warning;
+        [SerializeField] private Image warningDim;
+        [SerializeField] private Button warningButton;
+        [SerializeField] private RectTransform warningSheet;
+        [SerializeField] private TMP_Text warningTitle;
+        [SerializeField] private TMP_Text warningDetail;
+        [SerializeField] private ClosureView closure;
+
         [Header("버튼")]
         [SerializeField] private Button nextButton;
+        [SerializeField] private TMP_Text nextText;
+        [Tooltip("폐점한 날의 버튼 글자")]
+        [SerializeField] private string closedNextLabel = "확인 →";
         [Tooltip("저장 슬롯 화면을 여는 버튼. 다음 날 버튼과 함께 나타난다")]
         [SerializeField] private Button saveButton;
         [SerializeField] private SettingsMenuUI settingsMenu;
@@ -157,6 +171,12 @@ namespace CinemaRush.UI
         private int faceCount;
         private int noteCount;
         private float[] noteTilts;
+        private float warningTilt;
+        private float warningDimAlpha;
+        private Vector2 warningHome;
+        private string nextLabel;
+        private bool warned;
+        private bool dismissed;
 
         /// <summary>정산 화면이나 그 커튼이 떠 있는지. 플레이어 조작을 켜고 끄는 다른 화면은 이 동안 열지 않는다.</summary>
         public static bool IsOpen { get; private set; }
@@ -168,8 +188,14 @@ namespace CinemaRush.UI
             // 기울기는 씬에 놓은 값을 기억해 두고 붙는 연출이 끝나면 되돌린다.
             noteTilts = new float[notes.Length];
             for (int i = 0; i < notes.Length; i++) noteTilts[i] = Mathf.DeltaAngle(0f, notes[i].root.localEulerAngles.z);
+            warningTilt = Mathf.DeltaAngle(0f, warningSheet.localEulerAngles.z);
+            warningDimAlpha = warningDim.color.a;
+            warningHome = warningSheet.anchoredPosition;
+            warningButton.onClick.AddListener(() => dismissed = true);
+            nextLabel = nextText.text;
             panel.SetActive(false);
             curtain.SetActive(false);
+            closure.Hide();
         }
 
         private void OnEnable()
@@ -209,13 +235,14 @@ namespace CinemaRush.UI
             StopAllCoroutines();
             panel.SetActive(false);
             curtain.SetActive(false);
+            closure.Hide();
             Time.timeScale = previousTimeScale;
             Release();
         }
 
         private void HandleNextClicked()
         {
-            if (phase == Phase.Ready) StartCoroutine(Leave());
+            if (phase == Phase.Ready) StartCoroutine(report.Closed ? Close() : Leave());
         }
 
         private IEnumerator Enter()
@@ -265,8 +292,28 @@ namespace CinemaRush.UI
                 Pop(repChip, k);
                 breakdownGroup.alpha = k;
             });
+            if (warned) yield return ShowWarning();
             yield return Tween(0.35f, PopButtons);
             nextButton.interactable = saveButton.interactable = true;
+            phase = Phase.Ready;
+        }
+
+        // 폐점한 날은 다음 날로 가지 않고 커튼 뒤에서 폐점 화면으로 바꾼다. 남는 선택은 그 화면의 버튼이다.
+        private IEnumerator Close()
+        {
+            Begin(Phase.Leaving);
+            nextButton.interactable = false;
+            curtain.SetActive(true);
+            caption.alpha = 0f;
+            yield return Tween(curtainSeconds, CurtainAt);
+
+            panel.SetActive(false);
+            closure.Show(report, gameManager.Config);
+            yield return Tween(curtainSeconds, k => CurtainAt(1f - k));
+            curtain.SetActive(false);
+
+            Begin(Phase.Closing);
+            yield return Tween(ClosureView.Duration, k => closure.At(k * ClosureView.Duration));
             phase = Phase.Ready;
         }
 
@@ -364,10 +411,66 @@ namespace CinemaRush.UI
             string incidentPart = report.Incidents.Count > 0 ? SignedStars(report.IncidentStars) : "없음";
             breakdownText.text = $"주문 {SignedStars(report.OrderStars)} · 사건 {incidentPart}";
 
+            nextText.text = report.Closed ? closedNextLabel : nextLabel;
+            saveButton.gameObject.SetActive(!report.Closed);
+            FillWarning();
             FillFaces();
             FillNotes();
             // 사례금 줄이 있고 없고에 따라 영수증 높이가 달라지므로 바로 다시 잰다.
             LayoutRebuilder.ForceRebuildLayoutImmediate(paper);
+        }
+
+        private void FillWarning()
+        {
+            var config = gameManager.Config;
+            int count = report.LowStars.Count;
+            warned = count > 0 && !report.Closed;
+            warning.SetActive(false);
+            if (!warned) return;
+
+            int remain = config.ClosureDays - count;
+            warningTitle.text = $"폐점 경고 {count}/{config.ClosureDays}";
+            warningDetail.text = $"평점 {Stars(config.ClosureStars)} 미만\n" +
+                (remain == 1 ? "내일도 지속 시 폐점" : $"{remain}일 더 지속 시 폐점");
+        }
+
+        // 연출을 넘기고 있어도 경고문은 눌러야 사라진다.
+        private IEnumerator ShowWarning()
+        {
+            warning.SetActive(true);
+            warningButton.interactable = false;
+            warningSheet.anchoredPosition = warningHome;
+            yield return Tween(WarningInSeconds, WarningIn);
+            dismissed = false;
+            warningButton.interactable = true;
+            while (!dismissed) yield return null;
+            warningButton.interactable = false;
+            // 닫으려고 누른 것이 날아가는 장면까지 넘기지 않게 한다.
+            skip = false;
+            yield return Tween(WarningOutSeconds, WarningOut);
+            warning.SetActive(false);
+        }
+
+        private void WarningIn(float k)
+        {
+            Stick(warningSheet, warningTilt, k);
+            Fade(warningDim, warningDimAlpha * k);
+        }
+
+        // 살짝 눌렸다가 돌면서 오른쪽 위로 날아간다.
+        private void WarningOut(float k)
+        {
+            float fly = k * k * (2.7f * k - 1.7f);
+            warningSheet.anchoredPosition = warningHome + new Vector2(1500f, 900f) * fly;
+            warningSheet.localRotation = Quaternion.Euler(0f, 0f, warningTilt - 200f * fly);
+            Fade(warningDim, warningDimAlpha * (1f - k));
+        }
+
+        private static void Fade(Image image, float alpha)
+        {
+            var color = image.color;
+            color.a = alpha;
+            image.color = color;
         }
 
         // 칸이 모자라면 놓친 주문과 누락 주문을 먼저 보여 주고 남은 칸을 성공으로 채운다.

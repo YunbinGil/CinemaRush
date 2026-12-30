@@ -126,6 +126,8 @@ namespace CinemaRush.UI
         [SerializeField] private GameManager gameManager;
         [SerializeField] private AttendanceMachine attendance;
         [SerializeField] private Button openNowButton;
+        [Tooltip("남은 영업을 건너뛰고 바로 정산한다. 영업 전이면 열었다가 마감한다")]
+        [SerializeField] private Button closeNowButton;
         [SerializeField] private PopcornComplaintManager popcornComplaints;
         [SerializeField] private DrinkComplaintManager drinkComplaints;
         [SerializeField] private Button callDrinkButton;
@@ -182,6 +184,7 @@ namespace CinemaRush.UI
             Bind(fullDayTutorialButton, () => tutorial.DebugBeginFullDay());
             Bind(callOwnerButton, CallOwner);
             Bind(openNowButton, () => ShowRude(OpenNow(), "영업 시작", "영업 준비 중이 아니거나 튜토리얼 중"));
+            Bind(closeNowButton, () => ShowRude(CloseNow(), "영업 종료", "튜토리얼 중"));
             Bind(eventPanelButton, () => ToggleSubPanel(eventPanel));
             // 아이템 패널은 DebugItemSpawner가 여닫으므로 나머지만 닫는다.
             Bind(itemPanelButton, () => CloseSubPanels(itemPanel));
@@ -235,6 +238,16 @@ namespace CinemaRush.UI
             attendance.ClockIn();
             foreach (var machine in MachineReadyState.Instances) machine.PowerOn();
             gameManager.StartDay(skipPrepCheck: true);
+            return true;
+        }
+
+        private bool CloseNow()
+        {
+            if (tutorial.IsRunning || (gameManager.State == DayState.Prep && !OpenNow())) return false;
+            // 정산 화면이 조작을 끄기 전에 패널을 닫아야 조작이 다시 켜지지 않는다.
+            SetOpen(false);
+            if (gameManager.State == DayState.Open) gameManager.EndDay();
+            else gameManager.ClockOut();
             return true;
         }
 
