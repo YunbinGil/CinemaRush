@@ -549,7 +549,8 @@ namespace CinemaRush.Customers
             if (arrived != null)
             {
                 travelled += Time.deltaTime;
-                bool there = !agent.pathPending && agent.remainingDistance <= agent.stoppingDistance + ArriveTolerance;
+                float reach = State == CustomerState.Leaving ? settings.ExitRadius : agent.stoppingDistance + ArriveTolerance;
+                bool there = !agent.pathPending && agent.remainingDistance <= reach;
                 if (there || travelled >= settings.TravelTimeoutSeconds)
                 {
                     agent.isStopped = true;

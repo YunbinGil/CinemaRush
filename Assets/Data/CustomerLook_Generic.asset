@@ -133,22 +133,6 @@ MonoBehaviour:
     bareHead: 1
     hatFree: 1
     cleanFace: 1
-  - mesh: SM_Gen_Chr_Underwear_Female_01
-    materials:
-    - {fileID: 2100000, guid: 2a95f9ff80948c643a57b9e94a98eb3f, type: 2}
-    weight: 0.03
-    female: 1
-    bareHead: 1
-    hatFree: 1
-    cleanFace: 1
-  - mesh: SM_Gen_Chr_Underwear_Male_01
-    materials:
-    - {fileID: 2100000, guid: 2a95f9ff80948c643a57b9e94a98eb3f, type: 2}
-    weight: 0.03
-    female: 0
-    bareHead: 1
-    hatFree: 1
-    cleanFace: 1
   slots:
   - label: "\uBAA8\uC790"
     need: 2
