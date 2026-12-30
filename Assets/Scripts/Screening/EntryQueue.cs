@@ -58,6 +58,8 @@ namespace CinemaRush.Screening
         // 길을 잃어 자리를 비운 손님. 좌석은 그대로 잡아 둔다.
         private readonly HashSet<Customer> lent = new HashSet<Customer>();
         private readonly List<Customer> candidates = new List<Customer>();
+        // 표를 미리 사고 그 회차가 입장을 시작하기를 기다리는 손님.
+        private readonly List<Customer> holding = new List<Customer>();
         private Customer checking;
         private float untilRelease;
         private int scriptIndex;
@@ -142,6 +144,30 @@ namespace CinemaRush.Screening
             spawner.SendOut(customer);
         }
 
+        /// <summary>
+        /// 카운터에서 표를 산 손님을 그 회차의 관객으로 받는다. 입장 중이면 줄에 서고, 아직이면
+        /// <paramref name="wait"/> 옆에서 기다린다. 만석이면 false.
+        /// </summary>
+        public bool TrySell(ScreeningSession session, Customer customer, Transform wait)
+        {
+            if (!session.Room.Seats.TryReserve(out var seat)) return false;
+
+            tickets[customer] = new Ticket { Session = session, Seat = seat, Kind = VisitorKind.Legit };
+            customer.CancelAwait();
+            if (session.Phase == SessionPhase.Scheduled)
+            {
+                Vector3 spot = wait.position + wait.right * (settings.QueueSpacing * holding.Count);
+                holding.Add(customer);
+                customer.WalkTo(spot, wait.rotation, () => { });
+            }
+            else
+            {
+                line.Add(customer);
+                MoveToSlot(line.Count - 1);
+            }
+            return true;
+        }
+
         /// <summary>이 회차의 손님이 오기 시작한다.</summary>
         public void Open(ScreeningSession session)
         {
@@ -159,6 +185,15 @@ namespace CinemaRush.Screening
                 Interval = Mathf.Max(0f, settings.LastArrivalAfter - session.Clock) / Mathf.Max(1, count),
             });
             admitting.Add(session);
+
+            // 미리 표를 산 손님이 먼저 줄에 선다.
+            for (int i = 0; i < holding.Count; i++)
+            {
+                if (tickets[holding[i]].Session != session) continue;
+                line.Add(holding[i]);
+                MoveToSlot(line.Count - 1);
+                holding.RemoveAt(i--);
+            }
         }
 
         /// <summary>상영이 끝났다. 앉은 손님은 일어나 나가고, 아직 못 앉은 손님도 돌아간다.</summary>
@@ -187,6 +222,7 @@ namespace CinemaRush.Screening
                 EndCheck(customer);
                 passing.Remove(customer);
                 line.Remove(customer);
+                holding.Remove(customer);
                 Release(customer);
                 spawner.SendOut(customer);
             }
@@ -211,6 +247,7 @@ namespace CinemaRush.Screening
             tickets.Clear();
             passing.Clear();
             lent.Clear();
+            holding.Clear();
             checking = null;
             minigame.Hide();
         }

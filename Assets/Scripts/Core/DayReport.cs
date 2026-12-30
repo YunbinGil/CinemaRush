@@ -23,6 +23,8 @@ namespace CinemaRush.Core
         AgeCheck,
         /// <summary>영업이 끝날 때 치우지 않은 쓰레기.</summary>
         LeftTrash,
+        /// <summary>카운터에서 표를 산 손님.</summary>
+        TicketSale,
     }
 
     /// <summary>사건 한 번의 결과.</summary>

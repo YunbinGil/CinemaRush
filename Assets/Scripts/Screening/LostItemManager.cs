@@ -28,7 +28,7 @@ namespace CinemaRush.Screening
         [SerializeField] private LostAndFoundBox box;
         [SerializeField] private TrashBin[] trashBins;
         [Tooltip("주인이 와서 서는 자리와 바라보는 방향")]
-        [SerializeField] private Transform ownerPoint;
+        [SerializeField] private CounterLine counterLine;
 
         private readonly List<LostItem> items = new List<LostItem>();
         // 지금 와 있는 주인과 찾는 물건. 없으면 null.
@@ -168,7 +168,7 @@ namespace CinemaRush.Screening
             asking = false;
             patience = patienceLeft = settings.OwnerPatienceSeconds;
             owner = spawner.Rent();
-            owner.Enter(ownerPoint.position, _ => ownerPoint.rotation, () => patienceLeft / patience);
+            counterLine.Join(owner, () => patienceLeft / patience);
             Visited?.Invoke(wanted.Data, OwnerVisit.Came);
         }
 
@@ -176,7 +176,7 @@ namespace CinemaRush.Screening
         {
             if (!asking)
             {
-                if (owner.State != CustomerState.Waiting) return;
+                if (owner.State != CustomerState.Waiting || !counterLine.IsFront(owner)) return;
                 asking = true;
                 // 보관된 물건이 없으면 오래 기다리지 않는다.
                 if (wanted.State != LostItemState.Stored) patience = patienceLeft = settings.NoItemOwnerSeconds;

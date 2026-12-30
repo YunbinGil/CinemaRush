@@ -44,7 +44,7 @@ namespace CinemaRush.Screening
         [Tooltip("따라갈 플레이어")]
         [SerializeField] private Transform player;
         [Tooltip("손님이 와서 서는 자리와 바라보는 방향")]
-        [SerializeField] private Transform counterPoint;
+        [SerializeField] private CounterLine counterLine;
         [Tooltip("플레이어가 주방에 있는 동안 손님이 먼저 가서 기다리는 곳(주방 출입문의 로비 쪽)")]
         [SerializeField] private Transform meetPoint;
 
@@ -87,7 +87,7 @@ namespace CinemaRush.Screening
         {
             TickPlans();
 
-            if (phase == Phase.Coming && customer.State == CustomerState.Waiting) AskAtCounter();
+            if (phase == Phase.Coming && customer.State == CustomerState.Waiting && counterLine.IsFront(customer)) AskAtCounter();
             else if (phase == Phase.Asking) TickAsking();
             else if (phase == Phase.Following) TickFollowing();
         }
@@ -184,7 +184,7 @@ namespace CinemaRush.Screening
 
         // 대기 손님처럼 서야 카운터 쪽으로 돌아서고 기다리는 몸짓을 한다.
         private void ComeToCounter(Customer stood) =>
-            stood.Enter(counterPoint.position, _ => counterPoint.rotation, () => patienceLeft / settings.LostPatienceSeconds);
+            counterLine.Join(stood, () => patienceLeft / settings.LostPatienceSeconds);
 
         private void AskAtCounter()
         {

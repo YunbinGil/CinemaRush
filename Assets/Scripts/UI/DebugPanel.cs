@@ -119,6 +119,8 @@ namespace CinemaRush.UI
         [SerializeField] private LostCustomerManager lostCustomers;
         [Tooltip("상영 중인 관의 손님 한 명을 바로 길 잃게 한다")]
         [SerializeField] private Button callLostButton;
+        [SerializeField] private TicketCustomerManager ticketCustomers;
+        [SerializeField] private Button callTicketButton;
 
         [Header("진상 손님")]
         [SerializeField] private RudeCustomerManager rudeCustomers;
@@ -180,6 +182,7 @@ namespace CinemaRush.UI
             }
             CloseSubPanels(null);
             Bind(callLostButton, () => ShowRude(lostCustomers.DebugCall(), "길 잃은 손님이 오는 중", "앉은 손님이 있는 상영이 없음"));
+            Bind(callTicketButton, () => ShowRude(ticketCustomers.DebugCall(), "표 손님이 오는 중", "영업 중이 아니거나 살 수 있는 표가 없음"));
             Bind(adultEntryButton, StartAdult);
             Bind(visitorKindButton, NextVisitorKind);
             for (int i = 0; i < callRudeButtons.Length; i++)
