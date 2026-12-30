@@ -61,12 +61,15 @@ namespace CinemaRush.Customers
         // 큰 물건이 턱을 가리지 않게, 내밀 때보다 이만큼(m) 낮춰 든다.
         private const float HeldDrop = 0.14f;
 
-        /// <summary><paramref name="item"/>을 손님에게 준다. 걷는 동안에도 오른손에 들고 있다.</summary>
-        public void Hold(GameObject item)
+        /// <summary>
+        /// <paramref name="item"/>을 손님에게 준다. 걷는 동안에도 오른손에 들고 있다.
+        /// <paramref name="cup"/>이면 손 위에 얹지 않고 쥔다.
+        /// </summary>
+        public void Hold(GameObject item, bool cup = false)
         {
             held = item;
             item.transform.SetParent(transform, true);
-            arms.Offer(item.transform, OfferSeconds, HeldDrop);
+            arms.Offer(item.transform, OfferSeconds, HeldDrop, cup);
         }
 
         private void DropHeld()

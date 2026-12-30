@@ -56,6 +56,7 @@ namespace CinemaRush.Tutorial
         [SerializeField] private LostCustomerManager lostCustomers;
         [SerializeField] private TicketCustomerManager ticketCustomers;
         [SerializeField] private PopcornComplaintManager popcornComplaints;
+        [SerializeField] private DrinkComplaintManager drinkComplaints;
 
         [Header("도입부")]
         [SerializeField] private BossIntro boss;
@@ -301,6 +302,7 @@ namespace CinemaRush.Tutorial
             lostCustomers.RandomSuspended = on;
             ticketCustomers.RandomSuspended = on;
             popcornComplaints.RandomSuspended = on;
+            drinkComplaints.RandomSuspended = on;
         }
 
         private void OpenForDebug()

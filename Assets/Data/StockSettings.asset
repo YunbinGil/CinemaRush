@@ -105,3 +105,27 @@ MonoBehaviour:
     purchaseUnit: 10
     initialStock: 10
     purchasePrice: 10000
+  - item: {fileID: 11400000, guid: 836c64270f9b6ce4bb9d73b9e5e333a2, type: 2}
+    purchaseUnit: 1
+    initialStock: 4
+    purchasePrice: 8000
+  - item: {fileID: 11400000, guid: 5ead122a12f13f04da852765b13d643c, type: 2}
+    purchaseUnit: 1
+    initialStock: 4
+    purchasePrice: 8000
+  - item: {fileID: 11400000, guid: 1f143b9d5d0598743bf14a43c119f4d3, type: 2}
+    purchaseUnit: 1
+    initialStock: 4
+    purchasePrice: 8000
+  - item: {fileID: 11400000, guid: 63fe1d2b0beedb447929a1576974fce0, type: 2}
+    purchaseUnit: 1
+    initialStock: 4
+    purchasePrice: 8000
+  - item: {fileID: 11400000, guid: 66fdc2916c2eb7542b4af4e4507044a1, type: 2}
+    purchaseUnit: 1
+    initialStock: 4
+    purchasePrice: 8000
+  - item: {fileID: 11400000, guid: 8cd014f18de702144b663d9f29afbfe8, type: 2}
+    purchaseUnit: 1
+    initialStock: 3
+    purchasePrice: 15000

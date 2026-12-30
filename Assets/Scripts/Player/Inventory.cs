@@ -1,4 +1,5 @@
 using System;
+using CinemaRush.Data;
 using UnityEngine;
 
 namespace CinemaRush.Player
@@ -11,7 +12,12 @@ namespace CinemaRush.Player
         public ItemInstance MainSlot { get; private set; }
         public ItemInstance SubSlot { get; private set; }
 
-        public bool HasFreeSlot => MainSlot == null || SubSlot == null;
+        public bool HasFreeSlot => !IsHeavy && (MainSlot == null || SubSlot == null);
+
+        /// <summary>두 손으로 드는 무거운 것을 들고 있는지. 그동안은 다른 것을 들거나 슬롯을 바꾸지 못한다.</summary>
+        public bool IsHeavy => Heavy(MainSlot);
+
+        private static bool Heavy(ItemInstance item) => item != null && item.Data != null && item.Data.Kind == ItemKind.Refill;
 
         /// <summary>슬롯 내용이 바뀔 때마다 호출된다.</summary>
         public event Action Changed;
@@ -19,7 +25,7 @@ namespace CinemaRush.Player
         /// <summary>메인이 비어 있으면 메인에, 아니면 서브에 넣는다. 둘 다 차 있으면 false.</summary>
         public bool TryAdd(ItemInstance item)
         {
-            if (item == null) return false;
+            if (item == null || IsHeavy || (Heavy(item) && (MainSlot != null || SubSlot != null))) return false;
 
             if (MainSlot == null) MainSlot = item;
             else if (SubSlot == null) SubSlot = item;
@@ -42,7 +48,7 @@ namespace CinemaRush.Player
         /// <summary>메인과 서브를 맞바꾼다. 한쪽이 비어 있어도 동작한다.</summary>
         public void Swap()
         {
-            if (MainSlot == null && SubSlot == null) return;
+            if ((MainSlot == null && SubSlot == null) || IsHeavy) return;
 
             (MainSlot, SubSlot) = (SubSlot, MainSlot);
             Changed?.Invoke();

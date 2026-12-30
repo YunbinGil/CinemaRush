@@ -29,6 +29,7 @@ namespace CinemaRush.Tutorial
         [SerializeField] private LostCustomerManager lostCustomers;
         [SerializeField] private TicketCustomerManager ticketCustomers;
         [SerializeField] private PopcornComplaintManager popcornComplaints;
+        [SerializeField] private DrinkComplaintManager drinkComplaints;
         [SerializeField] private CleaningManager cleaning;
         [SerializeField] private LostItemManager lostItems;
         [SerializeField] private AttendanceMachine machine;
@@ -94,6 +95,7 @@ namespace CinemaRush.Tutorial
             lostCustomers.RandomSuspended = true;
             ticketCustomers.RandomSuspended = true;
             popcornComplaints.RandomSuspended = true;
+            drinkComplaints.RandomSuspended = true;
             cleaning.Script = settings.Leftovers;
         }
 
@@ -113,6 +115,7 @@ namespace CinemaRush.Tutorial
             lostCustomers.RandomSuspended = false;
             ticketCustomers.RandomSuspended = false;
             popcornComplaints.RandomSuspended = false;
+            drinkComplaints.RandomSuspended = false;
             cleaning.Script = null;
         }
 

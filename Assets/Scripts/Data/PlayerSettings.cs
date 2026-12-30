@@ -40,6 +40,15 @@ namespace CinemaRush.Data
         public Vector2 StunTilt => stunTilt;
         public float StunTiltSeconds => stunTiltSeconds;
 
+        [Header("무거운 것을 들었을 때")]
+        [SerializeField, Min(0.1f)] private float heavyWalkSpeed = 1.7f;
+        [Tooltip("걸음에 맞춰 화면이 끄덕이고(x) 좌우로 기우는(y) 각도(도)")]
+        [SerializeField] private Vector2 heavySway = new Vector2(3.5f, 4.5f);
+        [SerializeField, Min(0.1f)] private float heavyStepsPerMetre = 1.3f;
+
+        public float HeavyWalkSpeed => heavyWalkSpeed;
+        public Vector2 HeavySway => heavySway;
+        public float HeavyStepsPerMetre => heavyStepsPerMetre;
         public float WalkSpeed => walkSpeed;
         public float SprintSpeed => sprintSpeed;
         public float Acceleration => acceleration;

@@ -19,6 +19,19 @@ namespace CinemaRush.Data
         Sheet,
         /// <summary>손님이 두고 간 물건.</summary>
         LostItem,
+        /// <summary>소다타워에 갈아 끼우는 시럽 상자와 탄산통. 무거워서 두 손이 다 비어야 들고, 던지거나 버리지 못한다.</summary>
+        Refill,
+    }
+
+    /// <summary>갈아 끼우는 통의 종류.</summary>
+    public enum RefillType
+    {
+        Cola,
+        Cider,
+        ZeroCola,
+        Orange,
+        Grape,
+        Gas,
     }
 
     /// <summary>메뉴 카테고리 (game-design 4.1).</summary>

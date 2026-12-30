@@ -108,6 +108,8 @@ namespace CinemaRush.Player
             // 자세히 보는 중에는 조준 안내가 물건을 덮지 않게 대상을 놓는다.
             var found = FindTarget(out Collider foundCollider, out Vector3 foundPoint);
             if (hands.IsInspecting) found = null;
+            // 무거운 것을 든 동안에는 교체 자리만 조준한다.
+            if (hands.Inventory.IsHeavy && !(found is RefillSlot)) found = null;
             if (found != null)
             {
                 lastSeenTime = Time.time;
@@ -230,6 +232,8 @@ namespace CinemaRush.Player
             {
                 // 대상이 처리하지 않은 키의 기본 동작.
                 if (key == InteractKey.V) handled = hands.BeginInspect();
+                // 무거운 것은 [E]로 다시 내려놓는다.
+                else if (key == InteractKey.E && hands.Inventory.IsHeavy) handled = PutDown();
                 // [F]: 손에 든 포장 뜯기.
                 else if (key == InteractKey.F && hands.HasMainItem
                          && hands.Inventory.MainSlot.View.TryGetComponent(out Packaged packaged))
@@ -250,6 +254,15 @@ namespace CinemaRush.Player
                 SetTarget(null);
             }
             return handled;
+        }
+
+        // 조준한 윗면에, 마땅치 않으면 발 앞 바닥에 내려놓는다.
+        private bool PutDown()
+        {
+            if (TryAimSurface(out RaycastHit hit) && hit.normal.y > 0.7f) return hands.DropAt(hit.point, hit.normal, hit.collider);
+            Vector3 ahead = hands.transform.position + hands.transform.forward * 0.7f + Vector3.up;
+            return Physics.Raycast(ahead, Vector3.down, out hit, 2.5f, settings.RaycastMask, QueryTriggerInteraction.Ignore)
+                && hands.DropAt(hit.point, hit.normal, hit.collider);
         }
 
         // 이동·시점 회전이 모두 끝난 뒤의 카메라 기준으로 위치를 잡아야 한 프레임 늦게 따라와 흔들리지 않는다.

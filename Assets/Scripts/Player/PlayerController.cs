@@ -25,6 +25,9 @@ namespace CinemaRush.Player
         private InputAction sprintAction;
 
         private float pitch;
+        private PlayerHands hands;
+        private float swayWeight;
+        private float swayPhase;
         private Vector3 horizontalVelocity;
         private float verticalVelocity;
         private float stunStart = float.NegativeInfinity;
@@ -41,6 +44,7 @@ namespace CinemaRush.Player
 
         private void Awake()
         {
+            hands = GetComponent<PlayerHands>();
             controller = GetComponent<CharacterController>();
 
             if (cameraPivot == null)
@@ -137,13 +141,27 @@ namespace CinemaRush.Player
 
             pitch = Mathf.Clamp(pitch - (UserPrefs.InvertY ? -delta.y : delta.y), -settings.MaxPitch, settings.MaxPitch);
             float tilt = StunTilt();
-            cameraPivot.localRotation = Quaternion.Euler(pitch - settings.StunTilt.x * tilt, 0f, settings.StunTilt.y * tilt);
+            Vector2 sway = HeavySway();
+            cameraPivot.localRotation = Quaternion.Euler(pitch - settings.StunTilt.x * tilt + sway.x, 0f, settings.StunTilt.y * tilt + sway.y);
+        }
+
+        private bool Heavy => hands != null && hands.Inventory.IsHeavy;
+
+        // 무거운 것을 들고 걸을 때 화면이 걸음에 맞춰 기우뚱거리는 각도(끄덕임, 좌우 기울기).
+        private Vector2 HeavySway()
+        {
+            swayWeight = Mathf.MoveTowards(swayWeight, Heavy ? 1f : 0f, Time.deltaTime * 3f);
+            if (swayWeight <= 0f) return Vector2.zero;
+            float walked = horizontalVelocity.magnitude * Time.deltaTime;
+            swayPhase += walked * settings.HeavyStepsPerMetre * Mathf.PI;
+            return new Vector2(Mathf.Abs(Mathf.Sin(swayPhase)) * settings.HeavySway.x, Mathf.Sin(swayPhase) * settings.HeavySway.y)
+                * swayWeight;
         }
 
         private void Move()
         {
             Vector2 input = Locked ? Vector2.zero : Vector2.ClampMagnitude(moveAction.ReadValue<Vector2>(), 1f);
-            float speed = sprintAction.IsPressed() ? settings.SprintSpeed : settings.WalkSpeed;
+            float speed = Heavy ? settings.HeavyWalkSpeed : sprintAction.IsPressed() ? settings.SprintSpeed : settings.WalkSpeed;
 
             Vector3 target = (transform.right * input.x + transform.forward * input.y) * speed;
             horizontalVelocity = Vector3.MoveTowards(
