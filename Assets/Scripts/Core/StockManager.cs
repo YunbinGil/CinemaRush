@@ -123,6 +123,15 @@ namespace CinemaRush.Core
             return true;
         }
 
+        /// <summary>재고를 count개로 맞춘다(디버그 패널용). 설정에 없는 품목이거나 음수면 false.</summary>
+        public bool TrySet(ItemData item, int count)
+        {
+            if (count < 0 || item == null || !stock.ContainsKey(item)) return false;
+            stock[item] = count;
+            OnStockChanged?.Invoke(item, count);
+            return true;
+        }
+
         /// <summary>구매 단위 × bulkCount만큼 늘린다. 늘어난 개수를 반환하며, 설정에 없는 품목이면 0.</summary>
         public int Buy(ItemData item, int bulkCount = 1)
         {
