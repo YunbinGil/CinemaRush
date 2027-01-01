@@ -234,6 +234,17 @@ namespace CinemaRush.Kitchen
             && scoopGame != null && Scoop != null;
 
         /// <summary>
+        /// 이 기계에 남은 팝콘으로 채울 수 있는 <paramref name="size"/> 통의 수(소수 포함).
+        /// 옥수수가 들어가 조리를 앞뒀거나 조리 중이면 한도 없이 큰 값.
+        /// </summary>
+        public float BucketsLeft(BucketSize size)
+        {
+            if (phase is PopperPhase.Loaded or PopperPhase.Cooking or PopperPhase.Ready) return float.PositiveInfinity;
+            if (phase != PopperPhase.Popped || Scoop == null) return 0f;
+            return (pieces.Count + pendingSpawn) / PiecesPerBucket(size);
+        }
+
+        /// <summary>
         /// 손에 든 팝콘통으로 퍼담기 게이지를 시작한다. [F]를 떼면 멈춘 구역에 따라 통이 1/횟수 만큼 차고, 그만큼의 알갱이가 사라진다.
         /// </summary>
         public bool TryScoop(PopcornBucket bucket)
@@ -274,12 +285,18 @@ namespace CinemaRush.Kitchen
         // 쌓인 알갱이 수는 연출이고, 한 통이 가져가는 몫은 용량으로 정한다.
         private int PiecesToTake(float fill, BucketSize size)
         {
-            float largeShare = (float)Scoop.PiecesFor(size) / Scoop.PiecesFor(BucketSize.Large);
-            float exact = fill * largeShare * settings.PopcornPieceCount / CapacityLarge + scoopCarry;
+            float exact = fill * PiecesPerBucket(size) + scoopCarry;
             int take = Mathf.FloorToInt(exact);
             scoopCarry = exact - take;
             // 계산 오차로 남는 몇 알 때문에 한 통이 더 나오지 않게 함께 치운다.
             return pieces.Count - take <= 3 ? pieces.Count : take;
+        }
+
+        // 통 하나를 가득 채울 때 이 기계에서 빠지는 알갱이 수.
+        private float PiecesPerBucket(BucketSize size)
+        {
+            float largeShare = (float)Scoop.PiecesFor(size) / Scoop.PiecesFor(BucketSize.Large);
+            return largeShare * settings.PopcornPieceCount / CapacityLarge;
         }
 
         // 가장 나중에 쌓인(맨 위) 알갱이부터 치운다. 다 치우면 기계가 빈다.
