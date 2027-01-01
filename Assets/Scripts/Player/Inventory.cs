@@ -35,12 +35,15 @@ namespace CinemaRush.Player
             return true;
         }
 
-        /// <summary>메인 물건을 같은 자리에서 다른 것으로 바꾼다. 메인이 비어 있으면 false.</summary>
-        public bool ReplaceMain(ItemInstance item)
+        /// <summary>같은 오브젝트를 담은 슬롯의 내용을 <paramref name="item"/>으로 바꾼다. 들고 있지 않으면 false.</summary>
+        public bool Replace(ItemInstance item)
         {
-            if (item == null || MainSlot == null) return false;
+            if (item == null) return false;
 
-            MainSlot = item;
+            if (MainSlot != null && MainSlot.View == item.View) MainSlot = item;
+            else if (SubSlot != null && SubSlot.View == item.View) SubSlot = item;
+            else return false;
+
             Changed?.Invoke();
             return true;
         }

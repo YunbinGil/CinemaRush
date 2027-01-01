@@ -9,7 +9,7 @@ namespace CinemaRush.Kitchen
     /// 옥수수 컵. 상자에서 퍼담을 때마다 미니게임 결과만큼 양이 차고, 가득 차면 팝퍼기 솥에 넣을 수 있다.
     /// 솥에 넣으면 다시 빈다. 컵 1회 = 팝퍼기 1회 조리. 줍기·내려놓기는 <see cref="ItemPickup"/>이 맡는다.
     /// </summary>
-    public class CornCup : MonoBehaviour, ICarryable, IOwnIcon
+    public class CornCup : MonoBehaviour, ICarryable, IOwnIcon, IHeldBusy
     {
         [Tooltip("비었을 때 손 슬롯에 띄우는 그림. 담겨 있으면 품목 그림(가득 찬 컵)을 쓴다")]
         [SerializeField] private Sprite emptyIcon;
