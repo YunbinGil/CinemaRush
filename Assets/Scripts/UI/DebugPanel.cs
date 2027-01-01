@@ -117,6 +117,9 @@ namespace CinemaRush.UI
         [Tooltip("이 버튼 자체가 아이템 패널을 여닫는다(DebugItemSpawner)")]
         [SerializeField] private Button itemPanelButton;
         [SerializeField] private GameObject itemPanel;
+        [Tooltip("품목 버튼과 팝업은 DebugStockAdjuster가 맡는다")]
+        [SerializeField] private Button stockPanelButton;
+        [SerializeField] private GameObject stockPanel;
         [SerializeField] private LostCustomerManager lostCustomers;
         [Tooltip("상영 중인 관의 손님 한 명을 바로 길 잃게 한다")]
         [SerializeField] private Button callLostButton;
@@ -188,6 +191,7 @@ namespace CinemaRush.UI
             Bind(eventPanelButton, () => ToggleSubPanel(eventPanel));
             // 아이템 패널은 DebugItemSpawner가 여닫으므로 나머지만 닫는다.
             Bind(itemPanelButton, () => CloseSubPanels(itemPanel));
+            Bind(stockPanelButton, () => ToggleSubPanel(stockPanel));
             for (int i = 0; i < roomPanelButtons.Length; i++)
             {
                 var roomPanel = roomPanels[i];
@@ -287,6 +291,9 @@ namespace CinemaRush.UI
                 if (sub != null && sub != except) sub.SetActive(false);
             if (eventPanel != null && eventPanel != except) eventPanel.SetActive(false);
             if (itemPanel != null && itemPanel != except) itemPanel.SetActive(false);
+            if (stockPanel != null && stockPanel != except) stockPanel.SetActive(false);
+            // 다시 열 때 이전 품목의 팝업이 남아 있지 않게 한다.
+            if (TryGetComponent(out DebugStockAdjuster adjuster)) adjuster.ClosePopup();
         }
 
         private void SetOpen(bool open)

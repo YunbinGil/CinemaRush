@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using CinemaRush.Core;
 using CinemaRush.Data;
 using CinemaRush.Interaction;
 using CinemaRush.Kitchen;
@@ -15,6 +16,7 @@ namespace CinemaRush.EditorTools
     /// <summary>
     /// 디버그 패널 「아이템 스폰」의 버튼을 아이템 에셋에 맞춘다. 손에 들 수 있는 아이템(<see cref="ItemData.Prefab"/>에
     /// <see cref="ItemPickup"/>이 있는 것)의 버튼이 없으면 씬에 만들고, 지워진 아이템의 버튼은 없앤다.
+    /// 「재고 조정」의 품목 버튼도 재고 설정(<see cref="StockSettings"/>)의 품목에 맞춘다.
     /// 아이템 에셋·프리팹이 바뀌거나 씬을 열면 자동으로 돈다. 씬은 저장하지 않으므로 로그가 뜨면 저장한다.
     /// </summary>
     internal sealed class DebugItemMenuSync : AssetPostprocessor
@@ -50,6 +52,12 @@ namespace CinemaRush.EditorTools
             // 플레이 중에 만든 오브젝트는 사라지고, 컴파일이 깨진 상태에서는 프리팹을 제대로 읽지 못한다.
             if (EditorApplication.isPlayingOrWillChangePlaymode || EditorUtility.scriptCompilationFailed) return;
 
+            SyncSpawnButtons();
+            SyncStockButtons();
+        }
+
+        private static void SyncSpawnButtons()
+        {
             var spawner = Object.FindAnyObjectByType<DebugItemSpawner>(FindObjectsInactive.Include);
             if (spawner == null) return;
             if (spawner.Content == null || spawner.ButtonTemplate == null)
@@ -96,6 +104,47 @@ namespace CinemaRush.EditorTools
             serialized.ApplyModifiedProperties();
             EditorSceneManager.MarkSceneDirty(spawner.gameObject.scene);
             Debug.Log($"디버그 패널 아이템 목록: {added.Count}개 추가({string.Join(", ", added)}), {removed}개 제거. 씬을 저장하세요.", spawner);
+        }
+
+        private static void SyncStockButtons()
+        {
+            var adjuster = Object.FindAnyObjectByType<DebugStockAdjuster>(FindObjectsInactive.Include);
+            var manager = Object.FindAnyObjectByType<StockManager>(FindObjectsInactive.Include);
+            if (adjuster == null || manager == null || adjuster.Content == null || adjuster.ButtonTemplate == null) return;
+
+            var settings = new SerializedObject(manager).FindProperty("settings").objectReferenceValue as StockSettings;
+            if (settings == null || settings.Entries == null) return;
+
+            var wanted = settings.Entries.Select(entry => entry.Item).Where(item => item != null).Distinct().ToList();
+            var listed = new HashSet<ItemData>();
+            var added = new List<string>();
+            int removed = 0;
+
+            foreach (var button in adjuster.Content.GetComponentsInChildren<DebugStockButton>(true))
+            {
+                if (button.Item != null && wanted.Contains(button.Item) && listed.Add(button.Item)) continue;
+                Undo.DestroyObjectImmediate(button.gameObject);
+                removed++;
+            }
+
+            foreach (var item in wanted)
+            {
+                if (listed.Contains(item)) continue;
+                var button = Object.Instantiate(adjuster.ButtonTemplate, adjuster.Content, false);
+                button.name = item.name + "StockButton";
+                button.gameObject.SetActive(true);
+                var serialized = new SerializedObject(button);
+                serialized.FindProperty("item").objectReferenceValue = item;
+                serialized.ApplyModifiedPropertiesWithoutUndo();
+                var label = (TMP_Text)serialized.FindProperty("label").objectReferenceValue;
+                label.text = item.DisplayName;
+                Undo.RegisterCreatedObjectUndo(button.gameObject, "디버그 재고 버튼 추가");
+                added.Add(item.DisplayName);
+            }
+
+            if (added.Count == 0 && removed == 0) return;
+            EditorSceneManager.MarkSceneDirty(adjuster.gameObject.scene);
+            Debug.Log($"디버그 패널 재고 목록: {added.Count}개 추가({string.Join(", ", added)}), {removed}개 제거. 씬을 저장하세요.", adjuster);
         }
 
         // 프리팹마다 버튼 하나(채울 수 있는 것은 채운 것까지 둘). 채워진 품목(팝콘, 탄산)은 원본과 프리팹이 같아 따로 세지 않는다.
