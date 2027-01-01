@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using CinemaRush.Interaction;
 using UnityEngine;
 
@@ -5,7 +6,7 @@ namespace CinemaRush.Player
 {
     /// <summary>
     /// 손에 든 물건을 내려놓을 위치에 반투명 미리보기를 띄운다.
-    /// 놓을 수 있으면 초록, 없으면 빨강. 판정은 표면 기울기, 금지 영역(<see cref="NoPlacementZone"/>), 다른 물체와의 겹침으로 한다.
+    /// 놓을 수 있으면 초록, 없으면 빨강. 제자리로 가져오기를 조준하면 돌아올 자리에도 띄운다. 판정은 표면 기울기, 금지 영역(<see cref="NoPlacementZone"/>), 다른 물체와의 겹침으로 한다.
     /// </summary>
     public class PlacementPreview : MonoBehaviour
     {
@@ -20,6 +21,10 @@ namespace CinemaRush.Player
         private Renderer[] renderers;
         private ItemInstance shownItem;
         private int colorState = -1;   // -1 미설정, 0 불가, 1 가능
+
+        private readonly List<HomePose> homePoses = new List<HomePose>();
+        private readonly List<GameObject> homeGhosts = new List<GameObject>();
+        private IHomePreview shownHomes;
 
         public bool IsShowing => root != null && root.activeSelf;
 
@@ -39,6 +44,38 @@ namespace CinemaRush.Player
             bool valid = normal.y >= minUpDot && !NoPlacementZone.Blocks(point) && !Overlaps(bounds, mask, hands);
             SetColor(valid);
             return valid;
+        }
+
+        /// <summary>
+        /// <paramref name="source"/>가 가져올 물건들이 돌아올 자리에 미리보기를 띄운다. null이면 지운다.
+        /// </summary>
+        public void ShowHomes(IHomePreview source, Material material)
+        {
+            homePoses.Clear();
+            source?.AddHomePoses(homePoses);
+            // 대상이나 가져올 개수가 바뀔 때만 다시 만든다.
+            if (ReferenceEquals(source, shownHomes) && homePoses.Count == homeGhosts.Count) return;
+
+            ClearHomes();
+            shownHomes = source;
+            if (material == null) return;
+
+            var parts = new List<Renderer>();
+            foreach (var pose in homePoses)
+            {
+                parts.Clear();
+                GameObject ghost = Copy(pose.Item, parts);
+                ghost.transform.SetPositionAndRotation(pose.Position, pose.Rotation);
+                Paint(parts, material);
+                homeGhosts.Add(ghost);
+            }
+        }
+
+        private void ClearHomes()
+        {
+            foreach (var ghost in homeGhosts) Destroy(ghost);
+            homeGhosts.Clear();
+            shownHomes = null;
         }
 
         public void Hide()
@@ -68,7 +105,11 @@ namespace CinemaRush.Player
             if (state == colorState) return;
 
             colorState = state;
-            Material material = valid ? validMaterial : invalidMaterial;
+            Paint(renderers, valid ? validMaterial : invalidMaterial);
+        }
+
+        private static void Paint(IEnumerable<Renderer> renderers, Material material)
+        {
             foreach (var r in renderers)
             {
                 var materials = new Material[r.sharedMaterials.Length];
@@ -77,7 +118,6 @@ namespace CinemaRush.Player
             }
         }
 
-        // 원본 오브젝트를 복제하면 스크립트·콜라이더까지 따라오므로, 메시와 렌더러만 같은 배치로 복사한다.
         private void Rebuild(ItemInstance item)
         {
             if (root != null) Destroy(root);
@@ -87,12 +127,19 @@ namespace CinemaRush.Player
             shownItem = item;
             if (item == null) return;
 
-            root = new GameObject("PlacementPreview");
-            root.transform.localScale = item.View.transform.lossyScale;
-            var list = new System.Collections.Generic.List<Renderer>();
-            Transform source = item.View.transform;
+            var list = new List<Renderer>();
+            root = Copy(item.View.transform, list);
+            renderers = list.ToArray();
+            root.SetActive(false);
+        }
 
-            foreach (var filter in item.View.GetComponentsInChildren<MeshFilter>())
+        // 원본 오브젝트를 복제하면 스크립트·콜라이더까지 따라오므로, 메시와 렌더러만 같은 배치로 복사한다.
+        private static GameObject Copy(Transform source, List<Renderer> list)
+        {
+            var root = new GameObject("PlacementPreview");
+            root.transform.localScale = source.lossyScale;
+
+            foreach (var filter in source.GetComponentsInChildren<MeshFilter>())
             {
                 var sourceRenderer = filter.GetComponent<MeshRenderer>();
                 if (sourceRenderer == null || filter.sharedMesh == null) continue;
@@ -112,18 +159,21 @@ namespace CinemaRush.Player
                 renderer.receiveShadows = false;
                 list.Add(renderer);
             }
-
-            renderers = list.ToArray();
-            root.SetActive(false);
+            return root;
         }
 
         private static Vector3 InverseScale(Vector3 s) => new Vector3(1f / s.x, 1f / s.y, 1f / s.z);
 
-        private void OnDisable() => Hide();
+        private void OnDisable()
+        {
+            Hide();
+            ClearHomes();
+        }
 
         private void OnDestroy()
         {
             if (root != null) Destroy(root);
+            ClearHomes();
         }
     }
 }

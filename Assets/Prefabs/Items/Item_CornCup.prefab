@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 2544014402367080299}
   - component: {fileID: 2432815427383834237}
   - component: {fileID: 859352025702972436}
+  - component: {fileID: 4944890276951460535}
   m_Layer: 0
   m_Name: Item_CornCup
   m_TagString: Untagged
@@ -89,6 +90,18 @@ MonoBehaviour:
   approachSeconds: 0.3
   sweepDistance: 0.2
   sweepHeight: 0.1
+--- !u!114 &4944890276951460535
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2506498000228600912}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c7ab27d0ca47b340a0a9002726c74e6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Interaction.ReturnOnNewDay
 --- !u!1 &8999206727449218183
 GameObject:
   m_ObjectHideFlags: 0

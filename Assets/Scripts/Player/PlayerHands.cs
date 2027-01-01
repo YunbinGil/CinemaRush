@@ -41,6 +41,9 @@ namespace CinemaRush.Player
         // 영수증처럼 납작한 면은 표면과 높이가 같으면 지지직거리므로(z-fighting) 최소한 이만큼 띄운다(m).
         private const float MinSurfaceLift = 0.003f;
 
+        // 제자리에서 이만큼 벗어나야 되찾을 대상으로 본다(m).
+        private const float AwayDistance = 0.05f;
+
         private Camera viewCamera;
         private CharacterController bodyCollider;
 
@@ -195,6 +198,33 @@ namespace CinemaRush.Player
             // 트레이 위(또는 트레이에 올린 물건 위)에 놓으면 그 트레이가 받는다.
             if (surface != null) surface.GetComponentInParent<IPlacementSurface>()?.Receive(item);
             return true;
+        }
+
+        /// <summary><paramref name="view"/>가 손(메인·서브)에 없고 <paramref name="home"/>에서도 벗어나 있는지.</summary>
+        public bool IsAway(GameObject view, Vector3 home) =>
+            Inventory.MainSlot?.View != view && Inventory.SubSlot?.View != view
+            && (view.transform.position - home).sqrMagnitude > AwayDistance * AwayDistance;
+
+        /// <summary>
+        /// 손에 있든 월드에 있든 <paramref name="view"/>를 제자리로 되돌려 고정한다(거치대, 다음 날 복귀).
+        /// </summary>
+        public void ReturnTo(GameObject view, Vector3 position, Quaternion rotation)
+        {
+            if (Inventory.MainSlot?.View == view) Place(Inventory.MainSlot, position);
+            else if (Inventory.SubSlot?.View == view) Place(Inventory.SubSlot, position);
+
+            // 던져서 물리가 붙은 물건도 제자리에서는 움직이지 않게 한다.
+            if (view.TryGetComponent(out Rigidbody body))
+            {
+                if (!body.isKinematic)
+                {
+                    body.linearVelocity = Vector3.zero;
+                    body.angularVelocity = Vector3.zero;
+                }
+                body.isKinematic = true;
+            }
+            view.transform.SetParent(null, true);
+            view.transform.SetPositionAndRotation(position, rotation);
         }
 
         /// <summary>물건을 지정 위치에 놓는다. 손에 든 것이면 손에서 뺀다.</summary>
