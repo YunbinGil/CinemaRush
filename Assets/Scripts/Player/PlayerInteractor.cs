@@ -273,6 +273,7 @@ namespace CinemaRush.Player
         {
             // 이동·시점 회전이 끝난 뒤의 카메라 기준으로 조준해야 실행 순서에 따라 조준점이 튀지 않는다.
             UpdatePlacing();
+            if (placementPreview != null) placementPreview.ShowHomes(target as IHomePreview, settings.HomePreviewMaterial);
 
             if (target == null || hoverUI == null) return;
             hoverUI.Follow(viewCamera, GetHoverAnchor());

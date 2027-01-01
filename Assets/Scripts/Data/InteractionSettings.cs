@@ -30,6 +30,11 @@ namespace CinemaRush.Data
         [Tooltip("외곽선 두께(m)")]
         [SerializeField, Min(0.001f)] private float outlineWidth = 0.02f;
 
+        [Header("제자리 미리보기")]
+        [Tooltip("제자리로 가져오기를 조준할 때 돌아올 자리에 띄우는 반투명 머티리얼")]
+        [SerializeField] private Material homePreviewMaterial;
+
+        public Material HomePreviewMaterial => homePreviewMaterial;
         public float MaxDistance => maxDistance;
         public LayerMask RaycastMask => raycastMask;
         public float TargetLossGrace => targetLossGrace;

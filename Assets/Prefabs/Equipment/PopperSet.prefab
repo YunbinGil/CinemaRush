@@ -299,6 +299,7 @@ Transform:
   - {fileID: 6110910186791591454}
   - {fileID: 2316867849186089808}
   - {fileID: 2514164443168542171}
+  - {fileID: 7149791955032118164}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &5882799493941941082
@@ -460,6 +461,90 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1.14, y: 0.05, z: 0.7}
   m_Center: {x: 0, y: 0.15, z: 0}
+--- !u!1 &6584675463413948719
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7149791955032118164}
+  - component: {fileID: 3578305846542868662}
+  - component: {fileID: 6537046695399868325}
+  - component: {fileID: 6574817182642740005}
+  m_Layer: 0
+  m_Name: CornCupSpot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7149791955032118164
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6584675463413948719}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.3, y: 0.2960719, z: 0.17}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7731809163900075085}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &3578305846542868662
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6584675463413948719}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.14313602, y: 0.22814378, z: 0.14313602}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &6537046695399868325
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6584675463413948719}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea67a82bb869b11468137f4c39d89f75, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Interaction.HighlightEffect
+  renderers: []
+  settings: {fileID: 0}
+  widthScale: 1
+  cornerSmoothing: -1
+--- !u!114 &6574817182642740005
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6584675463413948719}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 942e035bdae6cf648bdf14d417f6cc5f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Interaction.RecallSpot
+  item: {fileID: 1408144804410092995}
 --- !u!1 &6859558602664682260
 GameObject:
   m_ObjectHideFlags: 0
@@ -929,6 +1014,7 @@ MonoBehaviour:
   moveSeconds: 0.35
   openDescription: "\uC11C\uB78D\uBB38 \uC5F4\uAE30"
   closeDescription: "\uC11C\uB78D\uBB38 \uB2EB\uAE30"
+  firstOpenDescription: 
 --- !u!4 &1990476818340223474 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3337981614407731400, guid: 4feecb7023fc7964ca609aed61fa814b, type: 3}
@@ -1047,15 +1133,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8589016174574435364, guid: e702f0d6f65df0b448d30841b8434dfb, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.18892074
+      value: -0.3
       objectReference: {fileID: 0}
     - target: {fileID: 8589016174574435364, guid: e702f0d6f65df0b448d30841b8434dfb, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.28
+      value: 0.182
       objectReference: {fileID: 0}
     - target: {fileID: 8589016174574435364, guid: e702f0d6f65df0b448d30841b8434dfb, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0.19799995
+      value: 0.17
       objectReference: {fileID: 0}
     - target: {fileID: 8589016174574435364, guid: e702f0d6f65df0b448d30841b8434dfb, type: 3}
       propertyPath: m_LocalRotation.w
@@ -1090,6 +1176,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: e702f0d6f65df0b448d30841b8434dfb, type: 3}
+--- !u!114 &1408144804410092995 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4944890276951460535, guid: e702f0d6f65df0b448d30841b8434dfb, type: 3}
+  m_PrefabInstance: {fileID: 6275057706715146100}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c7ab27d0ca47b340a0a9002726c74e6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CinemaRush.Interaction.ReturnOnNewDay
 --- !u!4 &2316867849186089808 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8589016174574435364, guid: e702f0d6f65df0b448d30841b8434dfb, type: 3}
