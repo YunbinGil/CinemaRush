@@ -21,9 +21,12 @@ MonoBehaviour:
     label: "\uC18C\uB9AC"
   requestAfter: 10
   deadlineAfter: 50
-  normalTemperature: {x: 22, y: 24}
+  normalTemperature: {x: 22, y: 25}
   coldTemperature: {x: 18, y: 20}
   hotTemperature: {x: 26.5, y: 27.5}
+  defaultSetTemperature: 23
+  setTemperatureRange: {x: 16, y: 30}
+  confirmSeconds: 1.5
   noiseClip: {fileID: 8300000, guid: 567f0db21179f8944981910c60bfb18b, type: 3}
   noiseVolume: 0.6
   laserRange: 15

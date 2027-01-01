@@ -32,6 +32,8 @@ namespace CinemaRush.UI
             public Button missCheck;
             [Tooltip("누를 때마다 온도 → 화면 → 소리 → 모두 순서로 이상을 넣고 점검을 요청한다")]
             public Button anomaly;
+            [Tooltip("온도 이상을 넣고 맞게 보고한 것으로 해 온도조절기를 바로 푼다")]
+            public Button temperature;
             [Tooltip("상영 중으로 맞추고 영사기를 고장 낸다")]
             public Button fault;
             [Tooltip("영사 고장을 제한 시각으로 넘겨 방치한 것으로 만든다")]
@@ -223,6 +225,7 @@ namespace CinemaRush.UI
                 Bind(roomButtons[i].requestCheck, () => ShowCheck(room, checks.DebugRequest(room), "점검 요청"));
                 Bind(roomButtons[i].missCheck, () => ShowCheck(room, checks.DebugMiss(room), "점검 놓침"));
                 Bind(roomButtons[i].anomaly, () => NextAnomaly(room));
+                Bind(roomButtons[i].temperature, () => TemperatureAnomaly(room));
                 Bind(roomButtons[i].fault, () => ShowFault(room, incidents.DebugFault(room), "영사 고장"));
                 Bind(roomButtons[i].mess, () =>
                 {
@@ -334,6 +337,20 @@ namespace CinemaRush.UI
             };
             var (kind, name) = kinds[anomalyStep++ % kinds.Length];
             ShowCheck(room, checks.DebugAnomaly(room, kind), name);
+        }
+
+        private void TemperatureAnomaly(int room)
+        {
+            var target = screening.Rooms[room];
+            if (checks.NeedsFix(target, CheckKind.Temperature))
+            {
+                ShowCheck(room, true, "이미 온도 조절 중");
+                return;
+            }
+            bool done = checks.DebugAnomaly(room, CheckKind.Temperature);
+            if (done) checks.DebugReport(screening.Current(room));
+            // 가 보고 아직 보고하지 않은 다른 점검이 있으면 보고를 대신하지 않는다.
+            ShowCheck(room, done, checks.NeedsFix(target, CheckKind.Temperature) ? "온도 이상 (보고 완료)" : "다른 관을 먼저 보고해야 함");
         }
 
         private void ShowFault(int room, bool done, string result)

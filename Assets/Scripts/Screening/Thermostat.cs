@@ -6,8 +6,8 @@ namespace CinemaRush.Screening
 {
     /// <summary>
     /// 콘솔실 벽의 관별 에어컨 온도조절기. ▲▼(<see cref="ThermostatButton"/>)로 설정 온도를 바꾼다.
-    /// 온도 이상을 맞게 보고하면 실내 온도가 뜨고, 설정 온도를 평소 범위로 맞추면 관 온도가 돌아온다.
-    /// 보고 전에는 실내 온도를 감춰 콘솔실에서 답을 알 수 없게 한다.
+    /// 온도 이상을 맞게 보고하면 실내 온도가 뜨고 버튼이 풀린다. 누르기를 멈추고 잠깐 지나면 관 온도가 설정 온도를 따라가며,
+    /// 평소 범위면 조절이 끝난다. 보고 전에는 실내 온도를 감춰 콘솔실에서 답을 알 수 없게 한다.
     /// </summary>
     public class Thermostat : MonoBehaviour
     {
@@ -25,8 +25,11 @@ namespace CinemaRush.Screening
         private int setTemperature;
         private bool pending;
         private float doneLeft;
+        private float confirmLeft;
 
         public ScreenRoom Room => room;
+        /// <summary>조절해야 하는 때에만 버튼이 눌린다.</summary>
+        public bool CanAdjust => pending;
 
         private void Start()
         {
@@ -35,18 +38,15 @@ namespace CinemaRush.Screening
             roomReading.text = Hidden;
         }
 
-        /// <summary>설정 온도를 바꾼다. 조절해야 하는 때에 평소 범위에 들면 관 온도가 따라온다.</summary>
+        /// <summary>설정 온도를 바꾼다. 관 온도에는 누르기를 멈춘 뒤 반영한다.</summary>
         public void Adjust(int step)
         {
+            if (!CanAdjust) return;
+
             var settings = checks.Settings;
             setTemperature = Mathf.Clamp(setTemperature + step, settings.MinSetTemperature, settings.MaxSetTemperature);
             ShowSet();
-            if (!pending || !checks.FixTemperature(room, setTemperature)) return;
-
-            pending = false;
-            doneLeft = doneSeconds;
-            Show(room.Temperature);
-            roomReading.enabled = true;
+            confirmLeft = settings.ConfirmSeconds;
         }
 
         private void Update()
@@ -56,6 +56,7 @@ namespace CinemaRush.Screening
             {
                 pending = needs;
                 doneLeft = 0f;
+                confirmLeft = 0f;
                 roomReading.enabled = true;
                 if (needs)
                 {
@@ -67,12 +68,30 @@ namespace CinemaRush.Screening
                 else roomReading.text = Hidden;
             }
 
+            if (confirmLeft > 0f)
+            {
+                confirmLeft -= Time.deltaTime;
+                if (confirmLeft <= 0f) Confirm();
+            }
+
             if (pending) roomReading.enabled = Mathf.Repeat(Time.time, blinkSeconds * 2f) < blinkSeconds * 1.4f;
             else if (doneLeft > 0f)
             {
                 doneLeft -= Time.deltaTime;
                 if (doneLeft <= 0f) roomReading.text = Hidden;
             }
+        }
+
+        // 평소 범위를 벗어난 값이면 관 온도만 바뀌고 계속 깜빡인다.
+        private void Confirm()
+        {
+            bool done = checks.FixTemperature(room, setTemperature);
+            Show(room.Temperature);
+            if (!done) return;
+
+            pending = false;
+            doneLeft = doneSeconds;
+            roomReading.enabled = true;
         }
 
         private void Show(float temperature) => roomReading.text = temperature.ToString("0.0");
