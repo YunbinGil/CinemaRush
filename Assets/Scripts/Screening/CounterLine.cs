@@ -27,15 +27,17 @@ namespace CinemaRush.Screening
         public bool IsFront(Customer customer) => line.Count > 0 && line[0].customer == customer;
 
         // 떠났거나, 따라나섰거나, 입장 줄로 간 손님은 빼고 뒷사람을 당긴다.
+        // 같은 프레임에 여럿이 떠날 수 있으므로 모두 뺀 뒤에 당긴다. 먼저 당기면 떠나는 뒷사람이 다시 줄에 선다.
         private void Update()
         {
-            for (int i = 0; i < line.Count; i++)
+            int moved = line.Count;
+            for (int i = line.Count - 1; i >= 0; i--)
             {
                 if (Standing(line[i].customer)) continue;
                 line.RemoveAt(i);
-                for (int next = i; next < line.Count; next++) Stand(next);
-                i--;
+                moved = i;
             }
+            for (int i = moved; i < line.Count; i++) Stand(i);
         }
 
         private static bool Standing(Customer customer) =>
