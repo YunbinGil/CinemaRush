@@ -13,6 +13,7 @@ namespace CinemaRush.Screening
     /// <summary>
     /// 음료 맛이 이상하다는 손님 한 명을 맡는다. 말에 맞는 통을 갈아 끼우고(<see cref="RefillSlot"/>) 새 탄산 컵을 건네면 끝난다.
     /// 한 번에 한 명만 온다.
+    /// 통·컵·뚜껑이 없어 해결할 수 없으면 오지 않고, 온 뒤에 그렇게 되면 불이익 없이 돌아간다.
     /// </summary>
     public class DrinkComplaintManager : MonoBehaviour
     {
@@ -38,6 +39,8 @@ namespace CinemaRush.Screening
         private bool replaced;
         private float patienceLeft;
         private float repeatIn;
+        private float checkIn;
+        private readonly List<RefillSlot> servable = new List<RefillSlot>();
 
         /// <summary>켜면 저절로 오지 않는다(튜토리얼).</summary>
         public bool RandomSuspended { get; set; }
@@ -60,6 +63,8 @@ namespace CinemaRush.Screening
         {
             TickPlans();
 
+            if (phase != Phase.None && timeManager.IsRunning) TickSupplies();
+
             if (phase == Phase.Coming && customer.State == CustomerState.Waiting && counterLine.IsFront(customer)) Arrive();
             else if (phase == Phase.Waiting) TickWaiting();
         }
@@ -68,8 +73,7 @@ namespace CinemaRush.Screening
         public bool DebugCall()
         {
             if (phase != Phase.None || gameManager.State != DayState.Open) return false;
-            Begin();
-            return true;
+            return Begin();
         }
 
         private void HandleStarted(ScreeningSession started)
@@ -90,15 +94,57 @@ namespace CinemaRush.Screening
             due.Clear();
         }
 
-        private void Begin()
+        // 지금 해결할 수 있는 통이 없으면 아무도 부르지 않고 false.
+        private bool Begin()
         {
+            if (!HasNewCup()) return false;
+            servable.Clear();
+            foreach (var slot in slots)
+                if (HasUnit(slot)) servable.Add(slot);
+            if (servable.Count == 0) return false;
+
             phase = Phase.Coming;
-            wanted = slots[Random.Range(0, slots.Length)].Type;
+            wanted = servable[Random.Range(0, servable.Count)].Type;
             replaced = false;
+            checkIn = ComplaintSupplies.CheckSeconds;
             patienceLeft = settings.PatienceSeconds;
             customer = spawner.Rent();
             customer.Hold(MakeCup(), cup: true);
             counterLine.Join(customer, () => patienceLeft / settings.PatienceSeconds);
+            return true;
+        }
+
+        // 뚜껑 덮은 탄산 컵이 있거나, 컵과 뚜껑이 모두 남아 있는지.
+        private bool HasNewCup() =>
+            ComplaintSupplies.AnyOut(pickup => pickup.Item == settings.Soda)
+            || (ComplaintSupplies.InStock(settings.Cup) || ComplaintSupplies.AnyOut(pickup => pickup.Item == settings.Cup))
+            && (ComplaintSupplies.InStock(settings.Lid) || ComplaintSupplies.AnyOut(pickup => pickup.Item == settings.Lid));
+
+        // 끼우는 통은 다 끼울 때까지 재고에서 이미 빠져 있으므로 교체 중인 것도 친다. 여분 통은 재고 수에 든다.
+        private static bool CanSwap(RefillSlot slot, ItemData unit) => slot.Swapping || ComplaintSupplies.InStock(unit);
+
+        private bool HasUnit(RefillSlot slot) => CanSwap(slot, settings.Unit(slot.Type));
+
+        private void TickSupplies()
+        {
+            checkIn -= Time.deltaTime;
+            if (checkIn > 0f) return;
+            checkIn = ComplaintSupplies.CheckSeconds;
+
+            bool unit = replaced;
+            foreach (var slot in slots)
+                if (slot.Type == wanted) unit |= HasUnit(slot);
+            if (!unit || !HasNewCup()) Dismiss(settings.UnavailableLine);
+        }
+
+        // 해결할 수 없게 된 손님은 평점과 정산에 남기지 않고 돌려보낸다.
+        private void Dismiss(string line)
+        {
+            var leaving = customer;
+            Forget();
+            leaving.CancelAwait();
+            spawner.SendOut(leaving);
+            leaving.Say(line, settings.LineSeconds);
         }
 
         // 보여 주기만 하는 컵. 조준하거나 주울 수 없게 충돌체와 물리를 끈다.

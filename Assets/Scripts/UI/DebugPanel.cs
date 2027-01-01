@@ -197,7 +197,7 @@ namespace CinemaRush.UI
             Bind(callLostButton, () => ShowRude(lostCustomers.DebugCall(), "길 잃은 손님이 오는 중", "앉은 손님이 있는 상영이 없음"));
             Bind(callTicketButton, () => ShowRude(ticketCustomers.DebugCall(), "표 손님이 오는 중", "영업 중이 아니거나 살 수 있는 표가 없음"));
             Bind(callPopcornButton, () => ShowRude(popcornComplaints.DebugCall(), "팝콘 손님이 오는 중", "영업 중이 아니거나 이미 와 있음"));
-            Bind(callDrinkButton, () => ShowRude(drinkComplaints.DebugCall(), "음료 손님이 오는 중", "영업 중이 아니거나 이미 와 있음"));
+            Bind(callDrinkButton, () => ShowRude(drinkComplaints.DebugCall(), "음료 손님이 오는 중", "영업 중이 아니거나 이미 와 있거나 재고 없음"));
             Bind(adultEntryButton, StartAdult);
             Bind(visitorKindButton, NextVisitorKind);
             for (int i = 0; i < callRudeButtons.Length; i++)
