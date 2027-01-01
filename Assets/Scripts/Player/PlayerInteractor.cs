@@ -134,6 +134,9 @@ namespace CinemaRush.Player
                 return;
             }
 
+            // 퍼담기·붓기 동작 중에는 어떤 조작도 받지 않는다. 슬롯을 바꾸거나 통을 내려놓으면 동작이 건너뛰어진다.
+            if (hands.IsBusy) return;
+
             // 손이 직접 처리하는 키: 대상이 없어도 동작한다.
             if (swapAction.WasPressedThisFrame()) hands.Swap();
             // [T]는 조준한 대상(쓰레기통)이 먼저 받고, 아니면 던진다.

@@ -12,7 +12,7 @@ namespace CinemaRush.Kitchen
     /// 한 번 퍼담을 때마다 구역에 따라 1/횟수 만큼 차고, 가득 차면 팝콘통이 완성된다.
     /// 통 안의 팝콘은 담긴 양에 맞춰 올라오는 윗면을 알갱이(<see cref="PopcornPiece"/>)로 덮어 보여 준다. 줍기·내려놓기는 <see cref="ItemPickup"/>이 맡는다.
     /// </summary>
-    public class PopcornBucket : MonoBehaviour, ICarryable
+    public class PopcornBucket : MonoBehaviour, ICarryable, IHeldBusy
     {
         [SerializeField] private BucketSize size = BucketSize.Large;
         [Tooltip("가득 차면 이 품목(주문 메뉴)이 된다. 비워 두면 통 그대로")]
@@ -94,9 +94,9 @@ namespace CinemaRush.Kitchen
         {
             if (filledItem == null) return;
             if (TryGetComponent(out ItemPickup pickup)) pickup.SetItem(filledItem);
-            var hands = GetComponentInParent<PlayerHands>();
-            if (hands != null && hands.HasMainItem && hands.Inventory.MainSlot.View == gameObject)
-                hands.ChangeMainData(filledItem);
+            // 서브 슬롯으로 옮겨져 꺼진 상태일 수도 있다.
+            var hands = GetComponentInParent<PlayerHands>(true);
+            if (hands != null) hands.ChangeData(gameObject, filledItem);
         }
 
         public void Empty()

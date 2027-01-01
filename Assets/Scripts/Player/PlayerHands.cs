@@ -50,6 +50,9 @@ namespace CinemaRush.Player
         public bool HasMainItem => Inventory.MainSlot != null;
         public bool CanPickUp => Inventory.HasFreeSlot;
 
+        /// <summary>손에 든 물건이 동작 중인지(퍼담기, 붓기).</summary>
+        public bool IsBusy => HasMainItem && Inventory.MainSlot.View.TryGetComponent(out IHeldBusy held) && held.IsBusy;
+
         /// <summary>메인 슬롯 물건을 자세히 보는 중인지. 실제 검사 UI·애니메이션은 이후 이슈에서 이 값을 본다.</summary>
         public bool IsInspecting { get; private set; }
         public event Action<bool> InspectChanged;
@@ -118,9 +121,14 @@ namespace CinemaRush.Player
         /// <summary>손의 메인 오브젝트는 그대로 두고 품목만 바꾼다.</summary>
         public void ChangeMainData(ItemData data)
         {
-            if (!HasMainItem) return;
-            EndInspect();
-            Inventory.ReplaceMain(new ItemInstance(data, Inventory.MainSlot.View));
+            if (HasMainItem) ChangeData(Inventory.MainSlot.View, data);
+        }
+
+        /// <summary>어느 슬롯에 있든 <paramref name="view"/>의 품목만 바꾼다. 들고 있지 않으면 아무것도 하지 않는다.</summary>
+        public void ChangeData(GameObject view, ItemData data)
+        {
+            if (Inventory.MainSlot?.View == view) EndInspect();
+            Inventory.Replace(new ItemInstance(data, view));
         }
 
         /// <summary>화면을 크게 볼 때처럼 손에 든 물건을 잠시 가린다.</summary>
