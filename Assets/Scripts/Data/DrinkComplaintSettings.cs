@@ -19,6 +19,11 @@ namespace CinemaRush.Data
         [SerializeField] private Sprite icon;
         [Tooltip("손님이 들고 오고, 교체 뒤에 새로 건넬 음료")]
         [SerializeField] private ItemData soda;
+        [Tooltip("새 탄산 컵을 만드는 데 드는 빈 컵과 뚜껑")]
+        [SerializeField] private ItemData cup;
+        [SerializeField] private ItemData lid;
+        [Tooltip("갈아 끼우는 시럽 상자·탄산통(종류 순)")]
+        [SerializeField] private ItemData[] units;
 
         [Header("손님 대사(시럽·탄산통 종류 순)")]
         [SerializeField] private string[] complaintLines =
@@ -29,6 +34,8 @@ namespace CinemaRush.Data
         [SerializeField] private string prompt = "새 탄산 컵 건네기";
         [SerializeField] private string thanksLine = "감사합니다!";
         [SerializeField] private string giveUpLine = "됐어요. 그냥 갈게요.";
+        [Tooltip("재고가 떨어져 해결할 수 없을 때")]
+        [SerializeField] private string unavailableLine = "안 되나 보네요. 그냥 갈게요.";
 
         [Header("교체 자리 안내")]
         [SerializeField] private string swapPrompt = "통 교체";
@@ -42,10 +49,14 @@ namespace CinemaRush.Data
         public float RepeatSeconds => repeatSeconds;
         public Sprite Icon => icon;
         public ItemData Soda => soda;
+        public ItemData Cup => cup;
+        public ItemData Lid => lid;
+        public ItemData Unit(RefillType type) => units[(int)type];
         public string ComplaintLine(RefillType type) => complaintLines[(int)type];
         public string Prompt => prompt;
         public string ThanksLine => thanksLine;
         public string GiveUpLine => giveUpLine;
+        public string UnavailableLine => unavailableLine;
         public string SwapPrompt => swapPrompt;
         public string SwappingText => swappingText;
         public string WrongUnitText => wrongUnitText;
