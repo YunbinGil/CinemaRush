@@ -13,7 +13,7 @@ namespace CinemaRush.Intro
     /// 출근 기계 화면. 대기 화면, 캐릭터 고르기, 닉네임 정하기를 바꿔 띄운다.
     /// 오브젝트·스타일은 씬에 두고 여기서는 내용과 표시 여부만 바꾼다.
     /// </summary>
-    public class AttendanceUI : MonoBehaviour
+    public class AttendanceUI : MonoBehaviour, ITextPreprocessor
     {
         [SerializeField] private PlayerCharacterSet characters;
         [SerializeField] private MonitorZoomView zoomView;
@@ -56,7 +56,13 @@ namespace CinemaRush.Intro
             nameInput.onSubmit.AddListener(_ => Confirm());
             nameInput.onValueChanged.AddListener(Preview);
             nameInput.characterLimit = characters.MaxNicknameLength;
+            nameInput.textComponent.textPreprocessor = this;
         }
+
+        // characterLimit은 확정된 글자만 막고, 조합 중인 글자는 입력창이 덧붙여 그린다.
+        // 글자 수가 다 찼으면 확정된 글자만 보여 준다. 끝의 폭 없는 공백은 입력창이 커서 자리로 쓴다.
+        string ITextPreprocessor.PreprocessText(string shown) =>
+            nameInput.text.Length < characters.MaxNicknameLength ? shown : nameInput.text + "\u200B";
 
         private void Start()
         {
@@ -68,6 +74,15 @@ namespace CinemaRush.Intro
         private void Update()
         {
             if (!idlePanel.activeSelf && !MonitorZoomView.IsOpen) ShowIdle();
+        }
+
+        // 글자 수가 다 찼는데 조합이 시작되면 취소한다. 숨기기만 하면 IME에 남은 글자가 지우기 키를 먼저 받는다.
+        // 선택한 글자를 덮어쓰는 조합은 두어야 해서, 입력창이 선택 영역을 지운 뒤인 LateUpdate에서 본다.
+        private void LateUpdate()
+        {
+            if (!nameInput.isFocused || nameInput.text.Length < characters.MaxNicknameLength) return;
+            if (nameInput.selectionAnchorPosition != nameInput.selectionFocusPosition) return;
+            if (Input.compositionString.Length > 0) ImeComposition.Cancel();
         }
 
         /// <summary>캐릭터 고르기부터 시작한다. 명찰을 받은 뒤에는 대기 화면만 보여 준다.</summary>
