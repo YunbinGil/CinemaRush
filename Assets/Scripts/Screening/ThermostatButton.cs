@@ -19,7 +19,7 @@ namespace CinemaRush.Screening
         public string Description => description;
         public HighlightEffect Highlight => highlight != null ? highlight : (highlight = GetComponent<HighlightEffect>());
 
-        public bool CanInteract(PlayerHands hands) => true;
+        public bool CanInteract(PlayerHands hands) => thermostat.CanAdjust;
 
         public bool Interact(PlayerInteractor player, InteractKey key)
         {

@@ -43,7 +43,7 @@ namespace CinemaRush.Data
 
         [Header("온도 (℃)")]
         [Tooltip("평소 상영관 온도의 최솟값과 최댓값")]
-        [SerializeField] private Vector2 normalTemperature = new Vector2(22f, 24f);
+        [SerializeField] private Vector2 normalTemperature = new Vector2(22f, 25f);
         [Tooltip("너무 추울 때의 최솟값과 최댓값")]
         [SerializeField] private Vector2 coldTemperature = new Vector2(18f, 20f);
         [Tooltip("너무 더울 때의 최솟값과 최댓값")]
@@ -54,6 +54,9 @@ namespace CinemaRush.Data
         [SerializeField] private int defaultSetTemperature = 23;
         [Tooltip("▲▼로 고를 수 있는 최솟값과 최댓값")]
         [SerializeField] private Vector2Int setTemperatureRange = new Vector2Int(16, 30);
+
+        [Tooltip("▲▼를 마지막으로 누른 뒤 관 온도에 반영하기까지의 시간(초)")]
+        [SerializeField, Min(0.1f)] private float confirmSeconds = 1.5f;
 
         [Header("소리 이상")]
         [Tooltip("이상이 있는 관에서 반복해 나는 소리. 이 소리가 들리면 보고해야 한다")]
@@ -78,6 +81,7 @@ namespace CinemaRush.Data
         public int DefaultSetTemperature => defaultSetTemperature;
         public int MinSetTemperature => setTemperatureRange.x;
         public int MaxSetTemperature => setTemperatureRange.y;
+        public float ConfirmSeconds => confirmSeconds;
         public AudioClip NoiseClip => noiseClip;
 
         /// <summary>평소 온도 범위 안인지.</summary>

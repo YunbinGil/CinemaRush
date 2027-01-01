@@ -29,6 +29,7 @@ namespace CinemaRush.EditorTools
         private const string BoardName = "ReportBoard";
         private const string PanelName = "AirConditionerPanel";
         private const string AnomalyButtonName = "Anomaly";
+        private const string TemperatureButtonName = "TemperatureAnomaly";
         private const float Width = 340f, Height = 430f;
         private const float BoxX = 272f;
         private static readonly float[] RowY = { 268f, 212f, 156f, 100f };
@@ -199,6 +200,34 @@ namespace CinemaRush.EditorTools
                 var room = (ScreenRoom)new SerializedObject(rooms[i]).FindProperty("room").objectReferenceValue;
                 BuildThermostat(panel.transform, i + 1, (i - (rooms.Count - 1) * 0.5f) * 0.49f, room, checks);
             }
+            BuildRecommendedSign(panel.transform, checks);
+        }
+
+        // 조절기 두 대 위에 걸친 권장 온도 표지.
+        private static void BuildRecommendedSign(Transform parent, ScreeningCheckManager checks)
+        {
+            const string name = "RecommendedSign";
+            var old = parent.Find(name);
+            if (old != null) Object.DestroyImmediate(old.gameObject);
+            ToolBuilder.MaterialNames[CaseWhite] = "Tool_White";
+            ToolBuilder.MaterialNames[CaseRim] = "Tool_Rim";
+
+            var root = new GameObject(name);
+            root.transform.SetParent(parent, false);
+            root.transform.localPosition = new Vector3(0f, 0.32f, 0f);
+
+            var model = new LowPolyModel();
+            ToolBuilder.Loft(model, CaseRim, true, true, Face(0f, 0f, 0.95f, 0.13f, 0.025f, 0f), Face(0f, 0f, 0.95f, 0.13f, 0.025f, -0.02f));
+            ToolBuilder.Loft(model, CaseWhite, false, true, Face(0f, 0f, 0.94f, 0.12f, 0.022f, -0.02f), Face(0f, 0f, 0.92f, 0.1f, 0.016f, -0.03f));
+            ToolBuilder.Visual(root.transform, name, model);
+
+            var label = Reading(root.transform, "Label", "권장 온도 22~25℃", Vector3.zero, 0.65f, 0.9f);
+            label.transform.localPosition = new Vector3(0f, 0f, -0.032f);
+
+            var so = new SerializedObject(root.AddComponent<RecommendedTemperatureSign>());
+            Ui.Set(so, "checks", checks);
+            Ui.Set(so, "label", label);
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static void BuildThermostat(Transform parent, int number, float x, ScreenRoom room,
@@ -475,6 +504,28 @@ namespace CinemaRush.EditorTools
                 var label = button.GetComponentInChildren<TMP_Text>(true);
                 label.text = "이상 넣기";
                 room.FindPropertyRelative("anomaly").objectReferenceValue = button;
+            }
+            so.ApplyModifiedProperties();
+            BuildTemperatureButtons();
+        }
+
+        private static void BuildTemperatureButtons()
+        {
+            var so = new SerializedObject(Ui.Find<DebugPanel>());
+            var rooms = so.FindProperty("roomButtons");
+            for (int i = 0; i < rooms.arraySize; i++)
+            {
+                var room = rooms.GetArrayElementAtIndex(i);
+                var source = (Button)room.FindPropertyRelative("anomaly").objectReferenceValue;
+                if (source == null) continue;
+                var old = source.transform.parent.Find(TemperatureButtonName + (i + 1));
+                if (old != null) Object.DestroyImmediate(old.gameObject);
+
+                var button = Object.Instantiate(source, source.transform.parent);
+                button.name = TemperatureButtonName + (i + 1);
+                button.transform.SetSiblingIndex(source.transform.GetSiblingIndex() + 1);
+                button.GetComponentInChildren<TMP_Text>(true).text = "온도 이상";
+                room.FindPropertyRelative("temperature").objectReferenceValue = button;
             }
             so.ApplyModifiedProperties();
         }

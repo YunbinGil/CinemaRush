@@ -147,13 +147,13 @@ namespace CinemaRush.Screening
             return false;
         }
 
-        /// <summary>설정 온도가 평소 범위면 관 온도를 거기에 맞춘다. 고칠 것이 없거나 범위 밖이면 false.</summary>
+        /// <summary>고칠 것이 있으면 관 온도를 설정 온도에 맞춘다. 평소 범위여서 다 고쳤으면 true.</summary>
         public bool FixTemperature(ScreenRoom room, float temperature)
         {
-            if (!settings.IsNormalTemperature(temperature) || !Fix(room, CheckKind.Temperature)) return false;
+            if (!NeedsFix(room, CheckKind.Temperature)) return false;
 
             room.Temperature = temperature;
-            return true;
+            return settings.IsNormalTemperature(temperature) && Fix(room, CheckKind.Temperature);
         }
 
         /// <summary>콘솔실에서 고친다. 고칠 것이 없으면 false.</summary>
