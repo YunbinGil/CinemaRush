@@ -12,6 +12,7 @@ namespace CinemaRush.Screening
 {
     /// <summary>
     /// 팝콘이 눅눅하다며 바꿔 달라는 손님 한 명을 맡는다. 말한 크기의 팝콘통을 새로 퍼 담아 건네면 끝난다.
+    /// 오리지널 팝콘만 쓴다. 다른 맛을 추가할 때는 남은 팝콘을 세는 곳(<see cref="CanServe"/>)에서 그 맛의 팝퍼기와 통을 빼야 한다.
     /// 한 번에 한 명만 온다.
     /// 통이나 옥수수가 없어 해결할 수 없으면 오지 않고, 온 뒤에 그렇게 되면 불이익 없이 돌아간다.
     /// </summary>
@@ -119,8 +120,9 @@ namespace CinemaRush.Screening
             bool full = ComplaintSupplies.AnyOut(pickup =>
             {
                 if (!pickup.TryGetComponent(out PopcornBucket bucket) || bucket.Size != size) return false;
+                if (bucket.IsFilled) return pickup.Item == settings.Popcorn(size);
                 most = Mathf.Max(most, bucket.Fill);
-                return bucket.IsFilled;
+                return false;
             });
             if (full) return true;
             if (most < 0f) return false;
@@ -176,10 +178,11 @@ namespace CinemaRush.Screening
             customer.Say(wanted == BucketSize.Large ? settings.LargeLine : settings.RegularLine, settings.LineSeconds);
         }
 
-        // 말한 크기로 가득 담은 통을 들고 있는지.
+        // 말한 크기의 오리지널 팝콘을 들고 있는지.
         private bool HoldsWanted(PlayerHands holder) =>
-            holder.HasMainItem && holder.Inventory.MainSlot.View.TryGetComponent(out PopcornBucket bucket)
-            && bucket.Size == wanted && bucket.IsFilled && !bucket.IsBusy;
+            holder.HasMainItem && holder.Inventory.MainSlot.Data == settings.Popcorn(wanted)
+            && holder.Inventory.MainSlot.View.TryGetComponent(out PopcornBucket bucket)
+            && bucket.IsFilled && !bucket.IsBusy;
 
         private void Receive(PlayerHands holder)
         {

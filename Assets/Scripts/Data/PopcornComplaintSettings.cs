@@ -21,6 +21,9 @@ namespace CinemaRush.Data
         [SerializeField] private ItemData regularBucket;
         [Tooltip("새 팝콘을 튀기는 데 드는 옥수수")]
         [SerializeField] private ItemData corn;
+        [Tooltip("받아 주는 팝콘. 맛이 늘어도 이 이벤트는 오리지널만 쓴다")]
+        [SerializeField] private ItemData largePopcorn;
+        [SerializeField] private ItemData regularPopcorn;
 
         [Header("대사")]
         [SerializeField] private string prompt = "새 팝콘 건네기";
@@ -39,6 +42,7 @@ namespace CinemaRush.Data
         public ItemData LargeBucket => largeBucket;
         public ItemData RegularBucket => regularBucket;
         public ItemData Corn => corn;
+        public ItemData Popcorn(BucketSize size) => size == BucketSize.Large ? largePopcorn : regularPopcorn;
         public string Prompt => prompt;
         public string LargeLine => largeLine;
         public string RegularLine => regularLine;
