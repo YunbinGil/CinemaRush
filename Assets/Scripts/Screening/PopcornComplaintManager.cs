@@ -13,10 +13,14 @@ namespace CinemaRush.Screening
     /// <summary>
     /// 팝콘이 눅눅하다며 바꿔 달라는 손님 한 명을 맡는다. 말한 크기의 팝콘통을 새로 퍼 담아 건네면 끝난다.
     /// 한 번에 한 명만 온다.
+    /// 통이나 옥수수가 없어 해결할 수 없으면 오지 않고, 온 뒤에 그렇게 되면 불이익 없이 돌아간다.
     /// </summary>
     public class PopcornComplaintManager : MonoBehaviour
     {
         private enum Phase { None, Coming, Waiting }
+
+        // 퍼담고 남는 몇 알의 계산 오차(통 수).
+        private const float Tolerance = 0.02f;
 
         [SerializeField] private PopcornComplaintSettings settings;
         [SerializeField] private BalanceTable balance;
@@ -36,6 +40,8 @@ namespace CinemaRush.Screening
         private BucketSize wanted;
         private float patienceLeft;
         private float repeatIn;
+        private float checkIn;
+        private readonly List<BucketSize> servable = new List<BucketSize>();
 
         /// <summary>켜면 저절로 오지 않는다(튜토리얼).</summary>
         public bool RandomSuspended { get; set; }
@@ -56,6 +62,8 @@ namespace CinemaRush.Screening
         {
             TickPlans();
 
+            if (phase != Phase.None && timeManager.IsRunning) TickSupplies();
+
             if (phase == Phase.Coming && customer.State == CustomerState.Waiting && counterLine.IsFront(customer)) Arrive();
             else if (phase == Phase.Waiting) TickWaiting();
         }
@@ -64,8 +72,7 @@ namespace CinemaRush.Screening
         public bool DebugCall()
         {
             if (phase != Phase.None || gameManager.State != DayState.Open) return false;
-            Begin();
-            return true;
+            return Begin();
         }
 
         private void HandleStarted(ScreeningSession started)
@@ -86,14 +93,62 @@ namespace CinemaRush.Screening
             due.Clear();
         }
 
-        private void Begin()
+        // 지금 해결할 수 있는 크기가 없으면 아무도 부르지 않고 false.
+        private bool Begin()
         {
+            servable.Clear();
+            if (CanServe(BucketSize.Large)) servable.Add(BucketSize.Large);
+            if (CanServe(BucketSize.Regular)) servable.Add(BucketSize.Regular);
+            if (servable.Count == 0) return false;
+
             phase = Phase.Coming;
-            wanted = Random.value < 0.5f ? BucketSize.Large : BucketSize.Regular;
+            wanted = servable[Random.Range(0, servable.Count)];
+            checkIn = ComplaintSupplies.CheckSeconds;
             patienceLeft = settings.PatienceSeconds;
             customer = spawner.Rent();
             customer.Hold(MakeSoggy());
             counterLine.Join(customer, () => patienceLeft / settings.PatienceSeconds);
+            return true;
+        }
+
+        // 이미 가득 담은 통이 있거나, 담을 통과 채울 팝콘(또는 새로 튀길 옥수수)이 남아 있는지.
+        private bool CanServe(BucketSize size)
+        {
+            // 가장 많이 담긴 통. 없고 재고도 없으면 -1.
+            float most = ComplaintSupplies.InStock(size == BucketSize.Large ? settings.LargeBucket : settings.RegularBucket) ? 0f : -1f;
+            bool full = ComplaintSupplies.AnyOut(pickup =>
+            {
+                if (!pickup.TryGetComponent(out PopcornBucket bucket) || bucket.Size != size) return false;
+                most = Mathf.Max(most, bucket.Fill);
+                return bucket.IsFilled;
+            });
+            if (full) return true;
+            if (most < 0f) return false;
+
+            if (ComplaintSupplies.InStock(settings.Corn)
+                || ComplaintSupplies.AnyOut(pickup => pickup.TryGetComponent(out CornCup cup) && cup.Points > 0)) return true;
+
+            float left = 0f;
+            foreach (var popper in FindObjectsByType<Popper>()) left += popper.BucketsLeft(size);
+            return left >= 1f - most - Tolerance;
+        }
+
+        private void TickSupplies()
+        {
+            checkIn -= Time.deltaTime;
+            if (checkIn > 0f) return;
+            checkIn = ComplaintSupplies.CheckSeconds;
+            if (!CanServe(wanted)) Dismiss(settings.UnavailableLine);
+        }
+
+        // 해결할 수 없게 된 손님은 평점과 정산에 남기지 않고 돌려보낸다.
+        private void Dismiss(string line)
+        {
+            var leaving = customer;
+            Forget();
+            leaving.CancelAwait();
+            spawner.SendOut(leaving);
+            leaving.Say(line, settings.LineSeconds);
         }
 
         // 보여 주기만 하는 가득 찬 통. 조준하거나 주울 수 없게 충돌체와 물리를 끈다.

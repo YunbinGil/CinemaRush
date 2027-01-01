@@ -19,6 +19,8 @@ namespace CinemaRush.Data
         [Tooltip("손님이 들고 오는 눅눅한 팝콘통")]
         [SerializeField] private ItemData largeBucket;
         [SerializeField] private ItemData regularBucket;
+        [Tooltip("새 팝콘을 튀기는 데 드는 옥수수")]
+        [SerializeField] private ItemData corn;
 
         [Header("대사")]
         [SerializeField] private string prompt = "새 팝콘 건네기";
@@ -26,6 +28,8 @@ namespace CinemaRush.Data
         [SerializeField] private string regularLine = "팝콘이 눅눅해요. 레귤러로 새로 주세요.";
         [SerializeField] private string thanksLine = "감사합니다!";
         [SerializeField] private string giveUpLine = "됐어요. 그냥 갈게요.";
+        [Tooltip("재고가 떨어져 해결할 수 없을 때")]
+        [SerializeField] private string unavailableLine = "새로 안 되나 보네요. 그냥 갈게요.";
 
         public Vector2 VisitWindow => visitWindow;
         public float PatienceSeconds => patienceSeconds;
@@ -34,10 +38,12 @@ namespace CinemaRush.Data
         public Sprite Icon => icon;
         public ItemData LargeBucket => largeBucket;
         public ItemData RegularBucket => regularBucket;
+        public ItemData Corn => corn;
         public string Prompt => prompt;
         public string LargeLine => largeLine;
         public string RegularLine => regularLine;
         public string ThanksLine => thanksLine;
         public string GiveUpLine => giveUpLine;
+        public string UnavailableLine => unavailableLine;
     }
 }
