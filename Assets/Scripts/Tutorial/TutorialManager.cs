@@ -252,8 +252,8 @@ namespace CinemaRush.Tutorial
 
             var condition = Current.Condition;
             if (condition == null || condition.IsMet(context)) Advance();
-            // 치우거나 집어 들면 가리킬 대상이 달라진다.
-            else if (active == usherSequence) Refresh();
+            // 치우거나 집어 들거나 기계를 켜면 가리킬 대상이 달라진다.
+            else if (active == usherSequence || Current.SkipPoweredTargets) Refresh();
         }
 
         private void Refresh()
@@ -358,8 +358,16 @@ namespace CinemaRush.Tutorial
             {
                 if (target.Id != id) continue;
                 if (id == StaffDoorId && target.TryGetComponent(out CabinetDoors door) && door.OpenedOnce) continue;
+                if (Current.SkipPoweredTargets && IsPowered(target)) continue;
                 HighlightLoose(target.GetComponent<HighlightEffect>());
             }
+        }
+
+        // 튀김기처럼 예열을 거치는 기계는 누른 순간부터 켠 것으로 본다.
+        private static bool IsPowered(TutorialTarget target)
+        {
+            var state = target.GetComponentInParent<MachineReadyState>();
+            return state != null && (state.IsPoweredOn || state.IsWarmingUp);
         }
 
         // 이미 손에 든 것은 가리키지 않는다.

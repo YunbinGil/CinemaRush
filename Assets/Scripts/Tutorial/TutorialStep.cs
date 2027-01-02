@@ -51,6 +51,8 @@ namespace CinemaRush.Tutorial
         [SerializeField] private TextValue[] values = Array.Empty<TextValue>();
         [Tooltip("노란색으로 강조할 TutorialTarget id")]
         [SerializeField] private string[] highlights = Array.Empty<string>();
+        [Tooltip("켜졌거나 예열 중인 기계는 강조하지 않는다(전원을 켜라는 단계)")]
+        [SerializeField] private bool skipPoweredTargets;
         [SerializeField] private StepCondition condition;
         [Tooltip("이 단계가 시작될 때 튜토리얼 주문을 만든다")]
         [SerializeField] private bool createOrder;
@@ -65,6 +67,7 @@ namespace CinemaRush.Tutorial
 
         public string Id => id;
         public string[] Highlights => highlights;
+        public bool SkipPoweredTargets => skipPoweredTargets;
         public StepCondition Condition => condition;
         public bool CreateOrder => createOrder;
         public bool LockPopperSwitch => lockPopperSwitch;

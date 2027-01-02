@@ -20,6 +20,8 @@ MonoBehaviour:
   - soda
   - popper_power
   - fryer_power
+  - computer
+  skipPoweredTargets: 1
   condition: {fileID: 11400000, guid: 4142d75e2640cc440825f4e6ee370b6f, type: 2}
   createOrder: 0
   lockPopperSwitch: 0
