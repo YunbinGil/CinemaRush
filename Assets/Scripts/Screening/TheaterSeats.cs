@@ -10,15 +10,15 @@ namespace CinemaRush.Screening
 
         private void Awake() => Clear();
 
-        /// <summary>빈 좌석 하나를 무작위로 잡는다. 만석이면 false.</summary>
+        /// <summary>빈 좌석 하나를 무작위로 잡는다. 시트가 남은 좌석은 빼며, 잡을 자리가 없으면 false.</summary>
         public bool TryReserve(out Seat seat)
         {
             seat = null;
-            if (free.Count == 0) return false;
+            var open = free.FindAll(candidate => !candidate.HasSheet);
+            if (open.Count == 0) return false;
 
-            int index = Random.Range(0, free.Count);
-            seat = free[index];
-            free.RemoveAt(index);
+            seat = open[Random.Range(0, open.Count)];
+            free.Remove(seat);
             return true;
         }
 

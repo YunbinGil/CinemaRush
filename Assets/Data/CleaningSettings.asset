@@ -26,7 +26,7 @@ MonoBehaviour:
     seconds: 0.5
     offset: {x: 0, y: 0, z: 0.86}
   sheet: {fileID: 11400000, guid: 12fd6398895e47b41a52c8bc9d0f918c, type: 2}
-  sheetOffset: {x: 0, y: 0.4, z: 0.09}
+  sheetOffset: {x: 0, y: 0.502, z: 0.09}
   lostItems:
   - {fileID: 11400000, guid: a6b0f984891d68e4ca9519eab338f9d4, type: 2}
   - {fileID: 11400000, guid: 9040a5c0e6329144284e09888e2df835, type: 2}
