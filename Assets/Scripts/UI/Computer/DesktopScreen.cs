@@ -11,7 +11,7 @@ using UnityEngine.UI;
 namespace CinemaRush.UI
 {
     /// <summary>
-    /// 관리 컴퓨터의 바탕화면. 전원이 켜져 있을 때만 보이고, 상태 표시줄의 아이콘으로 창을 다룬다.
+    /// 관리 컴퓨터의 바탕화면. 전원이 켜져 있을 때만 보이고, 상태 표시줄과 바탕화면의 아이콘으로 창을 다룬다.
     /// 창과 아이콘은 씬에 두고 여기서는 표시 여부와 시각만 갱신한다. 창을 늘리면 apps에 더한다.
     /// </summary>
     public class DesktopScreen : MonoBehaviour
@@ -21,6 +21,8 @@ namespace CinemaRush.UI
         {
             public DesktopWindow window;
             public Button icon;
+            [Tooltip("바탕화면의 바로가기 아이콘. 누르면 창을 열거나 앞으로 가져온다.")]
+            public Button shortcut;
             [Tooltip("창이 열려 있으면 아이콘 아래에 켜는 표시")]
             public GameObject openMark;
         }
@@ -46,6 +48,7 @@ namespace CinemaRush.UI
                 highlights[i] = app.icon.image.color;
                 DesktopWindow window = app.window;
                 app.icon.onClick.AddListener(() => Toggle(window));
+                if (app.shortcut != null) app.shortcut.onClick.AddListener(window.Show);
             }
         }
 
