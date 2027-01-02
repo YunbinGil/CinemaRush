@@ -21,8 +21,10 @@ MonoBehaviour:
   - popper_power
   - fryer_power
   - computer
+  skipPoweredTargets: 1
   condition: {fileID: 11400000, guid: b94cc226367bbc347b575b807954f8ad, type: 2}
   createOrder: 0
   lockPopperSwitch: 0
   action: 0
   stage: 2
+  showPrepList: 0
