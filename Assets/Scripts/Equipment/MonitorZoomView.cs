@@ -25,10 +25,14 @@ namespace CinemaRush.Kitchen
         [SerializeField] private InputActionAsset inputActions;
         [Tooltip("화면이 시야에서 차지하는 비율")]
         [SerializeField, Range(0.3f, 1f)] private float screenFill = 0.88f;
+        [Tooltip("안내 자리를 내려고 화면을 가운데에서 비키는 양(시야 높이 대비). +는 아래, -는 위")]
+        [SerializeField, Range(-0.1f, 0.1f)] private float screenDrop;
         [SerializeField, Min(0f)] private float moveSeconds = 0.35f;
 
-        [Tooltip("확대하면 나가는 키를 잠깐 알려 준다")]
+        [Tooltip("확대한 동안 나가는 키를 알려 준다")]
         [SerializeField] private HintPopup exitHint;
+        [Tooltip("안내와 함께 화면 바깥을 어둡게 한다")]
+        [SerializeField] private ScreenDim exitDim;
 
         private InputAction cancelAction;
         private Vector3 restLocalPosition;
@@ -86,8 +90,11 @@ namespace CinemaRush.Kitchen
             Vector3 size = Vector3.Scale(rect.rect.size, rect.lossyScale);
             float halfTan = Mathf.Tan(viewCamera.fieldOfView * 0.5f * Mathf.Deg2Rad);
             float distance = Mathf.Max(size.x / viewCamera.aspect, size.y) / (2f * halfTan * screenFill);
-            StartCoroutine(Move(rect.position - rect.forward * distance, rect.rotation, null));
-            if (exitHint != null) exitHint.Show("Q", "나가기");
+            float viewHeight = 2f * halfTan * distance;
+            if (exitDim != null) exitDim.Fit(size.x / (viewHeight * viewCamera.aspect), size.y / viewHeight, screenDrop);
+            Vector3 position = rect.position - rect.forward * distance + rect.up * (screenDrop * viewHeight);
+            StartCoroutine(Move(position, rect.rotation, null));
+            if (exitHint != null) exitHint.Show("<b><color=#FFD91A>[Q]</color> 나가기</b>");   // 키 색은 호버 안내와 같다
         }
 
         /// <summary>돌아오는 연출 없이 바로 닫는다. 열려 있는 화면이 없으면 아무것도 하지 않는다.</summary>

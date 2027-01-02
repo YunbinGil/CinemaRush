@@ -13,6 +13,8 @@ namespace CinemaRush.UI
         [SerializeField] private TMP_Text text;
         [SerializeField, Min(0f)] private float fadeSeconds = 0.4f;
         [SerializeField, Min(0f)] private float holdSeconds = 2f;
+        [Tooltip("켜면 holdSeconds 뒤에 사라지지 않고 Hide를 부를 때까지 남는다")]
+        [SerializeField] private bool stayUntilHidden;
 
         private CanvasGroup group;
         private Coroutine routine;
@@ -46,6 +48,8 @@ namespace CinemaRush.UI
         private IEnumerator Play()
         {
             yield return Fade(0f, 1f);
+            // routine을 남겨 두어 IsShowing이 Hide까지 true로 있게 한다.
+            if (stayUntilHidden) yield break;
             yield return new WaitForSecondsRealtime(holdSeconds);
             yield return Fade(1f, 0f);
             routine = null;
